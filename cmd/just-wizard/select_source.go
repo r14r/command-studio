@@ -38,7 +38,9 @@ func runSourceRecipe(root,justfile,source string)([]string,error){
  if !sourceNamePattern.MatchString(source){return nil,fmt.Errorf("invalid selector source %q",source)}
  ctx,cancel:=context.WithTimeout(context.Background(),8*time.Second)
  defer cancel()
- command:=exec.CommandContext(ctx,"just","--justfile",justfile,"--working-directory",root,"--quiet","--",source)
+ // Do not use --quiet: Just suppresses recipe stdout as well as command echoes.
+ // Source recipes need stdout to provide one selectable value per line.
+ command:=exec.CommandContext(ctx,"just","--justfile",justfile,"--working-directory",root,"--",source)
  command.Dir=root
  out,err:=command.Output()
  if ctx.Err()!=nil{return nil,fmt.Errorf("selector %s timed out: %w",source,ctx.Err())}

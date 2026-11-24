@@ -57,6 +57,7 @@ func TestDynamicSourceExecution(t *testing.T) {
  script:="#!/bin/sh\n"+
   "if [ \"$1\" != \"--justfile\" ] || [ \"$2\" != \""+justfile+"\" ]; then exit 8; fi\n"+
   "if [ \"$3\" != \"--working-directory\" ] || [ \"$4\" != \""+dir+"\" ]; then exit 9; fi\n"+
+  "if [ \"$5\" != \"--\" ] || [ \"$6\" != \"options-books-by-nr\" ] || [ \"$#\" -ne 6 ]; then echo unexpected-arguments 1>&2; exit 10; fi\n"+
   "printf '26\\n27\\n27\\n'\n"
  if err:=os.WriteFile(fake,[]byte(script),0755);err!=nil{t.Fatal(err)}
  t.Setenv("PATH",dir+string(os.PathListSeparator)+os.Getenv("PATH"))

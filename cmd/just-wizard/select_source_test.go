@@ -4,6 +4,7 @@ import (
  "os"
  "path/filepath"
  "reflect"
+ "fmt"
  "runtime"
  "strings"
  "testing"
@@ -67,6 +68,22 @@ func TestDynamicSourceExecution(t *testing.T) {
  if !reflect.DeepEqual(resolved.Params[0].UI.Options,[]string{"26","27"}){t.Fatalf("unexpected values %+v",resolved.Params[0].UI.Options)}
  if _,err=recipeArgs(resolved,[]string{"99"});err==nil{t.Fatal("unlisted option accepted")}
  if !strings.Contains(strings.Join(resolved.Params[0].UI.Options,","),"26"){t.Fatal("missing selected value")}
+}
+
+func TestDynamicSourceKeepsAll28BookChoices(t *testing.T) {
+ if runtime.GOOS=="windows"{t.Skip("uses POSIX shell stub")}
+ dir:=t.TempDir()
+ fake:=filepath.Join(dir,"just")
+ var script strings.Builder
+ script.WriteString("#!/bin/sh\\n")
+ for i:=1;i<=28;i++{fmt.Fprintf(&script,"echo %d\\n",i)}
+ if err:=os.WriteFile(fake,[]byte(script.String()),0755);err!=nil{t.Fatal(err)}
+ t.Setenv("PATH",dir+string(os.PathListSeparator)+os.Getenv("PATH"))
+ options,err:=runSourceRecipe(dir,"justfile","options-books-by-nr")
+ if err!=nil{t.Fatal(err)}
+ if len(options)!=28 || options[0]!="1" || options[27]!="28"{
+  t.Fatalf("expected all 28 choices, got %v",options)
+ }
 }
 
 func TestDynamicSourceErrors(t *testing.T) {

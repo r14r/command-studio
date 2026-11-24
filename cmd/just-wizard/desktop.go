@@ -219,6 +219,9 @@ func (u *desktopUI) commandDetail(r recipe) {
   var field formField
   switch {
   case len(p.UI.Options)>0:
+   // Native required positional parameters should show a usable selected
+   // option immediately; optional parameters still support omission.
+   if initial=="" && !p.optional(){initial=p.UI.Options[0]}
    sel:=widget.NewSelect(p.UI.Options,func(string){changed()})
    sel.SetSelected(initial)
    obj=sel;field=formField{func()string{return sel.Selected}}
@@ -231,7 +234,11 @@ func (u *desktopUI) commandDetail(r recipe) {
    obj=e;field=formField{func()string{return e.Text}}
   }
   if p.UI.Description!=""{note:=widget.NewLabel(p.UI.Description);note.Wrapping=fyne.TextWrapWord;obj=container.NewVBox(obj,note)}
-  fields=append(fields,field);items=append(items,widget.NewFormItem(p.label(),obj))
+  label:=p.label()
+  if p.UI.Source!="" && len(p.UI.Options)>0{
+   label=fmt.Sprintf("%s (%d choices)",label,len(p.UI.Options))
+  }
+  fields=append(fields,field);items=append(items,widget.NewFormItem(label,obj))
  }
  args:=func()([]string,error){
   values:=make([]string,len(fields))

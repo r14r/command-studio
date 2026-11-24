@@ -3,6 +3,7 @@ package main
 import (
  "fmt"
  "os"
+ "os/exec"
  "strings"
  "sync"
  "time"
@@ -27,4 +28,10 @@ func debugOutput(label string, b []byte) {
  if len(s)>limit{s=s[:limit]+"... [truncated]"}
  if s==""{debugLog("%s: <empty>",label);return}
  debugLog("%s (%d bytes): %q",label,len(b),strings.TrimSpace(s))
+}
+
+func debugStartup(){
+ if !debugEnabled{return}
+ if executable,err:=os.Executable();err==nil{debugLog("wizard executable=%q version=%q",executable,versionString())}else{debugLog("wizard executable lookup failed: %v",err)}
+ if justPath,err:=exec.LookPath("just");err==nil{debugLog("just executable=%q",justPath)}else{debugLog("just lookup failed: %v",err)}
 }

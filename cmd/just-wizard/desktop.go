@@ -320,6 +320,7 @@ func main(){
  root,file,debug,err:=wizardFlags(os.Args[1:])
  if err!=nil{fmt.Fprintln(os.Stderr,err);return}
  debugEnabled=debug
+ debugStartup()
  debugLog("desktop start root=%q justfile=%q",root,file)
  abs,jf,recipes,err:=loadProject(root,file)
  if err!=nil{fmt.Fprintln(os.Stderr,err);os.Exit(1)}

@@ -4,6 +4,7 @@ func terminalMain(){
  if dispatchMigration(){return}
  root,file,debug,err:=wizardFlags(os.Args[1:]);if err!=nil{fmt.Fprintln(os.Stderr,err);return}
  debugEnabled=debug
+ debugStartup()
  debugLog("terminal start root=%q justfile=%q",root,file)
  dir,jf,rs,err:=loadProject(root,file);if err!=nil{fmt.Fprintln(os.Stderr,err);os.Exit(1)}
  debugLog("terminal ready recipes=%d",len(rs))

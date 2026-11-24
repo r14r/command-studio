@@ -69,13 +69,16 @@ func decodeRecipes(data []byte)([]recipe,error){
 }
 func recipeGroups(rs []recipe)[]string{m:=map[string]bool{};var out []string;for _,r:=range rs{if !m[r.Group]{out=append(out,r.Group);m[r.Group]=true}};sort.Strings(out);return out}
 func loadProject(root,file string)(string,string,[]recipe,error){
+ debugLog("discover start root=%q explicit justfile=%q",root,file)
  abs,err:=filepath.Abs(root);if err!=nil{return "","",nil,err}
  if file==""{entries,e:=os.ReadDir(abs);if e!=nil{return "","",nil,e};for _,n:=range []string{"justfile",".justfile"}{for _,entry:=range entries{if !entry.IsDir()&&strings.EqualFold(entry.Name(),n){file=entry.Name();break}};if file!=""{break}};if file==""{return "","",nil,fmt.Errorf("no justfile in %s",abs)}}
  if !filepath.IsAbs(file){file=filepath.Join(abs,file)}
+ debugLog("discover resolved root=%q justfile=%q",abs,file)
  ctx,cancel:=context.WithTimeout(context.Background(),15*time.Second);defer cancel()
  cmd:=exec.CommandContext(ctx,"just","--justfile",file,"--working-directory",abs,"--dump","--dump-format","json");cmd.Dir=abs
- out,err:=cmd.Output();if err!=nil{if e,ok:=err.(*exec.ExitError);ok{return "","",nil,fmt.Errorf("Just discovery: %s",e.Stderr)};return "","",nil,err}
- rs,err:=decodeRecipes(out);if err!=nil{return abs,file,nil,err};data,err:=os.ReadFile(file);if err!=nil{return abs,file,nil,err};return abs,file,applyMetadata(rs,data),nil
+ debugLog("discover command=just --justfile %q --working-directory %q --dump --dump-format json",file,abs)
+ out,err:=cmd.Output();debugLog("discover exit err=%v stdoutBytes=%d",err,len(out));if err!=nil{if e,ok:=err.(*exec.ExitError);ok{return "","",nil,fmt.Errorf("Just discovery: %s",e.Stderr)};return "","",nil,err}
+ rs,err:=decodeRecipes(out);if err!=nil{return abs,file,nil,err};data,err:=os.ReadFile(file);if err!=nil{return abs,file,nil,err};rs=applyMetadata(rs,data);debugLog("discover recipes=%d sourceBytes=%d",len(rs),len(data));return abs,file,rs,nil
 }
 func recipeArgs(r recipe,values []string)([]string,error){
  if len(values)!=len(r.Params){return nil,fmt.Errorf("parameter count mismatch")}

@@ -3,7 +3,7 @@ import("testing";"strings";"reflect")
 func TestUIMetadata(t *testing.T){
  src:=[]byte("# @ui group Books\n# @ui label Build a book\n# @ui description Build one book.\n# @ui param book type=number min=1 max=99 label=Book_ID\n# @ui param layout type=select options=advent|modern|classic default=advent\n# @ui confirm\n[group('Build')]\nbuild-book book layout=\"advent\":\n    echo ok\n")
  rs:=applyMetadata([]recipe{{Name:"build-book",Group:"Build",Params:[]parameter{{Name:"book"},{Name:"layout"}}}},src)
- r:=rs[0];if r.Group!="Books"||r.title()!="Build a book"||!r.Confirm||r.Params[0].label()!="Book ID"{t.Fatalf("%+v",r)}
+ r:=rs[0];if r.Group!="Books"||r.Title()!="Build a book"||!r.Confirm||r.Params[0].LabelText()!="Book ID"{t.Fatalf("%+v",r)}
  a,e:=recipeArgs(r,[]string{"12",""});if e!=nil||!reflect.DeepEqual(a,[]string{"build-book","12","advent"}){t.Fatalf("%v %v",a,e)}
  for _,v:=range [][]string{{"100","advent"},{"1","bad"},{"NaN","modern"}}{if _,e=recipeArgs(r,v);e==nil{t.Fatalf("accepted %v",v)}}
 }
@@ -40,7 +40,7 @@ func TestRecipeIconInference(t *testing.T){
   {recipe{Name:"build",Icon:"monitor"},"monitor"},
   {recipe{Name:"build",Icon:"unknown"},"hammer"},
  }
- for _,c:=range cases{if got:=c.r.iconID();got!=c.want{t.Errorf("%+v: got %s, want %s",c.r,got,c.want)};if !validIcon(c.want){t.Errorf("unsupported icon %s",c.want)}}
+ for _,c:=range cases{if got:=c.r.IconID();got!=c.want{t.Errorf("%+v: got %s, want %s",c.r,got,c.want)};if !validIcon(c.want){t.Errorf("unsupported icon %s",c.want)}}
 }
 func TestMigrateIcons(t *testing.T){
  src:=[]byte("# @ui group Books\n# @ui label Custom\n# @ui description Custom operation\ncustom:\n    echo ok\n\n# @ui icon monitor\nbuild:\n    echo build\n")

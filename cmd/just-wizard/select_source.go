@@ -4,6 +4,7 @@ import (
  "context"
  "fmt"
  "os/exec"
+ "github.com/r14r/just-wizard/internal/executor"
  "regexp"
  "strings"
  "time"
@@ -43,7 +44,7 @@ func runSourceRecipe(root,justfile,source string)([]string,error){
  defer cancel()
  // Do not use --quiet: Just suppresses recipe stdout as well as command echoes.
  // Source recipes need stdout to provide one selectable value per line.
- command:=exec.CommandContext(ctx,"just","--justfile",justfile,"--working-directory",root,"--",source)
+ command:=executor.Command(ctx,root,justfile,source)
  command.Dir=root
  debugLog("selector command=just --justfile %q --working-directory %q -- %s cwd=%q timeout=8s",justfile,root,source,root)
  out,err:=command.Output()

@@ -7,3 +7,15 @@
 - No dependency on the Advent book catalog.
 - No recipe execution during discovery. Run only recipes in trusted projects. Confirmation heuristics are not a sandbox.
 - JSON schema support is limited to recognized fields; unsupported Just features are delegated to the terminal. No dependency lockfile has been generated in this migration environment. Run go mod tidy and commit go.sum after successful local verification.
+
+## Internal packages
+
+- model: shared recipe/parameter types, input validation and icon rules.
+- justfile: JSON dump decoder.
+- config: external YAML schema and persistence.
+- registry: deterministic metadata overlay.
+- resolver: inferred group and input type.
+- sync: reconciliation of native recipes with external configuration.
+- executor: argument construction and shared process factory.
+
+The CLI retains adapters and orchestration, legacy source parsing and desktop rendering. Dependencies point from the CLI toward internal packages, not the reverse.

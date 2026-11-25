@@ -1,26 +1,44 @@
 <script setup lang="ts">
-type Param={name:string;label:string;description:string;type:string;default:string;required:boolean;options:string[]|null}
-type Command={id:string;application:string;label:string;description:string;group:string;confirm:boolean;parameters:Param[]|null}
-const {data:commands,error}=await useFetch<Command[]>('/api/commands',{server:false,default:()=>[]})
-const selected=ref<Command|null>(null), values=ref<Record<string,string>>({}), output=ref(''), busy=ref(false), loading=ref(false), message=ref(''), query=ref('')
-let request=0
-const groups=computed(()=>Object.entries((commands.value||[]).filter(c=>(c.label+' '+c.id).toLowerCase().includes(query.value.toLowerCase())).reduce<Record<string,Command[]>>((a,c)=>{(a[c.group]??=[]).push(c);return a},{})))
-async function choose(c:Command){if(busy.value)return;const id=++request;loading.value=true;message.value='';try{const item=await $fetch<Command>('/api/command',{query:{id:c.id},headers:{'X-Wizard-Request':'1'}});if(id!==request)return;selected.value=item;values.value=Object.fromEntries((item.parameters||[]).map(p=>[p.name,p.default||'']))}catch(e){if(id===request)message.value=String(e)}finally{if(id===request)loading.value=false}}
-async function run(){if(!selected.value||busy.value||loading.value)return;const c=selected.value;if(!window.confirm('Run '+c.label+'?'))return;busy.value=true;message.value='';output.value='';try{const result=await $fetch<{ok:boolean;output:string;error?:string}>('/api/run',{method:'POST',headers:{'X-Wizard-Request':'1','Content-Type':'application/json'},body:{id:c.id,values:values.value,confirmed:true}});output.value=result.output;message.value=result.ok?'OK — Completed':result.error||'Failed'}catch(e){message.value=String(e)}finally{busy.value=false}}
+type Choice={value:string;label:string}
+type Param={name:string;label:string;description:string;type:string;default:string;required:boolean;options:string[]|null;choices?:Choice[];provider?:string}
+type Target={id:string;label:string;description:string;group:string;application?:string;parameters:Param[]|null;steps?:{id:string;label:string;command:string}[]}
+type Run={id:string;target:string;workflow:boolean;status:string;output:string;steps:{id:string;status:string;attempts:number;duration:number;error?:string}[]}
+const headers={'X-Wizard-Request':'1','Content-Type':'application/json'}
+const {data:commands}=await useFetch<Target[]>('/api/commands',{server:false,default:()=>[]})
+const {data:workflows}=await useFetch<Target[]>('/api/workflows',{server:false,default:()=>[]})
+const selected=ref<Target|null>(null), values=ref<Record<string,string>>({}), params=ref<Param[]>([]), run=ref<Run|null>(null), history=ref<Run[]>([]), message=ref(''), query=ref(''), loading=ref(false), starting=ref(false), view=ref('commands')
+const busy=computed(()=>starting.value||run.value?.status==='running')
+const items=computed(()=>[...(workflows.value||[]),...(commands.value||[])].filter(c=>(c.label+' '+c.id).toLowerCase().includes(query.value.toLowerCase())))
+const groups=computed(()=>Object.entries(items.value.reduce<Record<string,Target[]>>((a,c)=>{(a[c.steps?'Workflows':c.group||'Commands']??=[]).push(c);return a},{})))
+let request=0;let timer:ReturnType<typeof setTimeout>|undefined
+async function refreshParams(){if(!selected.value)return;const target=selected.value,id=++request;loading.value=true;try{const result=await $fetch<Param[]|null>('/api/parameters',{method:'POST',headers,body:{id:target.id,workflow:!!target.steps,values:values.value}});if(id!==request)return;params.value=result||[];for(const p of params.value){if((p.provider||p.type==='select')&&values.value[p.name]&&!p.options?.includes(values.value[p.name]))values.value[p.name]=''}}catch(e){if(id===request)message.value=String(e)}finally{if(id===request)loading.value=false}}
+async function choose(c:Target){if(busy.value)return;view.value='commands';selected.value=c;run.value=null;message.value='';params.value=c.parameters||[];values.value=Object.fromEntries(params.value.map(p=>[p.name,p.default||'']));await refreshParams()}
+async function poll(id:string){try{run.value=await $fetch<Run>('/api/run',{query:{id}});if(run.value.status==='running')timer=setTimeout(()=>poll(id),500);else await loadHistory()}catch(e){message.value=String(e);timer=setTimeout(()=>poll(id),2000)}}
+async function execute(resume=false){if(!selected.value||busy.value||loading.value)return;if(!window.confirm('Run '+selected.value.label+'?'))return;starting.value=true;message.value='';try{const result=await $fetch<{id:string}>('/api/run',{method:'POST',headers,body:{id:selected.value.id,workflow:!!selected.value.steps,values:values.value,confirmed:true,resume:resume?run.value?.id:''}});await poll(result.id)}catch(e){message.value=String(e)}finally{starting.value=false}}
+async function cancel(){if(run.value)await $fetch('/api/cancel',{method:'POST',headers,body:{id:run.value.id}})}
+async function loadHistory(){try{history.value=await $fetch<Run[]>('/api/runs')}catch(e){message.value=String(e)}}
+const filePath=ref('.'),files=ref<{name:string;directory:boolean;path:string}[]>([]),fileContent=ref(''),openPath=ref('')
+async function browse(path='.'){view.value='files';message.value='';try{files.value=await $fetch('/api/files',{query:{path},headers});filePath.value=path;openPath.value='';fileContent.value=''}catch(e){message.value=String(e)}}
+async function openFile(path:string){try{const r=await $fetch<{content:string}>('/api/file',{query:{path},headers});openPath.value=path;fileContent.value=r.content}catch(e){message.value=String(e)}}
+onMounted(loadHistory);onBeforeUnmount(()=>{if(timer)clearTimeout(timer)})
 </script>
 <template>
 <div class="min-h-screen flex flex-col bg-default">
-<header class="flex items-center justify-between border-b border-default px-6 py-4"><h1 class="text-xl font-semibold">Just Wizard</h1><UColorModeButton /></header>
-<div class="grid md:grid-cols-[280px_1fr] flex-1">
-<aside class="border-r border-default p-4 space-y-4"><UInput v-model="query" placeholder="Search commands" icon="i-lucide-search" class="w-full"/><p v-if="error" class="text-error">Backend unavailable</p><section v-for="[group,items] in groups" :key="group"><h2 class="text-xs uppercase text-muted mb-2">{{group}}</h2><UButton v-for="item in items" :key="item.id" block :disabled="busy" :variant="selected?.id===item.id?'soft':'ghost'" color="neutral" class="justify-start mb-1" icon="i-lucide-terminal" @click="choose(item)">{{item.label}}</UButton></section></aside>
-<main class="p-6 space-y-5"><UAlert v-if="message" :title="message" color="neutral"/><div v-if="loading" class="text-muted">Loading parameters…</div>
-<UCard v-if="selected"><template #header><h2 class="text-lg font-semibold">{{selected.label}}</h2><p class="text-sm text-muted">{{selected.description}}</p><p class="text-xs text-muted mt-2">{{selected.application}} · {{selected.id}}</p></template>
-<form class="space-y-4" @submit.prevent="run"><UFormField v-for="p in selected.parameters||[]" :key="p.name" :label="p.label||p.name" :description="p.description" :required="p.required">
-<USelect v-if="p.options?.length" v-model="values[p.name]" :items="p.options" class="w-full" :disabled="busy"/>
-<UCheckbox v-else-if="p.type==='checkbox'" :model-value="values[p.name]==='true'" @update:model-value="v=>values[p.name]=String(v===true)" :disabled="busy"/>
-<UInput v-else v-model="values[p.name]" :type="p.type==='password'?'password':'text'" class="w-full" :disabled="busy"/>
-</UFormField><div class="flex items-center gap-3"><UButton type="submit" icon="i-lucide-play" :disabled="busy||loading">Run</UButton><UIcon v-if="busy" name="i-lucide-loader-circle" class="animate-spin size-5"/></div></form></UCard>
-<UCard v-else><p class="text-muted">Select a command from the sidebar.</p></UCard>
-<UCard><template #header><div class="flex justify-between"><h2 class="font-semibold">Command output</h2><UButton variant="ghost" color="neutral" size="sm" @click="output=''">Clear</UButton></div></template><pre class="whitespace-pre-wrap break-all min-h-48 max-h-96 overflow-auto text-sm bg-slate-950 text-slate-100 p-4 rounded">{{output||'Ready'}}</pre></UCard></main>
-</div></div>
+<header class="flex items-center justify-between border-b border-default px-6 py-4"><h1 class="text-xl font-semibold">Just Wizard</h1><div class="flex gap-2"><UButton variant="ghost" @click="view='commands'">Commands</UButton><UButton variant="ghost" @click="view='history';loadHistory()">History</UButton><UButton variant="ghost" @click="browse()">Explorer</UButton><UColorModeButton/></div></header>
+<div class="grid md:grid-cols-[280px_1fr] flex-1"><aside class="border-r border-default p-4 space-y-4"><UInput v-model="query" placeholder="Search commands" icon="i-lucide-search" class="w-full"/><section v-for="[group,list] in groups" :key="group"><h2 class="text-xs uppercase text-muted mb-2">{{group}}</h2><UButton v-for="item in list" :key="item.id" block :disabled="busy" :variant="selected?.id===item.id?'soft':'ghost'" color="neutral" class="justify-start mb-1" :icon="item.steps?'i-lucide-workflow':'i-lucide-terminal'" @click="choose(item)">{{item.label}}</UButton></section></aside>
+<main class="p-6 space-y-5"><UAlert v-if="message" :title="message" color="error"/>
+<template v-if="view==='commands'">
+<UCard v-if="selected"><template #header><h2 class="text-lg font-semibold">{{selected.label}}</h2><p class="text-sm text-muted">{{selected.description}}</p><p class="text-xs text-muted">{{selected.application||'Workflow'}} · {{selected.id}}</p></template>
+<form class="space-y-4" @submit.prevent="execute()"><UFormField v-for="p in params" :key="p.name" :label="p.label||p.name" :description="p.description" :required="p.required">
+<USelect v-if="p.type==='select'||p.provider||p.options?.length" v-model="values[p.name]" :items="p.choices||p.options||[]" class="w-full" :disabled="busy||loading" @update:model-value="refreshParams"/>
+<UCheckbox v-else-if="p.type==='checkbox'" :model-value="values[p.name]==='true'" @update:model-value="v=>{values[p.name]=String(v===true);refreshParams()}" :disabled="busy"/>
+<UInput v-else v-model="values[p.name]" :type="p.type==='password'?'password':'text'" class="w-full" :disabled="busy" @change="refreshParams"/>
+</UFormField><div class="flex items-center gap-3"><UButton type="submit" icon="i-lucide-play" :disabled="busy||loading">Run</UButton><UIcon v-if="busy" name="i-lucide-loader-circle" class="animate-spin size-5"/><UButton v-if="busy&&run" color="error" variant="outline" @click="cancel">Cancel</UButton><UButton v-if="run?.workflow&&['failed','cancelled'].includes(run.status)" variant="outline" @click="execute(true)">Resume</UButton></div></form></UCard>
+<UCard v-else><p class="text-muted">Select a command or workflow.</p></UCard>
+<UCard v-if="selected?.steps||run"><template #header><h2 class="font-semibold">Execution steps · {{run?.status||'pending'}}</h2></template><div v-for="step in (run?.steps||selected?.steps||[])" :key="step.id" class="flex gap-3 items-center py-2 border-b border-default"><UIcon :name="'status' in step&&step.status==='success'?'i-lucide-check-circle':'i-lucide-circle'"/><span>{{step.id}}</span><span class="ml-auto text-sm text-muted">{{'status' in step?step.status:'pending'}}</span></div></UCard>
+<UCard><template #header><h2 class="font-semibold">Live output</h2></template><pre class="whitespace-pre-wrap break-all min-h-48 max-h-96 overflow-auto text-sm bg-slate-950 text-slate-100 p-4 rounded">{{run?.output||'Ready'}}</pre></UCard>
+</template>
+<UCard v-else-if="view==='history'"><template #header>Execution history</template><div v-for="r in history" :key="r.id" class="py-2 border-b border-default"><UButton variant="ghost" @click="run=r;selected=null;view='commands'">{{r.target}} · {{r.status}} · {{r.id.slice(0,8)}}</UButton></div></UCard>
+<UCard v-else><template #header>Project explorer · {{filePath}}</template><UButton v-if="filePath!=='.'" variant="ghost" @click="browse(filePath.includes('/')?filePath.split('/').slice(0,-1).join('/')||'.':'.')">Parent</UButton><div v-for="f in files" :key="f.path"><UButton variant="ghost" :icon="f.directory?'i-lucide-folder':'i-lucide-file'" @click="f.directory?browse(f.path):openFile(f.path)">{{f.name}}</UButton></div><pre v-if="openPath" class="mt-4 whitespace-pre-wrap text-sm max-h-96 overflow-auto">{{fileContent}}</pre></UCard>
+</main></div></div>
 </template>

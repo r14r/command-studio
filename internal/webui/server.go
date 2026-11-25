@@ -19,10 +19,12 @@ func(s *Server)Handler(static string)http.Handler{
  mux.HandleFunc("GET /api/runs",func(w http.ResponseWriter,r *http.Request){jsonOut(w,s.manager.list())})
  mux.HandleFunc("GET /api/run",func(w http.ResponseWriter,r *http.Request){v,ok:=s.manager.get(r.URL.Query().Get("id"));if !ok{http.NotFound(w,r);return};jsonOut(w,v)})
  mux.HandleFunc("POST /api/cancel",func(w http.ResponseWriter,r *http.Request){var req runRequest;if e:=decode(w,r,&req);e!=nil{fail(w,e,400);return};if !s.manager.stop(req.ID){http.NotFound(w,r);return};jsonOut(w,map[string]bool{"ok":true})})
+ mux.HandleFunc("GET /api/files",func(w http.ResponseWriter,r *http.Request){v,e:=s.files(r.URL.Query().Get("path"));if e!=nil{fail(w,e,400);return};jsonOut(w,v)})
+ mux.HandleFunc("GET /api/file",func(w http.ResponseWriter,r *http.Request){v,e:=s.readFile(r.URL.Query().Get("path"));if e!=nil{fail(w,e,400);return};jsonOut(w,map[string]string{"content":v})})
  mux.Handle("/",http.FileServer(http.Dir(static)))
  return http.HandlerFunc(func(w http.ResponseWriter,r *http.Request){
   host,_,e:=net.SplitHostPort(r.Host);if e!=nil{host=r.Host};if host!="localhost"&&host!="127.0.0.1"&&host!="[::1]"&&host!="::1"{http.Error(w,"local host only",403);return}
-  if (r.Method!="GET"&&r.Method!="HEAD"||r.URL.Path=="/api/command")&&r.Header.Get("X-Wizard-Request")!="1"{http.Error(w,"request header required",403);return}
+  if (r.Method!="GET"&&r.Method!="HEAD"||r.URL.Path=="/api/command"||r.URL.Path=="/api/file"||r.URL.Path=="/api/files")&&r.Header.Get("X-Wizard-Request")!="1"{http.Error(w,"request header required",403);return}
   if origin:=r.Header.Get("Origin");origin!=""&&origin!="http://"+r.Host{http.Error(w,"origin denied",403);return}
   w.Header().Set("X-Content-Type-Options","nosniff");mux.ServeHTTP(w,r)
  })

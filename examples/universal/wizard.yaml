@@ -1,0 +1,18 @@
+version: 2
+applications:
+  python:
+    name: Python
+    executable: [python3]
+commands:
+  greet:
+    application: python
+    label: Greet
+    description: Demonstrate an explicit CLI command without a Justfile.
+    group: Examples
+    args: ["-c", "import sys; print('Hello', sys.argv[1])", "${params.name}"]
+    parameters:
+      - name: name
+        label: Name
+        type: select
+        options: [World, Wizard]
+        default: World

@@ -1,0 +1,47 @@
+package webui
+import("context";"crypto/rand";"encoding/hex";"encoding/json";"fmt";"io";"net";"net/http";"os";"os/exec";"path/filepath";"strings";"sync";"time";"github.com/r14r/just-wizard/internal/application";"github.com/r14r/just-wizard/internal/executor";"github.com/r14r/just-wizard/internal/model";"github.com/r14r/just-wizard/internal/resolver")
+type Server struct{Root,Justfile string; Catalog *application.Catalog; Recipes []model.Recipe; mu sync.Mutex; busy bool}
+func jsonOut(w http.ResponseWriter,v any){w.Header().Set("Content-Type","application/json");json.NewEncoder(w).Encode(v)}
+func fail(w http.ResponseWriter,e error,status int){w.WriteHeader(status);jsonOut(w,map[string]string{"error":e.Error()})}
+func(s *Server)resolve(cmd application.Command)(application.Command,error){
+ if cmd.Recipe==nil{return cmd,nil};r,e:=resolver.Resolve(*cmd.Recipe,s.Root,s.Justfile,s.Recipes,nil,nil);if e!=nil{return cmd,e};cmd.Recipe=&r
+ for i:=range cmd.Parameters{cmd.Parameters[i].Options=r.Params[i].UI.Options};return cmd,nil
+}
+func(s *Server)Handler(static string)http.Handler{
+ mux:=http.NewServeMux()
+ mux.HandleFunc("GET /api/commands",func(w http.ResponseWriter,r *http.Request){jsonOut(w,s.Catalog.List())})
+ mux.HandleFunc("GET /api/command",func(w http.ResponseWriter,r *http.Request){cmd,ok:=s.Catalog.Commands[r.URL.Query().Get("id")];if !ok{http.NotFound(w,r);return};cmd,e:=s.resolve(cmd);if e!=nil{fail(w,e,400);return};jsonOut(w,cmd)})
+ mux.HandleFunc("POST /api/run",func(w http.ResponseWriter,r *http.Request){
+  if r.Header.Get("Content-Type")!="application/json"{http.Error(w,"JSON required",415);return}
+  var req struct{ID string `json:"id"`;Values map[string]string `json:"values"`;Confirmed bool `json:"confirmed"`}
+  d:=json.NewDecoder(http.MaxBytesReader(w,r.Body,65536));d.DisallowUnknownFields();if e:=d.Decode(&req);e!=nil{fail(w,e,400);return}
+  item,ok:=s.Catalog.Commands[req.ID];if !ok{http.NotFound(w,r);return}
+  if (item.Confirm||item.Recipe!=nil&&executor.Risk(item.Recipe.Name)!="")&&!req.Confirmed{http.Error(w,"confirmation required",409);return}
+  s.mu.Lock();if s.busy{s.mu.Unlock();http.Error(w,"another command is running",409);return};s.busy=true;s.mu.Unlock();defer func(){s.mu.Lock();s.busy=false;s.mu.Unlock()}()
+  item,e:=s.resolve(item);if e!=nil{fail(w,e,400);return}
+  ctx,cancel:=context.WithTimeout(r.Context(),30*time.Minute);defer cancel()
+  var proc *exec.Cmd
+  if item.Recipe!=nil{values:=[]string{};for _,p:=range item.Recipe.Params{v,ok:=req.Values[p.Name];if !ok{v=p.Initial()};values=append(values,v)};args,e:=executor.Arguments(*item.Recipe,values);if e!=nil{fail(w,e,400);return};proc=executor.Command(ctx,s.Root,s.Justfile,args...)}else{args,e:=s.Catalog.Arguments(item,req.Values);if e!=nil{fail(w,e,400);return};proc=exec.CommandContext(ctx,args[0],args[1:]...);proc.Dir=s.Root}
+  // Bounded combined output, no shell evaluation, no client-provided executable.
+  out:=&limitBuffer{limit:1024*1024};proc.Stdout=out;proc.Stderr=out;e=proc.Run()
+  result:=map[string]any{"ok":e==nil,"output":out.String()};if e!=nil{result["error"]=e.Error()};jsonOut(w,result)
+ })
+ mux.Handle("/",http.FileServer(http.Dir(static)))
+ return http.HandlerFunc(func(w http.ResponseWriter,r *http.Request){
+  host,_,e:=net.SplitHostPort(r.Host);if e!=nil{host=r.Host};if host!="localhost"&&host!="127.0.0.1"&&host!="[::1]"&&host!="::1"{http.Error(w,"local host only",403);return}
+  if r.Method!="GET"&&r.Method!="HEAD"&&r.Header.Get("X-Wizard-Request")!="1"{http.Error(w,"request header required",403);return}
+  if origin:=r.Header.Get("Origin");origin!=""&&origin!="http://"+r.Host{http.Error(w,"origin denied",403);return}
+  w.Header().Set("X-Content-Type-Options","nosniff");mux.ServeHTTP(w,r)
+ })
+}
+type limitBuffer struct{mu sync.Mutex;b strings.Builder;limit int;truncated bool}
+func(b *limitBuffer)Write(p []byte)(int,error){b.mu.Lock();defer b.mu.Unlock();n:=len(p);left:=b.limit-b.b.Len();if left<n{b.truncated=true;if left<0{left=0};p=p[:left]};b.b.Write(p);return n,nil}
+func(b *limitBuffer)String()string{b.mu.Lock();defer b.mu.Unlock();s:=b.b.String();if b.truncated{s+="\n[output truncated]"};return s}
+var _ io.Writer=(*limitBuffer)(nil)
+func(s *Server)Serve(port int,static string)error{
+ if port<1||port>65535{return fmt.Errorf("invalid port")};if _,e:=os.Stat(filepath.Join(static,"index.html"));e!=nil{return fmt.Errorf("build frontend first: %w",e)}
+ address:=fmt.Sprintf("127.0.0.1:%d",port);fmt.Println("Just Wizard: http://"+address)
+ server:=&http.Server{Addr:address,Handler:s.Handler(static),ReadHeaderTimeout:5*time.Second};return server.ListenAndServe()
+}
+// reserved for future execution IDs
+func NewID()string{b:=make([]byte,16);if _,e:=rand.Read(b);e!=nil{return ""};return hex.EncodeToString(b)}

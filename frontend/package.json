@@ -1,0 +1,14 @@
+{
+  "name": "just-wizard-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "nuxt dev",
+    "build": "nuxt generate"
+  },
+  "dependencies": {
+    "nuxt": "^4.0.0",
+    "@nuxt/ui": "^4.0.0",
+    "tailwindcss": "^4.0.0"
+  }
+}

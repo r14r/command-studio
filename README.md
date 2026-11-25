@@ -1,3 +1,14 @@
+# Web transition (0.3.0)
+
+The new frontend uses Nuxt 4 and Nuxt UI 4. The Go backend runs on the host (not in a container), bound to loopback. Commands execute with the project's host environment. Run only trusted project configurations; do not expose this server publicly.
+
+```sh
+just build-web
+./dist/just-wizard-terminal serve --root . --port 8080
+```
+
+Open http://127.0.0.1:8080. Fyne is retained as a transitional frontend. The canonical Just sidecar is now `wizard.justfile.yaml`; legacy `justfile.wizard` remains readable, and `migrate` copies it to the new name without deleting the original. Explicit alternative Justfiles use `wizard.<filename>.yaml`. Schema version 1 remains unchanged. The optional version-2 `wizard.yaml` adds explicit application and command definitions; see examples/universal. Workflow execution and dependency-aware providers are not included in this first increment.
+
 # External Wizard configuration
 
 Use `just-wizard migrate` to create `justfile.wizard` (YAML schema version 1). Existing inline metadata remains supported. `migrate --remove-inline --backup` moves annotations out of the Justfile; `--dry-run` previews YAML. Use `sync` to add new recipes and parameters, `sync --prune` to remove stale entries, and `check` to validate without writing. `--config` selects an alternative file. Existing explicit recipe metadata is preserved during sync. Hidden recipes remain available as dynamic selector providers. Patterns are applied in lexical order before explicit recipe overrides.

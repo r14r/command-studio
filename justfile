@@ -93,3 +93,13 @@ wizard-check: build-terminal
 # Run integration tests with a real Just executable.
 test-integration: bootstrap
     WIZARD_REQUIRE_JUST=1 go test -count=1 -run TestIntegration ./cmd/just-wizard
+
+# Build the web frontend and local Go server (no Fyne/CGO).
+build-web: build-terminal
+    cd frontend && npm install && npm run build
+    mkdir -p dist/web
+    cp -R frontend/.output/public/. dist/web/
+
+# Start the local web application.
+web root="." port="8080": build-web
+    ./dist/just-wizard-terminal serve --root {{quote(root)}} --port {{port}}

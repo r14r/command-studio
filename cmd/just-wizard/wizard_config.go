@@ -23,7 +23,7 @@ type wizardGroup = config.Group
 type wizardConfig = config.Config
 func ptr[T any](v T)*T{return &v}
 func configPath(root,jf string) string {
- if wizardConfigOverride=="" {return jf+".wizard"}
+ if wizardConfigOverride=="" {return config.ExistingPath(jf)}
  if filepath.IsAbs(wizardConfigOverride){return wizardConfigOverride}
  return filepath.Join(root,wizardConfigOverride)
 }
@@ -51,14 +51,15 @@ func runWizardConfig(command string,args []string)error{
  debugEnabled=*debug
  dir,jf,rs,e:=loadNativeProject(*root,*file);if e!=nil{return e}
  source,e:=migration.Capture(jf);if e!=nil{return e}
- path:=configPath(dir,jf);if filepath.Clean(path)==filepath.Clean(jf){return fmt.Errorf("configuration cannot be the Justfile")}
+ path:=configPath(dir,jf);if command=="migrate"&&wizardConfigOverride==""&&path==jf+".wizard"{path=config.DefaultPath(jf)};if filepath.Clean(path)==filepath.Clean(jf){return fmt.Errorf("configuration cannot be the Justfile")}
  if fi,e:=os.Stat(path);e==nil{if ji,e:=os.Stat(jf);e==nil&&os.SameFile(fi,ji){return fmt.Errorf("configuration cannot refer to the Justfile")}}
  if *remove{if fi,e:=os.Lstat(jf);e!=nil{return e}else if fi.Mode()&os.ModeSymlink!=0{return fmt.Errorf("refusing to remove annotations through a symlink")}}
  sidecar,e:=migration.Capture(path);if e!=nil{return e}
  c,e:=readWizardConfig(path);if e!=nil{return e}
+ if command=="migrate"&&c==nil&&wizardConfigOverride==""&&path!=jf+".wizard"&&!*force{c,e=readWizardConfig(jf+".wizard");if e!=nil{return e}}
  debugLog("config command=%s path=%q existing=%v",command,path,sidecar.Exists)
  if command=="check"&&c==nil{return fmt.Errorf("missing %s; run migrate",path)}
- if command=="migrate"&&c!=nil&&!*force{return fmt.Errorf("%s exists; use sync or --force",path)}
+ if command=="migrate"&&sidecar.Exists&&!*force{return fmt.Errorf("%s exists; use sync or --force",path)}
  if c==nil||*force{c=&wizardConfig{Version:1,Groups:map[string]wizardGroup{},Recipes:map[string]wizardRecipe{}}}
  var accept func(string)bool
  if *interactive&&!*dry{reader:=bufio.NewReader(os.Stdin);accept=func(change string)bool{fmt.Printf("%s [y/N] ",change);answer,e:=reader.ReadString('\n');return e==nil&&strings.EqualFold(strings.TrimSpace(answer),"y")}}

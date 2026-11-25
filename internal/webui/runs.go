@@ -1,5 +1,5 @@
 package webui
-import("context";"encoding/json";"fmt";"os";"os/exec";"path/filepath";"sort";"strings";"sync";"time";"github.com/r14r/just-wizard/internal/application";"github.com/r14r/just-wizard/internal/executor")
+import("context";"encoding/json";"fmt";"os";"os/exec";"net/http";"net/url";"io";"path/filepath";"sort";"strings";"sync";"time";"github.com/r14r/just-wizard/internal/application";"github.com/r14r/just-wizard/internal/executor")
 type StepResult struct{ID string `json:"id"`;Status string `json:"status"`;Error string `json:"error,omitempty"`;Attempts int `json:"attempts"`;Duration float64 `json:"duration"`}
 type Run struct{ID string `json:"id"`;Target string `json:"target"`;Workflow bool `json:"workflow"`;Status string `json:"status"`;Started time.Time `json:"started"`;Finished *time.Time `json:"finished,omitempty"`;Steps []StepResult `json:"steps"`;Output string `json:"output"`;Error string `json:"error,omitempty"`;Values map[string]string `json:"-"`;cancel context.CancelFunc;log *limitBuffer}
 type RunManager struct{mu sync.Mutex;runs map[string]*Run;active string;root string}
@@ -40,6 +40,11 @@ func(s *Server) executeStep(ctx context.Context,r *Run,st application.Step)bool{
  if st.When!=""{key:=strings.TrimSuffix(strings.TrimPrefix(st.When,"${params."),"}");if r.Values[key]!="true"{update("skipped",0,nil,0);return true}}
  values:=map[string]string{};item:=s.Catalog.Commands[st.Command];for _,p:=range item.Parameters{if v,ok:=r.Values[p.Name];ok{values[p.Name]=v}}
  for k,v:=range st.Values{if strings.HasPrefix(v,"${params.")&&strings.HasSuffix(v,"}"){v=r.Values[strings.TrimSuffix(strings.TrimPrefix(v,"${params."),"}")]};values[k]=v}
- start:=time.Now();var e error;for i:=0;i<=st.Retry;i++{if ctx.Err()!=nil{e=ctx.Err();break};update("running",i+1,nil,time.Since(start).Seconds());fmt.Fprintf(r.log,"\n[RUN] %s (attempt %d)\n",st.ID,i+1);var cmd *exec.Cmd;cmd,e=s.process(ctx,item,values);if e==nil{cmd.Stdout=r.log;cmd.Stderr=r.log;e=cmd.Run()};if e==nil{update("success",i+1,nil,time.Since(start).Seconds());return true}}
+ start:=time.Now();var e error;for i:=0;i<=st.Retry;i++{if ctx.Err()!=nil{e=ctx.Err();break};update("running",i+1,nil,time.Since(start).Seconds());fmt.Fprintf(r.log,"\n[RUN] %s (attempt %d)\n",st.ID,i+1);if item.HTTP!=nil{e=s.runHTTP(ctx,item,values,r.log)}else{var cmd *exec.Cmd;cmd,e=s.process(ctx,item,values);if e==nil{cmd.Stdout=r.log;cmd.Stderr=r.log;e=cmd.Run()}};if e==nil{update("success",i+1,nil,time.Since(start).Seconds());return true}}
  status:="failed";if ctx.Err()!=nil{status="cancelled"};update(status,st.Retry+1,e,time.Since(start).Seconds());return false
+}
+
+func(s *Server) runHTTP(ctx context.Context,item application.Command,values map[string]string,out io.Writer)error{
+ u,e:=url.Parse(item.HTTP.URL);if e!=nil{return e};q:=u.Query();for _,p:=range item.Parameters{v:=values[p.Name];if p.Required&&v==""{return fmt.Errorf("%s required",p.Name)};if len(p.Options)>0&&v!=""{ok:=false;for _,o:=range p.Options{if o==v{ok=true}};if !ok{return fmt.Errorf("invalid choice %s",p.Name)}};if v!=""{q.Set(p.Name,v)}};u.RawQuery=q.Encode()
+ req,e:=http.NewRequestWithContext(ctx,item.HTTP.Method,u.String(),nil);if e!=nil{return e};client:=&http.Client{Timeout:30*time.Second,CheckRedirect:func(*http.Request,[]*http.Request)error{return http.ErrUseLastResponse}};resp,e:=client.Do(req);if e!=nil{return e};defer resp.Body.Close();fmt.Fprintln(out,resp.Status);_,e=io.Copy(out,io.LimitReader(resp.Body,1024*1024));if e!=nil{return e};if resp.StatusCode>=300{return fmt.Errorf("HTTP %s",resp.Status)};return nil
 }

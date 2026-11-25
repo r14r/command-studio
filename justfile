@@ -1,4 +1,4 @@
-# Just Wizard – standalone Go/Fyne desktop and terminal application.
+# Just Wizard – local Go and Nuxt UI application.
 set shell := ["bash", "-cu"]
 
 default:
@@ -29,10 +29,8 @@ ci: bootstrap
     go vet ./...
     go test ./...
 
-# Compile the native desktop application.
-build: bootstrap
-    mkdir -p dist
-    go build -tags desktop -ldflags "-X main.buildVersion=$(cat VERSION)" -o dist/just-wizard ./cmd/just-wizard
+# Build the web application.
+build: build-web
 
 # Compile the terminal-only application.
 build-terminal: bootstrap
@@ -43,20 +41,19 @@ build-terminal: bootstrap
 test: bootstrap
     go test ./...
 
-# Compile and test with native graphics dependencies.
-test-desktop: bootstrap
-    go test -tags desktop ./...
+# Compatibility alias for core tests.
+test-desktop: test
 
-# Validate the native desktop variant.
-ci-desktop: ci test-desktop build
+# Compatibility alias for full web checks.
+ci-desktop: ci build-web
 
 # Launch the desktop Wizard for a project.
-wizard root=".": build
-    ./dist/just-wizard --root {{quote(root)}}
+wizard root=".": build-web
+    ./dist/just-wizard-terminal serve --root {{quote(root)}}
 
 # Launch the original terminal interface.
 terminal root=".": build-terminal
-    ./dist/just-wizard-terminal --root {{quote(root)}}
+    ./dist/just-wizard-terminal terminal --root {{quote(root)}}
 
 # Compatibility command matching the Adventskalender project.
 wizard-terminal root=".":
@@ -65,7 +62,9 @@ wizard-terminal root=".":
 # Install the native executable into /usr/local/bin.
 install: build
     sudo mkdir -p /usr/local/bin
-    sudo install -m 0755 dist/just-wizard /usr/local/bin/just-wizard
+    sudo install -m 0755 dist/just-wizard-terminal /usr/local/bin/just-wizard
+    sudo mkdir -p /usr/local/bin/web
+    sudo cp -R dist/web/. /usr/local/bin/web/
     @echo "Installed: /usr/local/bin/just-wizard"
 
 # Install the terminal-only executable alongside the desktop application.

@@ -1,6 +1,6 @@
 package application
 import("bytes";"fmt";"io";"os";"path/filepath";"sort";"strings";"gopkg.in/yaml.v3";"github.com/r14r/just-wizard/internal/model")
-type Application struct{ Name string `yaml:"name" json:"name"`; Executable []string `yaml:"executable" json:"-"` }
+type Application struct{ Name string `yaml:"name" json:"name"`; Executable []string `yaml:"executable" json:"-"`; Discovery string `yaml:"discovery" json:"-"`; DiscoveryArgs []string `yaml:"discovery_args" json:"-"`; OpenAPI string `yaml:"openapi" json:"-"`; BaseURL string `yaml:"base_url" json:"-"` }
 type Parameter struct{
  Name string `yaml:"name" json:"name"`
  Label string `yaml:"label" json:"label"`
@@ -23,6 +23,7 @@ type Command struct{
  Confirm bool `yaml:"confirm" json:"confirm"`
  Args []string `yaml:"args" json:"-"`
  Parameters []Parameter `yaml:"parameters" json:"parameters"`
+ HTTP *HTTPCommand `yaml:"-" json:"-"`
  Recipe *model.Recipe `yaml:"-" json:"-"`
 }
 type Catalog struct{
@@ -41,7 +42,7 @@ func Load(root string)(*Catalog,error){
  if e=loadImports(root,c);e!=nil{return nil,e}
  if c.Version!=2{return nil,fmt.Errorf("wizard.yaml requires version 2")}
  if c.Applications==nil{c.Applications=map[string]Application{}};if c.Commands==nil{c.Commands=map[string]Command{}}
- for id,a:=range c.Applications{if id=="just"||len(a.Executable)==0||a.Executable[0]==""{return nil,fmt.Errorf("invalid application: %s",id)}}
+ for id,a:=range c.Applications{if id=="just"||(a.Discovery!="openapi"&&(len(a.Executable)==0||a.Executable[0]=="")){return nil,fmt.Errorf("invalid application: %s",id)}}
  for id,cmd:=range c.Commands{
   if strings.HasPrefix(id,"just:"){return nil,fmt.Errorf("reserved command ID: %s",id)}
   if _,ok:=c.Applications[cmd.Application];!ok{return nil,fmt.Errorf("unknown application for %s",id)}
@@ -50,6 +51,7 @@ func Load(root string)(*Catalog,error){
   seen:=map[string]bool{};for _,p:=range cmd.Parameters{if p.Name==""||seen[p.Name]{return nil,fmt.Errorf("invalid parameter in %s",id)};seen[p.Name]=true;switch p.Type{case "","text","password","number","path","select","checkbox":default:return nil,fmt.Errorf("invalid type in %s",id)}}
   c.Commands[id]=cmd
  }
+ if e=c.Discover(root);e!=nil{return nil,e}
  if e=c.ValidateProviders();e!=nil{return nil,e}
  return c,nil
 }

@@ -1,0 +1,6 @@
+mod tools 'tools.just'
+
+alias verify := test
+
+test:
+    @echo test

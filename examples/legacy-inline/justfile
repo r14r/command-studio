@@ -1,0 +1,5 @@
+# @ui group Development
+# @ui label Run tests
+# @ui param suite type=select options=all|unit default=all
+test suite="all":
+    @echo "{{suite}}"

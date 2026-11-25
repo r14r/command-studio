@@ -129,3 +129,8 @@ recipes:
   wizard-check:
     group: "Development"
     icon: "clipboard-check"
+
+  test-integration:
+    group: Development
+    icon: flask-conical
+    label: Integration tests

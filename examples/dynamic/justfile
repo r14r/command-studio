@@ -1,0 +1,7 @@
+[private]
+options-engines:
+    @printf '%s\n' local ollama openai
+
+[positional-arguments]
+generate book *options:
+    @echo "$1 ${@:2}"

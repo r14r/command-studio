@@ -89,3 +89,7 @@ wizard-sync: build-terminal
 # Check the external Wizard configuration.
 wizard-check: build-terminal
     ./dist/just-wizard-terminal check
+
+# Run integration tests with a real Just executable.
+test-integration: bootstrap
+    WIZARD_REQUIRE_JUST=1 go test -count=1 -run TestIntegration ./cmd/just-wizard

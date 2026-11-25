@@ -17,7 +17,7 @@ const items=computed(()=>[...(workflows.value||[]),...(commands.value||[])].filt
 let request=0;let stream:EventSource|undefined;let reconnect:ReturnType<typeof setTimeout>|undefined
 function stopStream(){stream?.close();stream=undefined;if(reconnect)clearTimeout(reconnect);reconnect=undefined}
 async function refreshParams(){if(!selected.value)return;const target=selected.value,id=++request;loading.value=true;try{const result=await $fetch<Param[]|null>('/api/parameters',{method:'POST',headers,body:{id:target.id,workflow:!!target.steps,values:values.value}});if(id!==request)return;params.value=result||[];for(const p of params.value){if((p.provider||p.type==='select')&&values.value[p.name]&&!p.options?.includes(values.value[p.name]))values.value[p.name]=''}}catch(e){if(id===request)message.value=String(e)}finally{if(id===request)loading.value=false}}
-async function choose(c:Target){if(busy.value)return;view.value='commands';selected.value=c;run.value=null;message.value='';params.value=c.parameters||[];values.value=Object.fromEntries(params.value.map(p=>[p.name,p.default||'']));await refreshParams()}
+async function choose(c:Target){if(busy.value)return;stopStream();view.value='commands';selected.value=c;run.value=null;message.value='';params.value=c.parameters||[];values.value=Object.fromEntries(params.value.map(p=>[p.name,p.default||'']));await refreshParams()}
 function watchRun(id:string){
  stopStream()
  const source=new EventSource('/api/events?'+new URLSearchParams({id}))
@@ -39,7 +39,7 @@ function watchRun(id:string){
  }
 }
 async function execute(resume=false){if(!selected.value||busy.value||loading.value)return;starting.value=true;message.value='';try{const result=await $fetch<{id:string}>('/api/run',{method:'POST',headers,body:{id:selected.value.id,workflow:!!selected.value.steps,values:values.value,confirmed:true,resume:resume?run.value?.id:''}});watchRun(result.id)}catch(e){message.value=String(e)}finally{if(!stream)starting.value=false}}
-async function restore(r:Run){const target=[...commands.value,...workflows.value].find(x=>x.id===r.target&&!!x.steps===r.workflow);if(!target){message.value='Target no longer available';return}await choose(target);run.value=r;if(r.status==='running')watchRun(r.id)}
+async function restore(r:Run){if(busy.value)return;const target=[...commands.value,...workflows.value].find(x=>x.id===r.target&&!!x.steps===r.workflow);if(!target){message.value='Target no longer available';return}await choose(target);run.value=r;if(r.status==='running')watchRun(r.id)}
 async function cancel(){if(run.value)await $fetch('/api/cancel',{method:'POST',headers,body:{id:run.value.id}})}
 async function loadHistory(){try{history.value=await $fetch<Run[]>('/api/runs')}catch(e){message.value=String(e)}}
 const filePath=ref('.'),files=ref<{name:string;directory:boolean;path:string}[]>([]),fileContent=ref(''),openPath=ref(''),fileRevision=ref('')

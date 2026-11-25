@@ -50,7 +50,7 @@ recipes:
     group: "Build"
     icon: "hammer"
     label: "Build"
-    description: "Compile the native desktop application."
+    description: "Build the standalone executable with embedded UI."
   build-terminal:
     group: "Build"
     icon: "hammer"
@@ -75,7 +75,7 @@ recipes:
     group: "Application"
     icon: "monitor"
     label: "Wizard"
-    description: "Launch the desktop Wizard for a project."
+    description: "Launch the embedded web Wizard for a project."
     parameters:
       root:
         type: "path"
@@ -173,3 +173,12 @@ recipes:
   docs-media:
     group: Documentation
     icon: terminal
+
+  test-standalone:
+    group: Development
+    icon: flask-conical
+    label: Test embedded frontend
+  test-frontend:
+    group: Development
+    icon: flask-conical
+    label: Frontend unit tests

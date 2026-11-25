@@ -47,7 +47,7 @@ test-desktop: test
 # Compatibility alias for full web checks.
 ci-desktop: ci build-web
 
-# Launch the desktop Wizard for a project.
+# Launch the embedded web Wizard for a project.
 wizard root=".": build-web
     ./dist/just-wizard serve --root {{quote(root)}}
 
@@ -93,7 +93,7 @@ test-integration: bootstrap
 
 # Build the web frontend and local Go server (no Fyne/CGO).
 build-web: bootstrap
-    cd frontend && npm install && npm test && npm run build
+    cd frontend && if test -f package-lock.json; then npm ci; else npm install; fi && npm test && npm run build
     rm -rf internal/webui/public
     mkdir -p internal/webui/public dist
     cp -R frontend/dist/. internal/webui/public/
@@ -127,3 +127,11 @@ docs-vhs: build-web
 
 # Generate all media, then build the documentation.
 docs-media: docs-screenshots docs-vhs docs-build
+
+# Verify that the release serves assets with no external web directory.
+test-standalone: build-web
+    go test -tags embedded_ui ./internal/webui -run TestEmbeddedFrontend -count=1
+
+# Run frontend unit tests.
+test-frontend:
+    cd frontend && npm test

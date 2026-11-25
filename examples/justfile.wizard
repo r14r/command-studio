@@ -1,8 +1,8 @@
 # yaml-language-server: $schema=../schemas/wizard.schema.json
 version: 1
 wizard:
-  title: Just Wizard examples
-  theme: system
+  title: "Just Wizard examples"
+  theme: "system"
   window:
     width: 1260
     height: 850
@@ -10,14 +10,104 @@ wizard:
     collapsible: true
     expand_first_group: true
     show_icons: true
-  execution:
-    show_command: true
-    show_duration: true
-    show_spinner: true
   output:
     auto_scroll: true
     clear_before_run: true
+  execution:
+    show_spinner: true
+    show_duration: true
+groups:
+  Information: {}
+  Options: {}
+  Books: {}
+  Images: {}
+  Development: {}
+  Publishing: {}
 patterns:
   "options-*":
     hidden: true
-recipes: {}
+recipes:
+  default:
+    group: "Information"
+    icon: "list"
+    label: "Show example commands"
+    description: "List available examples and their parameters."
+  options-books-by-nr:
+    group: "Options"
+    icon: "list"
+    label: "Available book IDs"
+    description: "Provide the selectable book IDs for build-book and regenerate-images-book."
+    hidden: true
+  options-engines:
+    group: "Options"
+    icon: "list"
+    label: "Available image engines"
+    description: "Provide selectable image engines."
+    hidden: true
+  options-layouts:
+    group: "Options"
+    icon: "list"
+    label: "Available build layouts"
+    description: "Provide selectable output layouts."
+    hidden: true
+  build-book:
+    group: "Books"
+    icon: "hammer"
+    label: "Build a book"
+    description: "Build the selected book using dynamically discovered book and layout choices."
+    parameters:
+      book:
+        type: "select"
+        source: "options-books-by-nr"
+        default: "26"
+        label: "Book ID"
+        description: "Choose a book from the options recipe"
+        required: true
+      layout:
+        type: "select"
+        source: "options-layouts"
+        default: "advent"
+        label: "Layout"
+        description: "Choose the output layout"
+  regenerate-images-book:
+    group: "Images"
+    icon: "play"
+    label: "Regenerate book images"
+    description: "Use dynamic book choices and a UI-only engine passed as a CLI flag."
+    parameters:
+      book:
+        type: "select"
+        source: "options-books-by-nr"
+        default: "26"
+        label: "Book ID"
+        required: true
+      options:
+        type: text
+      selected_engine:
+        type: "select"
+        source: "options-engines"
+        default: "local"
+        label: "Engine"
+        flag: "--engine"
+  test:
+    group: "Development"
+    icon: "flask-conical"
+    label: "Run tests"
+    description: "Demonstrate a fixed options list."
+    parameters:
+      suite:
+        type: "select"
+        options: ["all","unit","integration"]
+        default: "all"
+        label: "Test suite"
+  deploy:
+    group: "Publishing"
+    icon: "upload"
+    label: "Deploy to environment"
+    description: "Demonstrate a static environment selector."
+    parameters:
+      environment:
+        type: "select"
+        options: ["development","staging","production"]
+        default: "development"
+        label: "Environment"

@@ -23,19 +23,24 @@ func ValidVirtual(r model.Recipe,p config.Parameter)bool{
  if p.Flag==nil||!model.ValidUIFlag.MatchString(*p.Flag){return false}
  for _,v:=range r.Params{if v.Kind=="star"{return true}};return false
 }
-func Reconcile(c *config.Config,rs []model.Recipe,prune bool)(changes,issues []string){
+func Reconcile(c *config.Config,rs []model.Recipe,prune bool)([]string,[]string){return ReconcileWith(c,rs,prune,nil)}
+func ReconcileWith(c *config.Config,rs []model.Recipe,prune bool,accept func(string)bool)(changes,issues []string){
+ allow:=func(s string)bool{if accept!=nil&&!accept(s){issues=append(issues,"skipped: "+s);return false};changes=append(changes,s);return true}
+ if c.Recipes==nil{c.Recipes=map[string]config.Recipe{}};if c.Groups==nil{c.Groups=map[string]config.Group{}}
  native:=map[string]model.Recipe{};for _,r:=range rs{if _,ok:=native[r.Name];!ok{native[r.Name]=r}}
  names:=[]string{};for n:=range native{names=append(names,n)};sort.Strings(names)
  for _,n:=range names{r:=native[n];m,ok:=c.Recipes[n]
- if !ok{m=ExportRecipe(r);changes=append(changes,"[ADD] recipe: "+n)}else{
+ if !ok{if !allow("[ADD] recipe: "+n){continue};m=ExportRecipe(r)}else{
   if m.Parameters==nil{m.Parameters=map[string]config.Parameter{}}
   params:=map[string]bool{}
-  for _,p:=range r.Params{params[p.Name]=true;if _,ok:=m.Parameters[p.Name];!ok{m.Parameters[p.Name]=ExportParam(p);changes=append(changes,"[ADD] parameter: "+n+"."+p.Name)}}
-  for p,v:=range m.Parameters{if !params[p]&&!ValidVirtual(r,v){if prune{delete(m.Parameters,p);changes=append(changes,"[REMOVE] parameter: "+n+"."+p)}else{issues=append(issues,"stale parameter: "+n+"."+p)}}}
+  for _,p:=range r.Params{params[p.Name]=true;if _,ok:=m.Parameters[p.Name];!ok{if allow("[ADD] parameter: "+n+"."+p.Name){m.Parameters[p.Name]=ExportParam(p)}}}
+  for _,p:=range sortedKeys(m.Parameters){v:=m.Parameters[p];if !params[p]&&!ValidVirtual(r,v){if prune{if allow("[REMOVE] parameter: "+n+"."+p){delete(m.Parameters,p)}}else{issues=append(issues,"stale parameter: "+n+"."+p)}}}
  }
  c.Recipes[n]=m
- if m.Group!=nil{g:=*m.Group;if _,ok:=c.Groups[g];!ok{c.Groups[g]=config.Group{};changes=append(changes,"[ADD] group: "+g)}}
+ if m.Group!=nil{g:=*m.Group;if _,ok:=c.Groups[g];!ok{if allow("[ADD] group: "+g){c.Groups[g]=config.Group{}}}}
  }
- for n:=range c.Recipes{if _,ok:=native[n];!ok{if prune{delete(c.Recipes,n);changes=append(changes,"[REMOVE] recipe: "+n)}else{issues=append(issues,"stale recipe: "+n)}}}
+ for _,n:=range sortedKeys(c.Recipes){if _,ok:=native[n];!ok{if prune{if allow("[REMOVE] recipe: "+n){delete(c.Recipes,n)}}else{issues=append(issues,"stale recipe: "+n)}}}
  sort.Strings(changes);sort.Strings(issues);return
 }
+
+func sortedKeys[V any](m map[string]V)[]string{keys:=make([]string,0,len(m));for k:=range m{keys=append(keys,k)};sort.Strings(keys);return keys}

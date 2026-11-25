@@ -59,7 +59,7 @@ Supported comments match just-ui: `@ui group`, `@ui label`, `@ui description`, `
 
 ### Recipe icons
 
-Use `# @ui icon hammer` to override the icon of a recipe. Supported IDs: `terminal`, `package`, `hammer`, `flask-conical`, `clipboard-check`, `activity`, `trash-2`, `download`, `upload`, `tag`, `monitor`, `list`, `settings`, `square`, `refresh-cw`, `archive`, `play`. Migration adds a missing icon using the recognized command name/prefix first, then the effective group, or `play` as fallback. Existing icon annotations are preserved; unsupported values fall back to automatic recognition. Both binaries share the inference logic. No changes to recipe signatures or execution are required.
+Use `icon: hammer` in the external recipe configuration (legacy `# @ui icon hammer` is also supported). Supported IDs: `terminal`, `package`, `hammer`, `flask-conical`, `clipboard-check`, `activity`, `trash-2`, `download`, `upload`, `tag`, `monitor`, `list`, `settings`, `square`, `refresh-cw`, `archive`, `play`. Migration adds a missing icon using the recognized command name/prefix first, then the effective group, or `play` as fallback. Existing icon annotations are preserved; unsupported values fall back to automatic recognition. Both binaries share the inference logic. No changes to recipe signatures or execution are required.
 
 ## CLI options reference
 
@@ -135,4 +135,6 @@ In debug mode, look for `selector command=`, `selector stdout`, and `resolved pa
 
 ## External configuration settings
 
-The schema is available at [schemas/wizard.schema.json](schemas/wizard.schema.json). Add a YAML language server schema comment for editor completion. See examples/justfile.wizard for window size, theme, group ordering and icons, collapsible sidebar, execution duration and spinner visibility, and output behavior. `sync --interactive` asks before writing the proposed changes; combine with `--prune` to confirm removal. `sync` leaves an already synchronized file untouched.
+The schema is available at [schemas/wizard.schema.json](schemas/wizard.schema.json). Add a YAML language server schema comment for editor completion. See examples/justfile.wizard for window size, theme, group ordering and icons, collapsible sidebar, execution duration and spinner visibility, and output behavior. `sync --interactive` asks before applying each proposed change; combine with `--prune` to confirm removal. `sync` leaves an already synchronized file untouched.
+
+The repository's own Justfile and examples use external configuration exclusively. Run `just wizard-sync` or `just wizard-check` to maintain the root sidecar.

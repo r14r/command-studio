@@ -1,12 +1,15 @@
 <script setup lang="ts">
 import type { TreeItem } from '@nuxt/ui'
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
+import AnsiOutput from './components/AnsiOutput.vue'
+import { api as $fetch } from './services/api'
 type Choice={value:string;label:string}
 type Param={name:string;label:string;description:string;type:string;default:string;required:boolean;options:string[]|null;choices?:Choice[];provider?:string}
 type Target={id:string;label:string;description:string;group:string;application?:string;parameters:Param[]|null;steps?:{id:string;label:string;command:string}[]}
 type Run={id:string;target:string;workflow:boolean;status:string;output:string;steps:{id:string;status:string;attempts:number;duration:number;error?:string;progress?:{current:number;total:number;message:string}}[]}
 const headers={'X-Wizard-Request':'1','Content-Type':'application/json'}
-const {data:commands}=await useFetch<Target[]>('/api/commands',{server:false,default:()=>[]})
-const {data:workflows}=await useFetch<Target[]>('/api/workflows',{server:false,default:()=>[]})
+const commands=ref<Target[]>([]), workflows=ref<Target[]>([])
+async function loadCatalog(){try{[commands.value,workflows.value]=await Promise.all([$fetch<Target[]>('/api/commands'),$fetch<Target[]>('/api/workflows')])}catch(e){message.value=String(e)}}
 const selected=ref<Target|null>(null), values=ref<Record<string,string>>({}), params=ref<Param[]>([]), run=ref<Run|null>(null), history=ref<Run[]>([]), message=ref(''), query=ref(''), loading=ref(false), starting=ref(false), view=ref('commands')
 const busy=computed(()=>starting.value||run.value?.status==='running')
 const items=computed(()=>[...(workflows.value||[]),...(commands.value||[])].filter(c=>(c.label+' '+c.id).toLowerCase().includes(query.value.toLowerCase())))
@@ -43,10 +46,10 @@ const filePath=ref('.'),files=ref<{name:string;directory:boolean;path:string}[]>
 async function browse(path='.'){view.value='files';message.value='';try{files.value=await $fetch('/api/files',{query:{path},headers});filePath.value=path;openPath.value='';fileContent.value=''}catch(e){message.value=String(e)}}
 async function openFile(path:string){try{const r=await $fetch<{content:string;revision:string}>('/api/file',{query:{path},headers});openPath.value=path;fileContent.value=r.content;fileRevision.value=r.revision}catch(e){message.value=String(e)}}
 async function saveFile(){try{const r=await $fetch<{revision:string}>('/api/file',{method:'POST',headers,body:{path:openPath.value,revision:fileRevision.value,content:fileContent.value}});fileRevision.value=r.revision;message.value='Saved'}catch(e){message.value=String(e)}}
-onMounted(loadHistory);onBeforeUnmount(()=>{if(timer)clearTimeout(timer)})
+onMounted(()=>{void loadCatalog();void loadHistory()});onBeforeUnmount(()=>{if(timer)clearTimeout(timer)})
 </script>
 <template>
-<div class="min-h-screen flex flex-col bg-default">
+<UApp><div class="min-h-screen flex flex-col bg-default">
 <header class="flex items-center justify-between border-b border-default px-6 py-4"><h1 class="text-xl font-semibold">Just Wizard</h1><div class="flex gap-2"><UButton variant="ghost" @click="view='commands'">Commands</UButton><UButton variant="ghost" @click="view='history';loadHistory()">History</UButton><UButton variant="ghost" @click="browse()">Explorer</UButton><UColorModeButton/></div></header>
 <div class="grid md:grid-cols-[280px_1fr] flex-1"><aside class="border-r border-default p-4 space-y-4"><UInput v-model="query" placeholder="Search commands" icon="i-lucide-search" class="w-full"/><UTree :items="treeItems" :model-value="selectedTreeItem" :get-key="getTreeKey" color="primary" size="sm" aria-label="Commands and workflows" :ui="{linkLeadingIcon:'hidden'}"/><p v-if="!treeItems.length" class="text-sm text-muted">No matching commands.</p></aside>
 <main class="p-6 space-y-5"><UAlert v-if="message" :title="message" color="error"/>
@@ -63,5 +66,5 @@ onMounted(loadHistory);onBeforeUnmount(()=>{if(timer)clearTimeout(timer)})
 </template>
 <UCard v-else-if="view==='history'"><template #header>Execution history</template><div v-for="r in history" :key="r.id" class="py-2 border-b border-default"><UButton variant="ghost" @click="restore(r)">{{r.target}} · {{r.status}} · {{r.id.slice(0,8)}}</UButton></div></UCard>
 <UCard v-else><template #header>Project explorer · {{filePath}}</template><UButton v-if="filePath!=='.'" variant="ghost" @click="browse(filePath.includes('/')?filePath.split('/').slice(0,-1).join('/')||'.':'.')">Parent</UButton><div v-for="f in files" :key="f.path"><UButton variant="ghost" :icon="f.directory?'i-lucide-folder':'i-lucide-file'" @click="f.directory?browse(f.path):openFile(f.path)">{{f.name}}</UButton></div><div v-if="openPath" class="mt-4 space-y-2"><UTextarea v-model="fileContent" :rows="20" class="w-full font-mono"/><UButton @click="saveFile">Save</UButton></div></UCard>
-</main></div></div>
+</main></div></div></UApp>
 </template>

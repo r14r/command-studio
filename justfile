@@ -93,10 +93,10 @@ test-integration: bootstrap
 
 # Build the web frontend and local Go server (no Fyne/CGO).
 build-web: bootstrap
-    cd frontend && npm install && npm run build
+    cd frontend && npm install && npm test && npm run build
     rm -rf internal/webui/public
     mkdir -p internal/webui/public dist
-    cp -R frontend/.output/public/. internal/webui/public/
+    cp -R frontend/dist/. internal/webui/public/
     CGO_ENABLED=0 go build -tags embedded_ui -ldflags "-X main.buildVersion=$(cat VERSION)" -o dist/just-wizard ./cmd/just-wizard
 
 # Start the local web application.

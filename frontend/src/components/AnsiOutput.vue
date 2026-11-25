@@ -1,4 +1,5 @@
 <script setup>
+import { computed, ref, watch, nextTick } from 'vue'
 import { parseAnsi } from '../utils/ansi.mjs'
 const props = defineProps({ output: { type: String, default: '' } })
 const segments = computed(() => parseAnsi(props.output || 'Ready'))

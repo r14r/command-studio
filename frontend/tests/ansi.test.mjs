@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { parseAnsi } from '../app/utils/ansi.mjs'
+import { parseAnsi } from '../src/utils/ansi.mjs'
 test('Composer dots and bold green DONE reset independently',()=>{
  const parts=parseAnsi('dedoc/scramble '+('\x1b[90m.\x1b[39m').repeat(50)+' \x1b[32;1mDONE\x1b[39;22m\nnext')
  assert.equal(parts.map(p=>p.text).join(''),'dedoc/scramble '+'.'.repeat(50)+' DONE\nnext')

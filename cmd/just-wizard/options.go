@@ -38,6 +38,7 @@ Usage:
   just-wizard migrate --dry-run  Preview external YAML configuration
   just-wizard migrate            Create justfile.wizard
   just-wizard sync               Reconcile external configuration
+  just-wizard sync --interactive Confirm proposed changes
   just-wizard check              Validate configuration without writing
 `
 

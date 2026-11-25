@@ -106,3 +106,9 @@ func recipeArgs(r recipe,values []string)([]string,error){
 }
 func commandPreview(args []string)string{q:=[]string{"just"};for _,a:=range args{if strings.ContainsAny(a," \t\n'\"")||a==""{a="'"+strings.ReplaceAll(a,"'","'\\''")+"'"};q=append(q,a)};return "$ "+strings.Join(q," ")}
 func risk(name string)string{for _,term:=range []string{"delete","remove","clean","reset","deploy","publish","release","push","uninstall","regenerate","rewrite","migrate"}{if strings.Contains(strings.ToLower(name),term){return "This recipe may modify files or external systems. Review before running."}};return ""}
+
+func orderedRecipeGroups(rs []recipe,groups map[string]wizardGroup)[]string{
+ out:=recipeGroups(rs)
+ sort.SliceStable(out,func(i,j int)bool{return groups[out[i]].Order<groups[out[j]].Order})
+ return out
+}

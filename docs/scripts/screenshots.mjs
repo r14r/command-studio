@@ -23,14 +23,14 @@ async function open(example,port){
 }
 try{
  await open('basic',18081)
- await page.getByRole('button',{name:/test/i}).first().click()
+ await page.getByRole('treeitem',{name:/test/i}).first().click()
  await page.getByRole('combobox').first().waitFor()
  await shot('just-command')
  await open('universal',18082)
- await page.getByRole('button',{name:'Generate images',exact:true}).click()
+ await page.getByRole('treeitem',{name:'Generate images',exact:true}).click()
  await page.getByRole('combobox').first().waitFor()
  await shot('command')
- await page.getByRole('button',{name:'Build complete book (demo)',exact:true}).click()
+ await page.getByRole('treeitem',{name:'Build complete book (demo)',exact:true}).click()
  await page.getByRole('combobox').nth(2).click()
  await page.getByRole('option',{name:'sdxl',exact:true}).waitFor()
  await shot('dependent-dropdown')

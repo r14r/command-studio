@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { TreeItem } from '@nuxt/ui'
 type Choice={value:string;label:string}
 type Param={name:string;label:string;description:string;type:string;default:string;required:boolean;options:string[]|null;choices?:Choice[];provider?:string}
 type Target={id:string;label:string;description:string;group:string;application?:string;parameters:Param[]|null;steps?:{id:string;label:string;command:string}[]}
@@ -10,6 +11,26 @@ const selected=ref<Target|null>(null), values=ref<Record<string,string>>({}), pa
 const busy=computed(()=>starting.value||run.value?.status==='running')
 const items=computed(()=>[...(workflows.value||[]),...(commands.value||[])].filter(c=>(c.label+' '+c.id).toLowerCase().includes(query.value.toLowerCase())))
 const groups=computed(()=>Object.entries(items.value.reduce<Record<string,Target[]>>((a,c)=>{(a[c.steps?'Workflows':c.group||'Commands']??=[]).push(c);return a},{})))
+type NavigationItem = TreeItem & { id: string; target?: Target; children?: NavigationItem[] }
+const targetKey = (c:Target) => (c.steps ? 'workflow:' : 'command:') + c.id
+const getTreeKey = (item:TreeItem) => (item as NavigationItem).id
+const treeItems = computed<NavigationItem[]>(()=>groups.value.map(([group,list])=>({
+  id:'group:'+group,
+  label:group,
+  defaultExpanded:true,
+  onSelect:(event:Event)=>event.preventDefault(),
+  children:list.map(item=>({
+    id:targetKey(item),
+    label:item.label,
+    target:item,
+    disabled:busy.value,
+    onSelect:(event:Event)=>{
+      event.preventDefault()
+      if(!busy.value) void choose(item)
+    }
+  }))
+})))
+const selectedTreeItem = computed(()=>selected.value ? treeItems.value.flatMap(g=>g.children||[]).find(i=>i.id===targetKey(selected.value!)) : undefined)
 let request=0;let timer:ReturnType<typeof setTimeout>|undefined
 async function refreshParams(){if(!selected.value)return;const target=selected.value,id=++request;loading.value=true;try{const result=await $fetch<Param[]|null>('/api/parameters',{method:'POST',headers,body:{id:target.id,workflow:!!target.steps,values:values.value}});if(id!==request)return;params.value=result||[];for(const p of params.value){if((p.provider||p.type==='select')&&values.value[p.name]&&!p.options?.includes(values.value[p.name]))values.value[p.name]=''}}catch(e){if(id===request)message.value=String(e)}finally{if(id===request)loading.value=false}}
 async function choose(c:Target){if(busy.value)return;view.value='commands';selected.value=c;run.value=null;message.value='';params.value=c.parameters||[];values.value=Object.fromEntries(params.value.map(p=>[p.name,p.default||'']));await refreshParams()}
@@ -27,7 +48,7 @@ onMounted(loadHistory);onBeforeUnmount(()=>{if(timer)clearTimeout(timer)})
 <template>
 <div class="min-h-screen flex flex-col bg-default">
 <header class="flex items-center justify-between border-b border-default px-6 py-4"><h1 class="text-xl font-semibold">Just Wizard</h1><div class="flex gap-2"><UButton variant="ghost" @click="view='commands'">Commands</UButton><UButton variant="ghost" @click="view='history';loadHistory()">History</UButton><UButton variant="ghost" @click="browse()">Explorer</UButton><UColorModeButton/></div></header>
-<div class="grid md:grid-cols-[280px_1fr] flex-1"><aside class="border-r border-default p-4 space-y-4"><UInput v-model="query" placeholder="Search commands" icon="i-lucide-search" class="w-full"/><section v-for="[group,list] in groups" :key="group"><h2 class="text-xs uppercase text-muted mb-2">{{group}}</h2><UButton v-for="item in list" :key="item.id" block :disabled="busy" :variant="selected?.id===item.id?'soft':'ghost'" color="neutral" class="justify-start mb-1" :icon="item.steps?'i-lucide-workflow':'i-lucide-terminal'" @click="choose(item)">{{item.label}}</UButton></section></aside>
+<div class="grid md:grid-cols-[280px_1fr] flex-1"><aside class="border-r border-default p-4 space-y-4"><UInput v-model="query" placeholder="Search commands" icon="i-lucide-search" class="w-full"/><UTree :items="treeItems" :model-value="selectedTreeItem" :get-key="getTreeKey" color="primary" size="sm" aria-label="Commands and workflows" :ui="{linkLeadingIcon:'hidden'}"/><p v-if="!treeItems.length" class="text-sm text-muted">No matching commands.</p></aside>
 <main class="p-6 space-y-5"><UAlert v-if="message" :title="message" color="error"/>
 <template v-if="view==='commands'">
 <UCard v-if="selected"><template #header><h2 class="text-lg font-semibold">{{selected.label}}</h2><p class="text-sm text-muted">{{selected.description}}</p><p class="text-xs text-muted">{{selected.application||'Workflow'}} · {{selected.id}}</p></template>

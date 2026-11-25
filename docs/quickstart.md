@@ -8,7 +8,7 @@ permalink: /quickstart/
 just build-web
 ./dist/just-wizard-terminal serve --root examples/basic --port 8080
 ```
-Select the test recipe and suite, click Run. Execution starts immediately without a confirmation dialog.
+Expand the Development group if needed, then select the test recipe and suite, click Run. Execution starts immediately without a confirmation dialog.
 {% include capture.html file="/assets/screenshots/just-command.png" alt="Just recipe with test-suite dropdown" %}
 
 ## Direct commands and workflows

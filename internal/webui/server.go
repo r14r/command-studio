@@ -2,7 +2,7 @@ package webui
 import("context";"crypto/rand";"encoding/hex";"encoding/json";"fmt";"io";"net";"net/http";"os";"os/exec";"path/filepath";"strings";"sync";"time";"github.com/r14r/just-wizard/internal/application";"github.com/r14r/just-wizard/internal/executor";"github.com/r14r/just-wizard/internal/model";"github.com/r14r/just-wizard/internal/resolver")
 type Server struct{Root,Justfile string; Catalog *application.Catalog; Recipes []model.Recipe; mu sync.Mutex; busy bool}
 func jsonOut(w http.ResponseWriter,v any){w.Header().Set("Content-Type","application/json");json.NewEncoder(w).Encode(v)}
-func fail(w http.ResponseWriter,e error,status int){w.WriteHeader(status);jsonOut(w,map[string]string{"error":e.Error()})}
+func fail(w http.ResponseWriter,e error,status int){w.Header().Set("Content-Type","application/json");w.WriteHeader(status);jsonOut(w,map[string]string{"error":e.Error()})}
 func(s *Server)resolve(cmd application.Command)(application.Command,error){
  if cmd.Recipe==nil{return cmd,nil};r,e:=resolver.Resolve(*cmd.Recipe,s.Root,s.Justfile,s.Recipes,nil,nil);if e!=nil{return cmd,e};cmd.Recipe=&r
  for i:=range cmd.Parameters{cmd.Parameters[i].Options=r.Params[i].UI.Options};return cmd,nil
@@ -29,7 +29,7 @@ func(s *Server)Handler(static string)http.Handler{
  mux.Handle("/",http.FileServer(http.Dir(static)))
  return http.HandlerFunc(func(w http.ResponseWriter,r *http.Request){
   host,_,e:=net.SplitHostPort(r.Host);if e!=nil{host=r.Host};if host!="localhost"&&host!="127.0.0.1"&&host!="[::1]"&&host!="::1"{http.Error(w,"local host only",403);return}
-  if r.Method!="GET"&&r.Method!="HEAD"&&r.Header.Get("X-Wizard-Request")!="1"{http.Error(w,"request header required",403);return}
+  if (r.Method!="GET"&&r.Method!="HEAD"||r.URL.Path=="/api/command")&&r.Header.Get("X-Wizard-Request")!="1"{http.Error(w,"request header required",403);return}
   if origin:=r.Header.Get("Origin");origin!=""&&origin!="http://"+r.Host{http.Error(w,"origin denied",403);return}
   w.Header().Set("X-Content-Type-Options","nosniff");mux.ServeHTTP(w,r)
  })

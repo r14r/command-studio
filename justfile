@@ -8,6 +8,10 @@ set shell := ["bash", "-cu"]
 default:
     @just --list
 
+next:
+    @git pull --ff-only
+    @just test
+
 # @ui group Information
 # @ui icon tag
 # @ui label Version

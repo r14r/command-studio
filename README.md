@@ -138,3 +138,7 @@ In debug mode, look for `selector command=`, `selector stdout`, and `resolved pa
 The schema is available at [schemas/wizard.schema.json](schemas/wizard.schema.json). Add a YAML language server schema comment for editor completion. See examples/justfile.wizard for window size, theme, group ordering and icons, collapsible sidebar, execution duration and spinner visibility, and output behavior. `sync --interactive` asks before applying each proposed change; combine with `--prune` to confirm removal. `sync` leaves an already synchronized file untouched.
 
 The repository's own Justfile and examples use external configuration exclusively. Run `just wizard-sync` or `just wizard-check` to maintain the root sidecar.
+
+## Integration and release checks
+
+Run `just ci`, `just test-integration`, `just test-desktop`, and `just build` before release. The integration tests cover migration, backup, synchronization, pruning, no-op writes and example projects. Additional examples: `examples/basic`, `examples/dynamic`, `examples/modules`, `examples/legacy-inline`. Migration writes preserve permissions and reject observed concurrent edits; a failed source write triggers best-effort sidecar rollback. Two files cannot be committed atomically across a crash.

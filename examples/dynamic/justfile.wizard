@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=../../schemas/wizard.schema.json
+version: 1
+groups:
+  Options: {}
+  Generation: {}
+recipes:
+  options-engines:
+    group: Options
+    hidden: true
+  generate:
+    group: Generation
+    parameters:
+      book:
+        type: number
+        min: "1"
+      options:
+        type: text
+      engine:
+        type: select
+        source: options-engines
+        flag: --engine

@@ -1,0 +1,3 @@
+# Run tests.
+test suite="all":
+    @echo "{{suite}}"

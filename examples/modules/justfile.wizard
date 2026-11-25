@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=../../schemas/wizard.schema.json
+version: 1
+groups:
+  Development: {}
+  Tools: {}
+recipes:
+  test:
+    group: Development
+  verify:
+    group: Development
+  tools::check:
+    group: Tools

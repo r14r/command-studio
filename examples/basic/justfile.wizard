@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=../../schemas/wizard.schema.json
+version: 1
+groups:
+  Development: {}
+recipes:
+  test:
+    group: Development
+    icon: flask-conical
+    parameters:
+      suite:
+        type: select
+        options: [all, unit, integration]

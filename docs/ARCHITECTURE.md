@@ -21,3 +21,7 @@
 The CLI retains adapters and orchestration, legacy source parsing and desktop rendering. Dependencies point from the CLI toward internal packages, not the reverse.
 
 Migration now owns legacy annotation parsing and safe removal. Registry owns semantic validation. Resolver owns dynamic option execution. Sync supports individual change approval via a callback. Root and example Justfiles now store metadata in sidecar YAML.
+
+## Persistence and integration verification
+
+Migration owns source stripping, snapshots, backups, validation and coordinated writes. The CLI orchestrates discovery, reconciliation and persistence. Integration tests exercise the real Just binary. Private options providers remain usable but hidden.

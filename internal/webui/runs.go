@@ -1,5 +1,5 @@
 package webui
-import("context";"encoding/json";"crypto/sha256";"database/sql";"fmt";"os/exec";"net/http";"net/url";"io";"sort";"strings";"sync";"time";"github.com/r14r/just-wizard/internal/application";"github.com/r14r/just-wizard/internal/executor")
+import("context";"encoding/json";"gopkg.in/yaml.v3";"crypto/sha256";"database/sql";"fmt";"os/exec";"net/http";"net/url";"io";"sort";"strings";"sync";"time";"github.com/r14r/just-wizard/internal/application";"github.com/r14r/just-wizard/internal/executor")
 type StepResult struct{ID string `json:"id"`;Status string `json:"status"`;Error string `json:"error,omitempty"`;Attempts int `json:"attempts"`;Duration float64 `json:"duration"`;Progress *Progress `json:"progress,omitempty"`}
 type Run struct{ID string `json:"id"`;Target string `json:"target"`;Workflow bool `json:"workflow"`;Status string `json:"status"`;Started time.Time `json:"started"`;Finished *time.Time `json:"finished,omitempty"`;Steps []StepResult `json:"steps"`;Output string `json:"output"`;Error string `json:"error,omitempty"`;Values map[string]string `json:"-"`;Fingerprint string `json:"-"`;Definition string `json:"-"`;cancel context.CancelFunc;log *limitBuffer}
 type RunManager struct{mu sync.Mutex;runs map[string]*Run;active string;root string;db *sql.DB;initErr error}
@@ -22,7 +22,7 @@ func(s *Server) start(target string,workflow bool,values map[string]string,confi
  }else{if _,ok:=s.Catalog.Commands[target];!ok{return "",fmt.Errorf("unknown command")};steps=[]application.Step{{ID:"command",Command:target}};layers=[][]application.Step{steps}}
  m:=&s.manager;m.mu.Lock();defer m.mu.Unlock();if m.active!=""{return "",fmt.Errorf("another run is active")}
  if m.initErr!=nil{return "",m.initErr}
- definition:=fingerprint(struct{Steps []application.Step; Catalog *application.Catalog}{steps,s.Catalog});valueHash:=fingerprint(values)
+ definitionData,_:=yaml.Marshal(s.Catalog);definition:=fingerprint(string(definitionData));valueHash:=fingerprint(values)
  done:=map[string]bool{};if resume!=""{old,ok:=m.runs[resume];if !ok||old.Target!=target||!old.Workflow||old.Status=="running"||old.Status=="success"{return "",fmt.Errorf("invalid resume run")};if old.Fingerprint==""||old.Fingerprint!=valueHash||old.Definition!=definition{return "",fmt.Errorf("resume requires identical parameters and workflow definition")};for _,st:=range old.Steps{if st.Status=="success"||st.Status=="skipped"{done[st.ID]=true}}}
  ctx,cancel:=context.WithTimeout(context.Background(),2*time.Hour);id:=NewID();if id==""{cancel();return "",fmt.Errorf("cannot allocate run ID")}
  r:=&Run{ID:id,Target:target,Workflow:workflow,Status:"running",Started:time.Now(),Values:values,Fingerprint:valueHash,Definition:definition,cancel:cancel,log:&limitBuffer{limit:1024*1024}}
@@ -47,6 +47,10 @@ func(s *Server) executeStep(ctx context.Context,r *Run,st application.Step)bool{
 }
 
 func(s *Server) runHTTP(ctx context.Context,item application.Command,values map[string]string,out io.Writer)error{
- u,e:=url.Parse(item.HTTP.URL);if e!=nil{return e};q:=u.Query();for _,p:=range item.Parameters{v:=values[p.Name];if p.Required&&v==""{return fmt.Errorf("%s required",p.Name)};if len(p.Options)>0&&v!=""{ok:=false;for _,o:=range p.Options{if o==v{ok=true}};if !ok{return fmt.Errorf("invalid choice %s",p.Name)}};if v!=""{q.Set(p.Name,v)}};u.RawQuery=q.Encode()
- req,e:=http.NewRequestWithContext(ctx,item.HTTP.Method,u.String(),nil);if e!=nil{return e};client:=&http.Client{Timeout:30*time.Second,CheckRedirect:func(*http.Request,[]*http.Request)error{return http.ErrUseLastResponse}};resp,e:=client.Do(req);if e!=nil{return e};defer resp.Body.Close();fmt.Fprintln(out,resp.Status);_,e=io.Copy(out,io.LimitReader(resp.Body,1024*1024));if e!=nil{return e};if resp.StatusCode>=300{return fmt.Errorf("HTTP %s",resp.Status)};return nil
+ target:=item.HTTP.URL;query:=url.Values{};headers:=http.Header{};effective:=map[string]string{}
+ for _,p:=range item.Parameters{v,ok:=values[p.Name];if !ok{v=p.Default};if p.Required&&v==""{return fmt.Errorf("%s required",p.Name)};if len(p.Options)>0&&v!=""{ok:=false;for _,o:=range p.Options{if o==v{ok=true}};if !ok{return fmt.Errorf("invalid choice %s",p.Name)}};effective[p.Name]=v}
+ for _,field:=range item.HTTP.Fields{v:=effective[field.Name];switch field.In{case "path":target=strings.ReplaceAll(target,"{"+field.Name+"}",url.PathEscape(v));case "query":if v!=""{query.Set(field.Name,v)};case "header":if v!=""{switch strings.ToLower(field.Name){case "host","content-length","transfer-encoding","connection":return fmt.Errorf("unsupported header %s",field.Name)};headers.Set(field.Name,v)}}}
+ if strings.ContainsAny(target,"{}"){return fmt.Errorf("unresolved path parameter")};u,e:=url.Parse(target);if e!=nil{return e};u.RawQuery=query.Encode()
+ var body io.Reader;if item.HTTP.Body&&effective["body"]!=""{if !json.Valid([]byte(effective["body"])){return fmt.Errorf("invalid JSON request body")};body=strings.NewReader(effective["body"]);headers.Set("Content-Type","application/json")}
+ req,e:=http.NewRequestWithContext(ctx,item.HTTP.Method,u.String(),body);if e!=nil{return e};req.Header=headers;client:=&http.Client{Timeout:30*time.Second,CheckRedirect:func(*http.Request,[]*http.Request)error{return http.ErrUseLastResponse}};resp,e:=client.Do(req);if e!=nil{return e};defer resp.Body.Close();fmt.Fprintln(out,resp.Status);_,e=io.Copy(out,io.LimitReader(resp.Body,1024*1024));if e!=nil{return e};if resp.StatusCode>=300{return fmt.Errorf("HTTP %s",resp.Status)};return nil
 }

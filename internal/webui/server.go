@@ -43,4 +43,4 @@ func(s *Server)Serve(port int,static string)error{
 func NewID()string{b:=make([]byte,16);if _,e:=rand.Read(b);e!=nil{return ""};return hex.EncodeToString(b)}
 
 type runRequest struct{ID string `json:"id"`;Values map[string]string `json:"values"`;Confirmed bool `json:"confirmed"`;Workflow bool `json:"workflow"`;Resume string `json:"resume"`}
-func decode(w http.ResponseWriter,r *http.Request,v any)error{if !strings.HasPrefix(r.Header.Get("Content-Type"),"application/json"){return fmt.Errorf("JSON required")};d:=json.NewDecoder(http.MaxBytesReader(w,r.Body,65536));d.DisallowUnknownFields();return d.Decode(v)}
+func decode(w http.ResponseWriter,r *http.Request,v any)error{if !strings.HasPrefix(r.Header.Get("Content-Type"),"application/json"){return fmt.Errorf("JSON required")};d:=json.NewDecoder(http.MaxBytesReader(w,r.Body,2*1024*1024));d.DisallowUnknownFields();return d.Decode(v)}

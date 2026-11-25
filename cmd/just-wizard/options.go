@@ -82,13 +82,13 @@ clean:
 `
 
 func printOptions(w io.Writer, exampleOnly, iconsOnly bool) {
- if exampleOnly {fmt.Fprint(w,optionsExample);return}
+ if exampleOnly {io.WriteString(w,optionsExample);return}
  if iconsOnly {fmt.Fprintln(w,"Supported @ui icon IDs:");fmt.Fprintln(w,uiIcons);return}
- fmt.Fprint(w,optionsHelp)
+ io.WriteString(w,optionsHelp)
  fmt.Fprintln(w,"Supported @ui icon IDs:")
  fmt.Fprintln(w,uiIcons)
  fmt.Fprintln(w,"\nExample Justfile:")
- fmt.Fprint(w,optionsExample)
+ io.WriteString(w,optionsExample)
 }
 
 func runOptions(args []string) error {

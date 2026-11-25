@@ -1,0 +1,6 @@
+{% assign asset = site.static_files | where: "path", include.file | first %}
+{% if asset %}
+<figure><img src="{{ include.file | relative_url }}" alt="{{ include.alt | escape }}" loading="lazy"><figcaption>{{ include.alt | escape }}</figcaption></figure>
+{% else %}
+<p class="notice--info"><strong>Capture pending:</strong> {{ include.alt | escape }}. See <a href="{{ '/documentation/' | relative_url }}">capture commands</a>.</p>
+{% endif %}

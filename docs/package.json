@@ -1,0 +1,8 @@
+{
+  "name": "just-wizard-docs",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "playwright": "^1.51.1"
+  }
+}

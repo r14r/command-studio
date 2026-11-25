@@ -1,0 +1,48 @@
+main:
+  - title: Documentation
+    url: /
+  - title: GitHub
+    url: https://github.com/r14r/just-wizard
+docs:
+  - title: Getting started
+    children:
+      - title: Overview
+        url: /
+      - title: Installation
+        url: /installation/
+      - title: Quickstart
+        url: /quickstart/
+      - title: Web interface
+        url: /interface/
+  - title: Configuration
+    children:
+      - title: Configuration files
+        url: /configuration/
+      - title: Just recipes and migration
+        url: /justfile/
+      - title: Applications and commands
+        url: /commands/
+      - title: Parameters and providers
+        url: /providers/
+      - title: Workflows
+        url: /workflows/
+  - title: Examples
+    children:
+      - title: Book production pipeline
+        url: /book-pipeline/
+      - title: Discovery and OpenAPI
+        url: /discovery/
+      - title: Terminal and VHS
+        url: /terminal/
+  - title: Reference
+    children:
+      - title: CLI reference
+        url: /cli/
+      - title: REST API
+        url: /api/
+      - title: Architecture
+        url: /architecture/
+      - title: Troubleshooting and security
+        url: /troubleshooting/
+      - title: Documentation development
+        url: /documentation/

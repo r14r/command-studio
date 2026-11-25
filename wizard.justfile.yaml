@@ -13,6 +13,7 @@ groups:
   Build: {}
   Application: {}
   Maintenance: {}
+  Documentation: {}
 patterns:
   "options-*":
     hidden: true
@@ -134,3 +135,41 @@ recipes:
     group: Development
     icon: flask-conical
     label: Integration tests
+  build-web:
+    group: Build
+    icon: hammer
+  web:
+    group: Application
+    icon: monitor
+    parameters:
+      root:
+        type: path
+      port:
+        type: number
+
+  docs-bootstrap:
+    group: Documentation
+    icon: terminal
+
+  docs-build:
+    group: Documentation
+    icon: terminal
+
+  docs-serve:
+    group: Documentation
+    icon: terminal
+    parameters:
+      port:
+        type: number
+
+  docs-screenshots:
+    group: Documentation
+    icon: terminal
+
+  docs-vhs:
+    group: Documentation
+    icon: terminal
+
+  docs-media:
+    group: Documentation
+    icon: terminal

@@ -1,0 +1,3 @@
+# Release 0.4.0
+
+Go/Nuxt web frontend replaces Fyne. SQLite history, restart resume with identical inputs, editable text explorer with revision checking, JSONL progress, structured CLI discovery and conservative generic help discovery are implemented. OpenAPI supports JSON/YAML specifications, common HTTP methods, primitive path/query/header parameters and raw JSON request bodies. Unsupported authentication, complex schema composition, multipart bodies and unresolved references are not automatically implemented. Generic discovery is help-only; configure executable arguments explicitly. Resume requires re-entering parameters; raw values are not saved. Native builds and integration checks must pass before release.

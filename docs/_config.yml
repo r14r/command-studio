@@ -1,0 +1,45 @@
+title: Just Wizard
+description: Local command and workflow studio
+url: "https://r14r.github.io"
+baseurl: "/just-wizard"
+project:
+  name: Just Wizard
+  url: "https://r14r.github.io/just-wizard/"
+author:
+  name: Just Wizard
+theme: minimal-mistakes-jekyll
+minimal_mistakes_skin: default
+locale: en
+markdown: kramdown
+permalink: pretty
+search: true
+plugins:
+  - jekyll-include-cache
+sass:
+  quiet_deps: true
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: single
+      toc: true
+      toc_label: "On this page"
+      toc_sticky: true
+      sidebar:
+        nav: docs
+exclude:
+  - README.md
+  - Gemfile
+  - Gemfile.lock
+  - justfile
+  - SOURCE.md
+  - VERSION
+  - update-cli.yaml
+  - vendor
+  - _site
+  - tapes
+  - scripts
+  - package.json
+  - package-lock.json
+  - node_modules
+  - .bundle

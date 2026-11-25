@@ -1,0 +1,25 @@
+---
+title: "Web interface"
+permalink: /interface/
+---
+
+## Commands
+Search the hierarchical Nuxt UI Tree sidebar. Expand or collapse groups using the chevrons; select a leaf to open its form. Command and workflow labels have no terminal icons. Select a command to see its description and parameters. Static and dynamic choices appear as dropdowns; password and checkbox fields have dedicated controls. Paths are text inputs.
+{% include capture.html file="/assets/screenshots/command.png" alt="Direct command and parameter form" %}
+{% include capture.html file="/assets/screenshots/dependent-dropdown.png" alt="Dependent model selector" %}
+
+## Execution
+Run starts immediately. A spinner appears next to the button. Cancel requests cancellation. The status and live output are polled.
+{% include capture.html file="/assets/screenshots/completed.png" alt="Execution status and logs" %}
+
+## History
+Select an execution to review it. Resume is available for failed, interrupted or cancelled workflows with matching configuration and re-entered parameters.
+{% include capture.html file="/assets/screenshots/history.png" alt="Execution history" %}
+
+## Explorer
+Read and edit existing UTF-8 text files. Save performs revision checks and JSON/YAML/XML syntax validation. Hidden paths and out-of-project files are restricted. This is not a full IDE.
+{% include capture.html file="/assets/screenshots/explorer.png" alt="Explorer with YAML editor" %}
+
+### Terminal colors
+
+Live output and historical logs render ANSI SGR colors (including 256-color and RGB), bold, dim, italic, underline and resets. Unsupported terminal controls are hidden. Output is rendered as text, not HTML; this is a log viewer rather than a full interactive terminal.

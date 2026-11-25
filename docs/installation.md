@@ -1,0 +1,36 @@
+---
+title: "Installation"
+permalink: /installation/
+---
+
+## Requirements
+
+Go (module declares 1.23), Just, Node.js and npm compatible with Nuxt 4, Python 3 for examples. Use versions supported by the host OS. Ruby, Bundler, VHS and Playwright are optional documentation tools.
+
+```bash
+git clone https://github.com/r14r/just-wizard.git
+cd just-wizard
+go version
+just --version
+node --version
+npm --version
+just doctor
+just ci
+just test-integration
+just build
+just install
+just-wizard version
+```
+
+The build generates the Go executable and static Nuxt assets under dist/. Installation copies them to /usr/local/bin. The backend runs natively, not in Docker. SQLite uses a pure-Go driver; Fyne is no longer required.
+
+## Run without installing
+
+```bash
+./dist/just-wizard-terminal serve --root examples/universal --port 8080
+```
+Open [http://127.0.0.1:8080](http://127.0.0.1:8080). Ctrl-C stops the server.
+
+{% include capture.html file="/assets/terminal/version.gif" alt="Version and CLI help" %}
+## Updating
+Use git pull --ff-only, then rebuild. Review changes to go.sum and npm lockfiles before committing.

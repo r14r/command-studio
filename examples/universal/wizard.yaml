@@ -1,0 +1,56 @@
+version: 2
+applications:
+  python:
+    name: Python
+    executable: [python3]
+parameters:
+  book:
+    label: Book
+    type: select
+    provider: books
+    default: "26"
+    required: true
+  engine:
+    type: select
+    options: [local, remote]
+    default: local
+  model:
+    type: select
+    provider: models
+    depends_on: [engine]
+providers:
+  books:
+    type: static
+    values: ["1", "2", "26", "42"]
+  models:
+    type: command
+    application: python
+    args: ["-c", "import sys,json; print(json.dumps(['sdxl','flux'] if sys.argv[1]=='local' else ['remote-model']))", "${params.engine}"]
+    format: json
+    depends_on: [engine]
+    ttl: 60
+commands:
+  prompts:
+    application: python
+    label: Generate prompts
+    args: ["-c", "import sys; print('Prompts for',sys.argv[1])", "${params.book}"]
+    parameters: [{ref: book}]
+  images:
+    application: python
+    label: Generate images
+    args: ["-c", "import sys; print('Images for', *sys.argv[1:])", "${params.book}", "${params.engine}", "${params.model}"]
+    parameters: [{ref: book}, {ref: engine}, {ref: model}]
+  build:
+    application: python
+    label: Build book
+    args: ["-c", "import sys; print('Book built',sys.argv[1])", "${params.book}"]
+    parameters: [{ref: book}]
+workflows:
+  complete-book:
+    label: Build complete book (demo)
+    description: Simulated book pipeline; no actual image or PDF generation.
+    parameters: [{ref: book}, {ref: engine}, {ref: model}]
+    steps:
+      - {id: prompts, command: prompts}
+      - {id: images, command: images, retry: 1}
+      - {id: book, command: build}

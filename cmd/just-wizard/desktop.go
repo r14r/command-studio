@@ -169,7 +169,7 @@ func (u *desktopUI) navigation() fyne.CanvasObject {
   for _, group := range groups {
    g := group
    var list []recipe
-   for _, r := range u.recipes { if r.Group == g { list = append(list, r) } }
+   for _, r := range u.recipes { if r.Group == g && !r.Hidden { list = append(list, r) } }
    sort.Slice(list, func(i,j int) bool { return list[i].Name < list[j].Name })
    toggle := func() { expanded[g] = !expanded[g]; redraw() }
    arrow := theme.NavigateNextIcon()
@@ -263,13 +263,8 @@ func (u *desktopUI) commandDetail(r recipe) {
  content:=container.NewVBox(heading(r.Group+" / "+r.title()),widget.NewSeparator(),details,widget.NewSeparator())
  if reason:=risk(r.Name);reason!=""{warning:=widget.NewLabel("Warning: "+reason);warning.Wrapping=fyne.TextWrapWord;content.Add(warning)}
  // Keep progress and result immediately beside Run, even for fast recipes.
- // A radial activity wheel with its caption below, matching the Building indicator.
  progress:=widget.NewActivity()
- buildingLabel:=widget.NewLabelWithStyle("Building",fyne.TextAlignCenter,fyne.TextStyle{Bold:true})
- building:=container.NewVBox(
-  container.NewCenter(container.NewGridWrap(fyne.NewSize(52,52),progress)),
-  buildingLabel,
- )
+ building:=container.NewGridWrap(fyne.NewSize(24,24),progress)
  building.Hide()
  result:=widget.NewLabel("")
  result.Hide()
@@ -298,7 +293,7 @@ func (u *desktopUI) commandDetail(r recipe) {
   }else{execute()}
  })
  run.Importance=widget.HighImportance
- content.Add(container.NewHBox(run,building,result))
+ content.Add(container.NewHBox(container.NewCenter(run),container.NewCenter(building),container.NewCenter(result)))
  u.show(container.NewVScroll(container.NewPadded(content)))
 }
 

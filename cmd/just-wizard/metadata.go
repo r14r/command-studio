@@ -2,25 +2,20 @@ package main
 
 import (
  "bytes"
- "encoding/json"
  "flag"
  "fmt"
- "math"
  "os"
  "os/exec"
  "path/filepath"
  "regexp"
  "sort"
- "strconv"
  "strings"
+ "github.com/r14r/just-wizard/internal/model"
+ "github.com/r14r/just-wizard/internal/resolver"
 )
 
-type uiParam struct {
- Label, Description, Type, Default, Min, Max, Source, FlagName string
- HasDefault, Required bool
- Options []string
-}
-var validUIFlag=regexp.MustCompile(`^--[a-z][a-z0-9-]*$`)
+type uiParam = model.UIParam
+var validUIFlag=model.ValidUIFlag
 type uiMetadata struct {
  Group, Label, Description, Icon string
  Confirm bool
@@ -112,48 +107,8 @@ func applyMetadata(rs []recipe, data []byte) []recipe {
  for _,r:=range rs {key:=r.Group+"\x00"+r.Name;if !seen[key]{seen[key]=true;out=append(out,r)}}
  return out
 }
-func (r recipe) title()string{if r.Label!=""{return r.Label};return r.Name}
-func (p parameter) label()string{if p.UI.Label!=""{return p.UI.Label};return p.Name}
-func (p parameter) initial()string{
- if p.UI.HasDefault{return p.UI.Default}
- if p.Flag||p.UI.Type=="checkbox"{return "false"}
- var v string;if json.Unmarshal(p.Default,&v)==nil&&string(p.Default)!="null"{return v}
- return ""
-}
-func (p parameter) validate(v string)error{
- if v==""{if p.UI.Required{return fmt.Errorf("%s is required",p.Name)};return nil}
- if p.UI.Type=="select"||len(p.UI.Options)>0 {
-  valid:=false;for _,o:=range p.UI.Options{if o==v{valid=true}}
-  if len(p.UI.Options)>0&&!valid{return fmt.Errorf("%s: choose one of %s",p.Name,strings.Join(p.UI.Options,", "))}
- }
- if p.UI.Type=="checkbox"&&v!="true"&&v!="false"{return fmt.Errorf("%s: enter true or false",p.Name)}
- if p.UI.Type=="number"||p.UI.Min!=""||p.UI.Max!=""{
-  n,e:=strconv.ParseFloat(v,64);if e!=nil||math.IsNaN(n)||math.IsInf(n,0){return fmt.Errorf("%s must be a finite number",p.Name)}
-  for _,bound:=range []struct{value string;min bool}{{p.UI.Min,true},{p.UI.Max,false}}{
-   if bound.value==""{continue};b,e:=strconv.ParseFloat(bound.value,64)
-   if e!=nil||math.IsNaN(b)||math.IsInf(b,0){return fmt.Errorf("%s: invalid numeric constraint",p.Name)}
-   if bound.min&&n<b||!bound.min&&n>b{return fmt.Errorf("%s must be within configured bounds",p.Name)}
-  }
- }
- return nil
-}
-func inferredGroup(n string)string{
- switch strings.Split(n,"-")[0]{
- case "build","compile","make":return "Build"
- case "test","ci","check","lint","verify","validate","doctor":return "Development"
- case "clean","remove","delete","uninstall","migrate","repair":return "Maintenance"
- case "install","bootstrap","setup","init":return "Setup"
- case "wizard","terminal","run","serve","preview":return "Application"
- case "package","release","deploy","publish","export":return "Publishing"
- case "default","help","list","version","show":return "Information"
- };return "Other"
-}
-func inferredType(p parameter)string{
- if p.Flag{return "checkbox"}
- switch strings.ToLower(p.Name){case "root","path","file","directory","dir":return "path"}
- if strings.Contains(strings.ToLower(p.Name),"password"){return "password"}
- return "text"
-}
+func inferredGroup(n string)string{return resolver.Group(n)}
+func inferredType(p parameter)string{return resolver.Type(p)}
 func migrateSource(data []byte,rs []recipe)([]byte,int){
  newline:="\n";if bytes.Contains(data,[]byte("\r\n")){newline="\r\n"}
  lines:=strings.Split(string(data),newline);src:=sourceRecipes(lines)
@@ -162,7 +117,7 @@ func migrateSource(data []byte,rs []recipe)([]byte,int){
   s,ok:=src[r.Name];if !ok||seen[r.Name]{continue};seen[r.Name]=true;m:=s.meta
   var add []string
   g:=m.Group;if g==""{g=r.Group;if g==""||g=="Ungrouped"{g=inferredGroup(r.Name)};add=append(add,"# @ui group "+g)}
-  if m.Icon==""{r.Group=g;add=append(add,"# @ui icon "+r.iconID())}
+  if m.Icon==""{r.Group=g;add=append(add,"# @ui icon "+r.IconID())}
   if m.Label==""{label:=strings.ReplaceAll(strings.ReplaceAll(r.Name,"-"," "),"_"," ");if len(label)>0{label=strings.ToUpper(label[:1])+label[1:]};add=append(add,"# @ui label "+label)}
   if m.Description==""{d:=r.Description;if d==""||strings.Contains(d,"@ui "){d="Run the "+r.Name+" recipe."};d=strings.Join(strings.Fields(d)," ");add=append(add,"# @ui description "+d)}
   if !m.Confirm&&risk(r.Name)!=""{add=append(add,"# @ui confirm")}

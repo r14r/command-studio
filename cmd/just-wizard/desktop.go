@@ -8,7 +8,7 @@ import (
  "image/color"
  "regexp"
  "os"
- "os/exec"
+ "github.com/r14r/just-wizard/internal/executor"
  "path/filepath"
  "sort"
  "strings"
@@ -70,7 +70,7 @@ func (u *desktopUI) run(commands [][]string, finished func(error)) {
    display:=commandPreview(args);for _,r:=range u.recipes{if len(args)>0&&r.Name==args[0]{display=safePreview(r,args);break}};output.WriteString(display+"\n")
    snapshot:=output.String()
    fyne.Do(func(){u.setOutput(snapshot)})
-   cmd:=exec.CommandContext(ctx,"just",append([]string{"--justfile",u.justfile,"--working-directory",u.root,"--"},args...)...)
+   cmd:=executor.Command(ctx,u.root,u.justfile,args...)
    cmd.Dir=u.root
    debugLog("recipe execute=%q cwd=%q preview=%s",args[0],u.root,display)
    data,err:=cmd.CombinedOutput()
@@ -153,9 +153,9 @@ func (u *desktopUI) navigation() fyne.CanvasObject {
  var redraw func()
  // Low-importance buttons retain native hover, keyboard focus and click handling.
  // The active recipe uses the theme's primary color.
- makeRow := func(label string, icon fyne.Resource, active bool, indent bool, action func()) fyne.CanvasObject {
+ makeRow := func(LabelText string, icon fyne.Resource, active bool, indent bool, action func()) fyne.CanvasObject {
   if !config.Enabled(u.settings.Sidebar.ShowIcons,true){icon=nil}
-  button := widget.NewButtonWithIcon(label, icon, action)
+  button := widget.NewButtonWithIcon(LabelText, icon, action)
   button.Alignment = widget.ButtonAlignLeading
   button.Importance = widget.LowImportance
   if active { button.Importance = widget.HighImportance }
@@ -184,13 +184,13 @@ func (u *desktopUI) navigation() fyne.CanvasObject {
    if expanded[g] { arrow = theme.MoveDownIcon() }
    disclosure := widget.NewButtonWithIcon("", arrow, toggle)
    disclosure.Importance = widget.LowImportance
-   title := makeRow(g, groupIcon(g), false, false, toggle)
-   if config.Enabled(u.settings.Sidebar.Collapsible,true){rows.Add(container.NewBorder(nil, nil, nil, disclosure, title))}else{rows.Add(title)}
+   Title := makeRow(g, groupIcon(g), false, false, toggle)
+   if config.Enabled(u.settings.Sidebar.Collapsible,true){rows.Add(container.NewBorder(nil, nil, nil, disclosure, Title))}else{rows.Add(Title)}
    if !expanded[g] { continue }
    for _, item := range list {
     r := item
     id := g + "\x00" + r.Name
-    rows.Add(makeRow(r.title(), recipeIcon(r.iconID()), selected == id, true, func() {
+    rows.Add(makeRow(r.Title(), recipeIcon(r.IconID()), selected == id, true, func() {
      selected = id
      u.commandDetail(r)
      redraw()
@@ -213,7 +213,7 @@ func (u *desktopUI) commandDetail(r recipe) {
  resolved,err:=resolveParameterSources(r,u.root,u.justfile,u.recipes)
  if err!=nil{
   debugLog("recipe form=%q parameter source failed: %v",r.Name,err)
-  u.show(container.NewVBox(heading(r.title()),widget.NewLabel("Parameter source error: "+err.Error()),widget.NewButton("Retry",func(){debugLog("retry recipe form=%q",r.Name);u.commandDetail(r)})))
+  u.show(container.NewVBox(heading(r.Title()),widget.NewLabel("Parameter source error: "+err.Error()),widget.NewButton("Retry",func(){debugLog("retry recipe form=%q",r.Name);u.commandDetail(r)})))
   return
  }
  r=resolved
@@ -227,31 +227,31 @@ func (u *desktopUI) commandDetail(r recipe) {
  changed:=func(){if update!=nil{update()}}
  for _,p:=range r.Params {
   p:=p
-  initial:=p.initial()
+  Initial:=p.Initial()
   var obj fyne.CanvasObject
   var field formField
   switch {
   case len(p.UI.Options)>0:
    // Native required positional parameters should show a usable selected
    // option immediately; optional parameters still support omission.
-   if initial=="" && !p.optional(){initial=p.UI.Options[0]}
+   if Initial=="" && !p.Optional(){Initial=p.UI.Options[0]}
    sel:=widget.NewSelect(p.UI.Options,func(string){changed()})
-   sel.SetSelected(initial)
+   sel.SetSelected(Initial)
    obj=sel;field=formField{func()string{return sel.Selected}}
   case p.UI.Type=="checkbox"||p.Flag:
-   check:=widget.NewCheck("",func(bool){changed()});check.SetChecked(initial=="true")
+   check:=widget.NewCheck("",func(bool){changed()});check.SetChecked(Initial=="true")
    obj=check;field=formField{func()string{if check.Checked{return "true"};return "false"}}
   default:
    e:=widget.NewEntry();if p.UI.Type=="password"{e=widget.NewPasswordEntry()}
-   e.SetPlaceHolder(p.hint());e.SetText(initial);e.OnChanged=func(string){changed()}
+   e.SetPlaceHolder(p.Hint());e.SetText(Initial);e.OnChanged=func(string){changed()}
    obj=e;field=formField{func()string{return e.Text}}
   }
   if p.UI.Description!=""{note:=widget.NewLabel(p.UI.Description);note.Wrapping=fyne.TextWrapWord;obj=container.NewVBox(obj,note)}
-  label:=p.label()
+  LabelText:=p.LabelText()
   if p.UI.Source!="" && len(p.UI.Options)>0{
-   label=fmt.Sprintf("%s (%d choices)",label,len(p.UI.Options))
+   LabelText=fmt.Sprintf("%s (%d choices)",LabelText,len(p.UI.Options))
   }
-  fields=append(fields,field);items=append(items,widget.NewFormItem(label,obj))
+  fields=append(fields,field);items=append(items,widget.NewFormItem(LabelText,obj))
  }
  args:=func()([]string,error){
   values:=make([]string,len(fields))
@@ -268,7 +268,7 @@ func (u *desktopUI) commandDetail(r recipe) {
   container.NewVBox(heading("Parameters:")),parameters,
  )
  if config.Enabled(u.settings.Execution.ShowCommand,true){details.Add(container.NewVBox(heading("Command:")));details.Add(preview)}
- content:=container.NewVBox(heading(r.Group+" / "+r.title()),widget.NewSeparator(),details,widget.NewSeparator())
+ content:=container.NewVBox(heading(r.Group+" / "+r.Title()),widget.NewSeparator(),details,widget.NewSeparator())
  if reason:=risk(r.Name);reason!=""{warning:=widget.NewLabel("Warning: "+reason);warning.Wrapping=fyne.TextWrapWord;content.Add(warning)}
  // Keep progress and result immediately beside Run, even for fast recipes.
  progress:=widget.NewActivity()
@@ -299,7 +299,7 @@ func (u *desktopUI) commandDetail(r recipe) {
   if err!=nil{debugLog("recipe args invalid: %v",err);dialog.ShowError(err,u.win);return}
   execute:=func(){u.confirmRun([][]string{a},started,finished)}
   if r.Confirm&&risk(r.Name)==""{
-   dialog.ShowConfirm("Confirm recipe","Run "+r.title()+"?",func(ok bool){if ok{execute()}},u.win)
+   dialog.ShowConfirm("Confirm recipe","Run "+r.Title()+"?",func(ok bool){if ok{execute()}},u.win)
   }else{execute()}
  })
  run.Importance=widget.HighImportance
@@ -333,8 +333,8 @@ func main(){
  if cfg==nil{cfg=&wizardConfig{}}
  a:=app.NewWithID("de.digitalnexus.justwizard")
  if cfg.Wizard.Theme=="light"{a.Settings().SetTheme(theme.LightTheme())}else if cfg.Wizard.Theme=="dark"{a.Settings().SetTheme(theme.DarkTheme())}
- title:=cfg.Wizard.Title;if title==""{title="Just Wizard — "+filepath.Base(abs)}
- w:=a.NewWindow(title)
+ Title:=cfg.Wizard.Title;if Title==""{Title="Just Wizard — "+filepath.Base(abs)}
+ w:=a.NewWindow(Title)
  debugLog("desktop initialized recipes=%d",len(recipes))
  u:=&desktopUI{settings:cfg.Wizard,groups:cfg.Groups,win:w,root:abs,justfile:jf,recipes:recipes,body:container.NewStack(),log:container.NewVBox(),status:widget.NewLabel("Ready")}
  u.stop=widget.NewButton("Cancel task",func(){if u.cancel!=nil{u.cancel()}});u.stop.Disable()

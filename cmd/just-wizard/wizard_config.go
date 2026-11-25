@@ -13,6 +13,8 @@ import (
 
  "gopkg.in/yaml.v3"
  config "github.com/r14r/just-wizard/internal/config"
+ "github.com/r14r/just-wizard/internal/registry"
+ syncengine "github.com/r14r/just-wizard/internal/sync"
 )
 
 var wizardConfigOverride string
@@ -28,75 +30,13 @@ func configPath(root,jf string) string {
  return filepath.Join(root,wizardConfigOverride)
 }
 func readWizardConfig(path string)(*wizardConfig,error){return config.Read(path)}
-func overlayParam(u uiParam,p wizardParam)uiParam{
- for _,v:=range []struct{dst *string;src *string}{{&u.Type,p.Type},{&u.Label,p.Label},{&u.Description,p.Description},{&u.Min,p.Min},{&u.Max,p.Max},{&u.Source,p.Source},{&u.FlagName,p.Flag}}{if v.src!=nil{*v.dst=*v.src}}
- if p.Default!=nil{u.Default=*p.Default;u.HasDefault=true}
- if p.Required!=nil{u.Required=*p.Required}
- if p.Options!=nil{u.Options=append([]string(nil),(*p.Options)...)}
- // An explicitly selected source or static list replaces its inherited counterpart.
- if p.Source!=nil&&*p.Source!=""&&p.Options==nil{u.Options=nil}
- if p.Options!=nil&&p.Source==nil{u.Source=""}
- return u
-}
-func overlayRecipe(r recipe,m wizardRecipe)recipe{
- for _,v:=range []struct{dst *string;src *string}{{&r.Group,m.Group},{&r.Label,m.Label},{&r.Description,m.Description},{&r.Icon,m.Icon}}{if v.src!=nil{*v.dst=*v.src}}
- if m.Confirm!=nil{r.Confirm=*m.Confirm};if m.Hidden!=nil{r.Hidden=*m.Hidden}
- r.Params=append([]parameter(nil),r.Params...)
- existing:=map[string]bool{};star:=false
- for i:=range r.Params{p:=&r.Params[i];existing[p.Name]=true;star=star||p.Kind=="star";p.UI=overlayParam(p.UI,m.Parameters[p.Name])}
- if star{names:=[]string{};for n:=range m.Parameters{if !existing[n]{names=append(names,n)}};sort.Strings(names)
- for _,n:=range names{u:=overlayParam(uiParam{},m.Parameters[n]);if validUIFlag.MatchString(u.FlagName){r.Params=append(r.Params,parameter{Name:n,UI:u,UIOnly:true})}}}
- return r
-}
-func applyWizardConfig(rs []recipe,c *wizardConfig)[]recipe{
- out:=make([]recipe,0,len(rs));seen:=map[string]bool{};patterns:=[]string{}
- for pattern:=range c.Patterns{patterns=append(patterns,pattern)};sort.Strings(patterns)
- for _,r:=range rs{
-  r=overlayRecipe(r,c.Defaults)
-  for _,pattern:=range patterns{if ok,_:=filepath.Match(pattern,r.Name);ok{r=overlayRecipe(r,c.Patterns[pattern])}}
-  r=overlayRecipe(r,c.Recipes[r.Name])
-  key:=r.Name+"\x00"+r.Group;if !seen[key]{seen[key]=true;out=append(out,r)}
- }
- return out
-}
-func exportParam(p parameter)wizardParam{
- u:=p.UI;m:=wizardParam{}
- for _,v:=range []struct{dst **string;src string}{{&m.Type,u.Type},{&m.Label,u.Label},{&m.Description,u.Description},{&m.Min,u.Min},{&m.Max,u.Max},{&m.Source,u.Source},{&m.Flag,u.FlagName}}{if v.src!=""{*v.dst=ptr(v.src)}}
- if m.Type==nil{m.Type=ptr(inferredType(p))}
- if u.HasDefault{m.Default=ptr(u.Default)};if u.Required{m.Required=ptr(true)}
- if len(u.Options)>0{m.Options=ptr(append([]string(nil),u.Options...))}
- return m
-}
-func exportRecipe(r recipe)wizardRecipe{
- g:=r.Group;if g==""||g=="Ungrouped"{g=inferredGroup(r.Name)};r.Group=g
- m:=wizardRecipe{Group:ptr(g),Icon:ptr(r.iconID()),Parameters:map[string]wizardParam{}}
- if r.Label!=""{m.Label=ptr(r.Label)}
- if r.Description!=""&&!strings.Contains(r.Description,"@ui "){m.Description=ptr(r.Description)}
- if r.Confirm||risk(r.Name)!=""{m.Confirm=ptr(true)}
- if strings.HasPrefix(r.Name,"options-")||strings.HasPrefix(r.Name,"parameter-"){m.Hidden=ptr(true)}
- for _,p:=range r.Params{m.Parameters[p.Name]=exportParam(p)}
- return m
-}
-func validVirtual(r recipe,p wizardParam)bool{
- if p.Flag==nil||!validUIFlag.MatchString(*p.Flag){return false}
- for _,v:=range r.Params{if v.Kind=="star"{return true}};return false
-}
-func reconcileWizard(c *wizardConfig,rs []recipe,prune bool)(changes,issues []string){
- native:=map[string]recipe{};for _,r:=range rs{if _,ok:=native[r.Name];!ok{native[r.Name]=r}}
- names:=[]string{};for n:=range native{names=append(names,n)};sort.Strings(names)
- for _,n:=range names{r:=native[n];m,ok:=c.Recipes[n]
- if !ok{m=exportRecipe(r);changes=append(changes,"[ADD] recipe: "+n)}else{
-  if m.Parameters==nil{m.Parameters=map[string]wizardParam{}}
-  params:=map[string]bool{}
-  for _,p:=range r.Params{params[p.Name]=true;if _,ok:=m.Parameters[p.Name];!ok{m.Parameters[p.Name]=exportParam(p);changes=append(changes,"[ADD] parameter: "+n+"."+p.Name)}}
-  for p,v:=range m.Parameters{if !params[p]&&!validVirtual(r,v){if prune{delete(m.Parameters,p);changes=append(changes,"[REMOVE] parameter: "+n+"."+p)}else{issues=append(issues,"stale parameter: "+n+"."+p)}}}
- }
- c.Recipes[n]=m
- if m.Group!=nil{g:=*m.Group;if _,ok:=c.Groups[g];!ok{c.Groups[g]=wizardGroup{};changes=append(changes,"[ADD] group: "+g)}}
- }
- for n:=range c.Recipes{if _,ok:=native[n];!ok{if prune{delete(c.Recipes,n);changes=append(changes,"[REMOVE] recipe: "+n)}else{issues=append(issues,"stale recipe: "+n)}}}
- sort.Strings(changes);sort.Strings(issues);return
-}
+func overlayParam(u uiParam,p wizardParam)uiParam{return registry.OverlayParam(u,p)}
+func overlayRecipe(r recipe,m wizardRecipe)recipe{return registry.OverlayRecipe(r,m)}
+func applyWizardConfig(rs []recipe,c *wizardConfig)[]recipe{return registry.Apply(rs,c)}
+func exportParam(p parameter)wizardParam{return syncengine.ExportParam(p)}
+func exportRecipe(r recipe)wizardRecipe{return syncengine.ExportRecipe(r)}
+func validVirtual(r recipe,p wizardParam)bool{return syncengine.ValidVirtual(r,p)}
+func reconcileWizard(c *wizardConfig,rs []recipe,prune bool)([]string,[]string){return syncengine.Reconcile(c,rs,prune)}
 func validateWizard(c *wizardConfig,rs []recipe)[]string{
  var issues []string;known:=map[string]bool{};for _,r:=range rs{known[r.Name]=true}
  if c.Wizard.Window.Width<0||c.Wizard.Window.Height<0{issues=append(issues,"window dimensions must be non-negative")}
@@ -110,7 +50,7 @@ func validateWizard(c *wizardConfig,rs []recipe)[]string{
    if u.Source!=""&&(!known[u.Source]||!sourceNamePattern.MatchString(u.Source)||u.Source==r.Name||len(u.Options)>0){issues=append(issues,prefix+"invalid source "+u.Source)}
    for _,b:=range []string{u.Min,u.Max}{if b!=""{v,e:=strconv.ParseFloat(b,64);if e!=nil||math.IsNaN(v)||math.IsInf(v,0){issues=append(issues,prefix+"invalid bound "+b)}}}
    if u.Min!=""&&u.Max!=""{a,_:=strconv.ParseFloat(u.Min,64);b,_:=strconv.ParseFloat(u.Max,64);if a>b{issues=append(issues,prefix+"min exceeds max")}}
-   if u.HasDefault{if e:=p.validate(u.Default);e!=nil{issues=append(issues,prefix+e.Error())}}
+   if u.HasDefault{if e:=p.Validate(u.Default);e!=nil{issues=append(issues,prefix+e.Error())}}
   }
  }
  sort.Strings(issues);return issues

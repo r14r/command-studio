@@ -32,7 +32,7 @@ ci: bootstrap
 # Build the web application.
 build: build-web
 
-# Compile the terminal-only application.
+# Compile the terminal-only application (no frontend build).
 build-terminal: bootstrap
     mkdir -p dist
     go build -ldflags "-X main.buildVersion=$(cat VERSION)" -o dist/just-wizard-terminal ./cmd/just-wizard
@@ -49,7 +49,7 @@ ci-desktop: ci build-web
 
 # Launch the desktop Wizard for a project.
 wizard root=".": build-web
-    ./dist/just-wizard-terminal serve --root {{quote(root)}}
+    ./dist/just-wizard serve --root {{quote(root)}}
 
 # Launch the original terminal interface.
 terminal root=".": build-terminal
@@ -62,9 +62,7 @@ wizard-terminal root=".":
 # Install the native executable into /usr/local/bin.
 install: build
     sudo mkdir -p /usr/local/bin
-    sudo install -m 0755 dist/just-wizard-terminal /usr/local/bin/just-wizard
-    sudo mkdir -p /usr/local/bin/web
-    sudo cp -R dist/web/. /usr/local/bin/web/
+    sudo install -m 0755 dist/just-wizard /usr/local/bin/just-wizard
     @echo "Installed: /usr/local/bin/just-wizard"
 
 # Install the terminal-only executable alongside the desktop application.
@@ -75,7 +73,7 @@ install-terminal: build-terminal
 
 # Remove generated local binaries only.
 clean:
-    rm -rf dist
+    rm -rf dist internal/webui/public
 
 # Create external Wizard configuration for a project.
 migrate root=".": build-terminal
@@ -94,10 +92,12 @@ test-integration: bootstrap
     WIZARD_REQUIRE_JUST=1 go test -count=1 -run TestIntegration ./cmd/just-wizard
 
 # Build the web frontend and local Go server (no Fyne/CGO).
-build-web: build-terminal
+build-web: bootstrap
     cd frontend && npm install && npm run build
-    mkdir -p dist/web
-    cp -R frontend/.output/public/. dist/web/
+    rm -rf internal/webui/public
+    mkdir -p internal/webui/public dist
+    cp -R frontend/.output/public/. internal/webui/public/
+    CGO_ENABLED=0 go build -tags embedded_ui -ldflags "-X main.buildVersion=$(cat VERSION)" -o dist/just-wizard ./cmd/just-wizard
 
 # Start the local web application.
 web root="." port="8080": build-web

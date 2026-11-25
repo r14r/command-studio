@@ -10,3 +10,8 @@ frontend/.output/
 /docs/.bundle/
 /docs/vendor/
 /docs/node_modules/
+
+/internal/webui/public/
+/frontend/dist/
+/frontend/.nuxt-ui/
+/.wizard/

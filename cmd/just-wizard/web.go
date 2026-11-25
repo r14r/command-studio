@@ -6,6 +6,7 @@ func runWeb(args []string)error{
  abs,e:=filepath.Abs(*root);if e!=nil{return e};catalog,e:=application.Load(abs);if e!=nil{return e}
  dir,jf,rs,e:=loadProject(abs,*file);if e!=nil{if *file!=""||len(catalog.Commands)==0{return e};if !isNoJustfile(abs){return e};dir=abs;jf=""}
  catalog.AddRecipes(rs)
+ if e=catalog.PrepareWorkflows();e!=nil{return e}
  if *static==""{exe,e:=os.Executable();if e!=nil{return e};*static=filepath.Join(filepath.Dir(exe),"web")}
  return (&webui.Server{Root:dir,Justfile:jf,Catalog:catalog,Recipes:rs}).Serve(*port,*static)
 }

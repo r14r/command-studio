@@ -1,0 +1,45 @@
+package webui
+import("context";"encoding/json";"fmt";"os";"os/exec";"path/filepath";"sort";"strings";"sync";"time";"github.com/r14r/just-wizard/internal/application";"github.com/r14r/just-wizard/internal/executor")
+type StepResult struct{ID string `json:"id"`;Status string `json:"status"`;Error string `json:"error,omitempty"`;Attempts int `json:"attempts"`;Duration float64 `json:"duration"`}
+type Run struct{ID string `json:"id"`;Target string `json:"target"`;Workflow bool `json:"workflow"`;Status string `json:"status"`;Started time.Time `json:"started"`;Finished *time.Time `json:"finished,omitempty"`;Steps []StepResult `json:"steps"`;Output string `json:"output"`;Error string `json:"error,omitempty"`;Values map[string]string `json:"-"`;cancel context.CancelFunc;log *limitBuffer}
+type RunManager struct{mu sync.Mutex;runs map[string]*Run;active string;root string}
+func(m *RunManager) init(root string){m.mu.Lock();defer m.mu.Unlock();if m.runs!=nil{return};m.root=root;m.runs=map[string]*Run{};dir:=filepath.Join(root,".wizard","state");entries,_:=os.ReadDir(dir);for _,e:=range entries{if e.IsDir()||!strings.HasSuffix(e.Name(),".json"){continue};b,err:=os.ReadFile(filepath.Join(dir,e.Name()));if err!=nil{continue};var r Run;if json.Unmarshal(b,&r)==nil&&r.ID!=""{if r.Status=="running"{r.Status="interrupted"};m.runs[r.ID]=&r}}}
+func(m *RunManager) persist(r *Run){dir:=filepath.Join(m.root,".wizard","state");if os.MkdirAll(dir,0700)!=nil{return};data,e:=json.Marshal(r);if e!=nil{return};f,e:=os.CreateTemp(dir,".run-*");if e!=nil{return};defer os.Remove(f.Name());_,e=f.Write(data);ce:=f.Close();if e==nil&&ce==nil{_ = os.Rename(f.Name(),filepath.Join(dir,r.ID+".json"))}}
+func(m *RunManager) snapshot(r *Run)Run{v:=*r;v.Steps=append([]StepResult(nil),r.Steps...);if r.log!=nil{v.Output=r.log.String()};return v}
+func(m *RunManager) list()[]Run{m.mu.Lock();defer m.mu.Unlock();out:=[]Run{};for _,r:=range m.runs{out=append(out,m.snapshot(r))};sort.Slice(out,func(i,j int)bool{return out[i].Started.After(out[j].Started)});return out}
+func(m *RunManager) get(id string)(Run,bool){m.mu.Lock();defer m.mu.Unlock();r,ok:=m.runs[id];if !ok{return Run{},false};return m.snapshot(r),true}
+func(m *RunManager) stop(id string)bool{m.mu.Lock();defer m.mu.Unlock();r,ok:=m.runs[id];if !ok||r.cancel==nil{return false};r.cancel();return true}
+func(s *Server) process(ctx context.Context,item application.Command,values map[string]string)(*exec.Cmd,error){
+ item,e:=s.resolveValues(ctx,item,values);if e!=nil{return nil,e}
+ for _,p:=range item.Parameters{if p.Provider!=""||p.Type=="select"{v,ok:=values[p.Name];if !ok{v=p.Default};if v!=""{valid:=false;for _,o:=range p.Options{if o==v{valid=true}};if !valid{return nil,fmt.Errorf("%s: invalid choice",p.Name)}}}}
+ if item.Recipe!=nil{vs:=[]string{};for _,p:=range item.Recipe.Params{v,ok:=values[p.Name];if !ok{v=p.Initial()};vs=append(vs,v)};args,e:=executor.Arguments(*item.Recipe,vs);if e!=nil{return nil,e};return executor.Command(ctx,s.Root,s.Justfile,args...),nil}
+ args,e:=s.Catalog.Arguments(item,values);if e!=nil{return nil,e};cmd:=exec.CommandContext(ctx,args[0],args[1:]...);cmd.Dir=s.Root;return cmd,nil
+}
+func(s *Server) start(target string,workflow bool,values map[string]string,confirmed bool,resume string)(string,error){
+ if !confirmed{return "",fmt.Errorf("confirmation required")}
+ var steps []application.Step;var layers [][]application.Step
+ if workflow{w,ok:=s.Catalog.Workflows[target];if !ok{return "",fmt.Errorf("unknown workflow")};ps,e:=s.providers.Resolve(context.Background(),w.Parameters,values);if e!=nil{return "",e};for _,p:=range ps{v,ok:=values[p.Name];if !ok{v=p.Default;values[p.Name]=v};if p.Required&&v==""{return "",fmt.Errorf("%s is required",p.Name)};if p.Type=="select"&&v!=""{valid:=false;for _,o:=range p.Options{if o==v{valid=true}};if !valid{return "",fmt.Errorf("%s: invalid choice",p.Name)}}};steps=w.Steps;layers,e=application.Layers(w);if e!=nil{return "",e}
+ }else{if _,ok:=s.Catalog.Commands[target];!ok{return "",fmt.Errorf("unknown command")};steps=[]application.Step{{ID:"command",Command:target}};layers=[][]application.Step{steps}}
+ m:=&s.manager;m.mu.Lock();defer m.mu.Unlock();if m.active!=""{return "",fmt.Errorf("another run is active")}
+ done:=map[string]bool{};if resume!=""{old,ok:=m.runs[resume];if !ok||old.Target!=target||!old.Workflow||old.Status=="running"||old.Status=="success"{return "",fmt.Errorf("invalid resume run")};if old.Values==nil{return "",fmt.Errorf("resume after restart is not supported; values were not persisted")};for k,v:=range old.Values{if values[k]!=v{return "",fmt.Errorf("resume parameters differ")}};for _,st:=range old.Steps{if st.Status=="success"||st.Status=="skipped"{done[st.ID]=true}}}
+ ctx,cancel:=context.WithTimeout(context.Background(),2*time.Hour);id:=NewID();if id==""{cancel();return "",fmt.Errorf("cannot allocate run ID")}
+ r:=&Run{ID:id,Target:target,Workflow:workflow,Status:"running",Started:time.Now(),Values:values,cancel:cancel,log:&limitBuffer{limit:1024*1024}}
+ for _,st:=range steps{status:="pending";if done[st.ID]{status="success"};r.Steps=append(r.Steps,StepResult{ID:st.ID,Status:status})};m.runs[id]=r;m.active=id;m.persist(r)
+ go s.execute(ctx,r,layers,done)
+ return id,nil
+}
+func(s *Server) execute(ctx context.Context,r *Run,layers [][]application.Step,done map[string]bool){
+ m:=&s.manager;failed:=false
+ for _,layer:=range layers{if ctx.Err()!=nil||failed{break};var wg sync.WaitGroup;var failuresMu sync.Mutex
+ for _,st:=range layer{if done[st.ID]{continue};wg.Add(1);go func(st application.Step){defer wg.Done();if !s.executeStep(ctx,r,st){failuresMu.Lock();failed=true;failuresMu.Unlock()}}(st)};wg.Wait()}
+ m.mu.Lock();defer m.mu.Unlock();cancelled:=ctx.Err()!=nil;r.cancel();r.cancel=nil;r.Output=r.log.String();r.log=nil;now:=time.Now();r.Finished=&now;r.Status="success";if failed{r.Status="failed"};if cancelled{r.Status="cancelled"};for i:=range r.Steps{if r.Steps[i].Status=="pending"{r.Steps[i].Status="blocked"}};m.active="";m.persist(r)
+}
+func(s *Server) executeStep(ctx context.Context,r *Run,st application.Step)bool{
+ m:=&s.manager;idx:=0;for i:=range r.Steps{if r.Steps[i].ID==st.ID{idx=i;break}}
+ update:=func(status string,attempt int,e error,duration float64){m.mu.Lock();defer m.mu.Unlock();v:=&r.Steps[idx];v.Status=status;v.Attempts=attempt;v.Duration=duration;if e!=nil{v.Error=e.Error()}else{v.Error=""};m.persist(r)}
+ if st.When!=""{key:=strings.TrimSuffix(strings.TrimPrefix(st.When,"${params."),"}");if r.Values[key]!="true"{update("skipped",0,nil,0);return true}}
+ values:=map[string]string{};item:=s.Catalog.Commands[st.Command];for _,p:=range item.Parameters{if v,ok:=r.Values[p.Name];ok{values[p.Name]=v}}
+ for k,v:=range st.Values{if strings.HasPrefix(v,"${params.")&&strings.HasSuffix(v,"}"){v=r.Values[strings.TrimSuffix(strings.TrimPrefix(v,"${params."),"}")]};values[k]=v}
+ start:=time.Now();var e error;for i:=0;i<=st.Retry;i++{if ctx.Err()!=nil{e=ctx.Err();break};update("running",i+1,nil,time.Since(start).Seconds());fmt.Fprintf(r.log,"\n[RUN] %s (attempt %d)\n",st.ID,i+1);var cmd *exec.Cmd;cmd,e=s.process(ctx,item,values);if e==nil{cmd.Stdout=r.log;cmd.Stderr=r.log;e=cmd.Run()};if e==nil{update("success",i+1,nil,time.Since(start).Seconds());return true}}
+ status:="failed";if ctx.Err()!=nil{status="cancelled"};update(status,st.Retry+1,e,time.Since(start).Seconds());return false
+}

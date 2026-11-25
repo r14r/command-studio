@@ -1,31 +1,24 @@
 package webui
-import("context";"crypto/rand";"encoding/hex";"encoding/json";"fmt";"io";"net";"net/http";"os";"os/exec";"path/filepath";"strings";"sync";"time";"github.com/r14r/just-wizard/internal/application";"github.com/r14r/just-wizard/internal/executor";"github.com/r14r/just-wizard/internal/model";"github.com/r14r/just-wizard/internal/resolver")
-type Server struct{Root,Justfile string; Catalog *application.Catalog; Recipes []model.Recipe; mu sync.Mutex; busy bool}
+import("context";"crypto/rand";"encoding/hex";"encoding/json";"fmt";"io";"net";"net/http";"os";"path/filepath";"strings";"sync";"time";"github.com/r14r/just-wizard/internal/application";"github.com/r14r/just-wizard/internal/model";"github.com/r14r/just-wizard/internal/resolver")
+type Server struct{Root,Justfile string; Catalog *application.Catalog; Recipes []model.Recipe; mu sync.Mutex; busy bool; manager RunManager; providers application.ProviderEngine}
 func jsonOut(w http.ResponseWriter,v any){w.Header().Set("Content-Type","application/json");json.NewEncoder(w).Encode(v)}
 func fail(w http.ResponseWriter,e error,status int){w.Header().Set("Content-Type","application/json");w.WriteHeader(status);jsonOut(w,map[string]string{"error":e.Error()})}
 func(s *Server)resolve(cmd application.Command)(application.Command,error){
  if cmd.Recipe==nil{return cmd,nil};r,e:=resolver.Resolve(*cmd.Recipe,s.Root,s.Justfile,s.Recipes,nil,nil);if e!=nil{return cmd,e};cmd.Recipe=&r
  for i:=range cmd.Parameters{cmd.Parameters[i].Options=r.Params[i].UI.Options};return cmd,nil
 }
+func(s *Server)resolveValues(ctx context.Context,cmd application.Command,values map[string]string)(application.Command,error){cmd,e:=s.resolve(cmd);if e!=nil{return cmd,e};cmd.Parameters,e=s.providers.Resolve(ctx,cmd.Parameters,values);return cmd,e}
 func(s *Server)Handler(static string)http.Handler{
+ s.manager.init(s.Root);s.providers.Root=s.Root;s.providers.Justfile=s.Justfile;s.providers.Catalog=s.Catalog
  mux:=http.NewServeMux()
  mux.HandleFunc("GET /api/commands",func(w http.ResponseWriter,r *http.Request){jsonOut(w,s.Catalog.List())})
  mux.HandleFunc("GET /api/command",func(w http.ResponseWriter,r *http.Request){cmd,ok:=s.Catalog.Commands[r.URL.Query().Get("id")];if !ok{http.NotFound(w,r);return};cmd,e:=s.resolve(cmd);if e!=nil{fail(w,e,400);return};jsonOut(w,cmd)})
- mux.HandleFunc("POST /api/run",func(w http.ResponseWriter,r *http.Request){
-  if r.Header.Get("Content-Type")!="application/json"{http.Error(w,"JSON required",415);return}
-  var req struct{ID string `json:"id"`;Values map[string]string `json:"values"`;Confirmed bool `json:"confirmed"`}
-  d:=json.NewDecoder(http.MaxBytesReader(w,r.Body,65536));d.DisallowUnknownFields();if e:=d.Decode(&req);e!=nil{fail(w,e,400);return}
-  item,ok:=s.Catalog.Commands[req.ID];if !ok{http.NotFound(w,r);return}
-  if (item.Confirm||item.Recipe!=nil&&executor.Risk(item.Recipe.Name)!="")&&!req.Confirmed{http.Error(w,"confirmation required",409);return}
-  s.mu.Lock();if s.busy{s.mu.Unlock();http.Error(w,"another command is running",409);return};s.busy=true;s.mu.Unlock();defer func(){s.mu.Lock();s.busy=false;s.mu.Unlock()}()
-  item,e:=s.resolve(item);if e!=nil{fail(w,e,400);return}
-  ctx,cancel:=context.WithTimeout(r.Context(),30*time.Minute);defer cancel()
-  var proc *exec.Cmd
-  if item.Recipe!=nil{values:=[]string{};for _,p:=range item.Recipe.Params{v,ok:=req.Values[p.Name];if !ok{v=p.Initial()};values=append(values,v)};args,e:=executor.Arguments(*item.Recipe,values);if e!=nil{fail(w,e,400);return};proc=executor.Command(ctx,s.Root,s.Justfile,args...)}else{args,e:=s.Catalog.Arguments(item,req.Values);if e!=nil{fail(w,e,400);return};proc=exec.CommandContext(ctx,args[0],args[1:]...);proc.Dir=s.Root}
-  // Bounded combined output, no shell evaluation, no client-provided executable.
-  out:=&limitBuffer{limit:1024*1024};proc.Stdout=out;proc.Stderr=out;e=proc.Run()
-  result:=map[string]any{"ok":e==nil,"output":out.String()};if e!=nil{result["error"]=e.Error()};jsonOut(w,result)
- })
+ mux.HandleFunc("GET /api/workflows",func(w http.ResponseWriter,r *http.Request){jsonOut(w,s.Catalog.WorkflowList())})
+ mux.HandleFunc("POST /api/parameters",func(w http.ResponseWriter,r *http.Request){var req runRequest;if e:=decode(w,r,&req);e!=nil{fail(w,e,400);return};if req.Workflow{v,ok:=s.Catalog.Workflows[req.ID];if !ok{http.NotFound(w,r);return};ps,e:=s.providers.Resolve(r.Context(),v.Parameters,req.Values);if e!=nil{fail(w,e,400);return};jsonOut(w,ps);return};v,ok:=s.Catalog.Commands[req.ID];if !ok{http.NotFound(w,r);return};v,e:=s.resolveValues(r.Context(),v,req.Values);if e!=nil{fail(w,e,400);return};jsonOut(w,v.Parameters)})
+ mux.HandleFunc("POST /api/run",func(w http.ResponseWriter,r *http.Request){var req runRequest;if e:=decode(w,r,&req);e!=nil{fail(w,e,400);return};if req.Values==nil{req.Values=map[string]string{}};id,e:=s.start(req.ID,req.Workflow,req.Values,req.Confirmed,req.Resume);if e!=nil{fail(w,e,400);return};jsonOut(w,map[string]string{"id":id})})
+ mux.HandleFunc("GET /api/runs",func(w http.ResponseWriter,r *http.Request){jsonOut(w,s.manager.list())})
+ mux.HandleFunc("GET /api/run",func(w http.ResponseWriter,r *http.Request){v,ok:=s.manager.get(r.URL.Query().Get("id"));if !ok{http.NotFound(w,r);return};jsonOut(w,v)})
+ mux.HandleFunc("POST /api/cancel",func(w http.ResponseWriter,r *http.Request){var req runRequest;if e:=decode(w,r,&req);e!=nil{fail(w,e,400);return};if !s.manager.stop(req.ID){http.NotFound(w,r);return};jsonOut(w,map[string]bool{"ok":true})})
  mux.Handle("/",http.FileServer(http.Dir(static)))
  return http.HandlerFunc(func(w http.ResponseWriter,r *http.Request){
   host,_,e:=net.SplitHostPort(r.Host);if e!=nil{host=r.Host};if host!="localhost"&&host!="127.0.0.1"&&host!="[::1]"&&host!="::1"{http.Error(w,"local host only",403);return}
@@ -45,3 +38,6 @@ func(s *Server)Serve(port int,static string)error{
 }
 // reserved for future execution IDs
 func NewID()string{b:=make([]byte,16);if _,e:=rand.Read(b);e!=nil{return ""};return hex.EncodeToString(b)}
+
+type runRequest struct{ID string `json:"id"`;Values map[string]string `json:"values"`;Confirmed bool `json:"confirmed"`;Workflow bool `json:"workflow"`;Resume string `json:"resume"`}
+func decode(w http.ResponseWriter,r *http.Request,v any)error{if !strings.HasPrefix(r.Header.Get("Content-Type"),"application/json"){return fmt.Errorf("JSON required")};d:=json.NewDecoder(http.MaxBytesReader(w,r.Body,65536));d.DisallowUnknownFields();return d.Decode(v)}

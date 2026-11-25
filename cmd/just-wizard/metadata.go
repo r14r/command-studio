@@ -181,8 +181,8 @@ func dispatchMigration()bool{
  if len(os.Args)<2{return false}
  if os.Args[1]=="version"||os.Args[1]=="--version"{if len(os.Args)!=2{fmt.Fprintln(os.Stderr,"version: unexpected arguments");os.Exit(2)};fmt.Println(versionString());return true}
  if os.Args[1]=="options"{if err:=runOptions(os.Args[2:]);err!=nil{fmt.Fprintln(os.Stderr,"options:",err);os.Exit(1)};return true}
- if os.Args[1]!="migrate"{return false}
- if err:=runMigration(os.Args[2:]);err!=nil{fmt.Fprintln(os.Stderr,"migrate:",err);os.Exit(1)}
+ if os.Args[1]!="migrate"&&os.Args[1]!="sync"&&os.Args[1]!="check"{return false}
+ if err:=runWizardConfig(os.Args[1],os.Args[2:]);err!=nil{fmt.Fprintln(os.Stderr,os.Args[1]+":",err);os.Exit(1)}
  return true
 }
 func runMigration(args []string)error{

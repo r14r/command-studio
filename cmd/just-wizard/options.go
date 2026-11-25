@@ -35,8 +35,10 @@ Usage:
   just-wizard options            Show all annotations, attributes and example
   just-wizard options --example  Print only a sample Justfile
   just-wizard options --icons    List available icon IDs
-  just-wizard migrate --dry-run  Preview automatic annotations
-  just-wizard migrate            Annotate the current Justfile
+  just-wizard migrate --dry-run  Preview external YAML configuration
+  just-wizard migrate            Create justfile.wizard
+  just-wizard sync               Reconcile external configuration
+  just-wizard check              Validate configuration without writing
 `
 
 const optionsExample = `# @ui group Information
@@ -82,13 +84,13 @@ clean:
 `
 
 func printOptions(w io.Writer, exampleOnly, iconsOnly bool) {
- if exampleOnly {fmt.Fprint(w,optionsExample);return}
+ if exampleOnly {io.WriteString(w,optionsExample);return}
  if iconsOnly {fmt.Fprintln(w,"Supported @ui icon IDs:");fmt.Fprintln(w,uiIcons);return}
- fmt.Fprint(w,optionsHelp)
+ io.WriteString(w,optionsHelp)
  fmt.Fprintln(w,"Supported @ui icon IDs:")
  fmt.Fprintln(w,uiIcons)
  fmt.Fprintln(w,"\nExample Justfile:")
- fmt.Fprint(w,optionsExample)
+ io.WriteString(w,optionsExample)
 }
 
 func runOptions(args []string) error {

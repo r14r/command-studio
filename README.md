@@ -1,3 +1,9 @@
+# External Wizard configuration
+
+Use `just-wizard migrate` to create `justfile.wizard` (YAML schema version 1). Existing inline metadata remains supported. `migrate --remove-inline --backup` moves annotations out of the Justfile; `--dry-run` previews YAML. Use `sync` to add new recipes and parameters, `sync --prune` to remove stale entries, and `check` to validate without writing. `--config` selects an alternative file. Existing explicit recipe metadata is preserved during sync. Hidden recipes remain available as dynamic selector providers. Patterns are applied in lexical order before explicit recipe overrides.
+
+See [external configuration example](examples/justfile.wizard).
+
 # Just Wizard
 
 Standalone Go/Fyne desktop frontend for Just. Extracted from the Advent application without its book data, catalog, or project-specific pipeline.
@@ -47,7 +53,7 @@ See [technical notes](docs/ARCHITECTURE.md). Native compilation and UI verificat
 
 ## Rich UI metadata and migration
 
-Run `just-wizard migrate --dry-run` to preview annotations, then `just-wizard migrate` to add missing annotations to the current Justfile. Use `--root` or `--justfile` for another project. Migration validates the proposed file with Just, preserves recipe bodies, and writes a `.bak` backup before replacing the file. Move an existing backup before another write. Existing annotations are preserved; automatic type/group inference is conservative and never invents dropdown options or numeric bounds. Only simple root-level recipe headers are annotated; modules and imported recipes remain discoverable through Just's JSON dump.
+Legacy inline metadata is still supported; migration now writes external YAML. Use `--root` or `--justfile` for another project. Migration validates the proposed file with Just, preserves recipe bodies, and writes a `.bak` backup before replacing the file. Move an existing backup before another write. Existing annotations are preserved; automatic type/group inference is conservative and never invents dropdown options or numeric bounds. Only simple root-level recipe headers are annotated; modules and imported recipes remain discoverable through Just's JSON dump.
 
 Supported comments match just-ui: `@ui group`, `@ui label`, `@ui description`, `@ui confirm`, and `@ui param NAME type=select options=a|b default=a label=Display_name description=Help_text`. Also supported: text, password, number (`min`/`max`), path (text input), checkbox, and `required`. Explicit UI groups override native groups. Just remains authoritative for executable signatures. Password previews hide arguments; recipe output may still expose secrets, and terminal input is not masked. Restart the UI after changing metadata.
 

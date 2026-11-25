@@ -28,7 +28,7 @@ func(p parameter) hint()string{
  if p.Flag{s="true to enable; blank to omit"}
  if p.Help!=""{s=p.Help+" · "+s};if p.UI.Description!=""{s=p.UI.Description+" · "+s};if len(p.UI.Options)>0{s+="; allowed: "+strings.Join(p.UI.Options,", ")};return s
 }
-type recipe struct{Name string; Description string; Group string; Params []parameter; Label string; Confirm bool; Icon string}
+type recipe struct{Name string; Description string; Group string; Params []parameter; Label string; Confirm bool; Icon string; Hidden bool}
 type rawRecipe struct{
  Doc string `json:"doc"`
  Private bool `json:"private"`
@@ -67,8 +67,13 @@ func decodeRecipes(data []byte)([]recipe,error){
  sort.Slice(result,func(i,j int)bool{if result[i].Group==result[j].Group{return result[i].Name<result[j].Name};return result[i].Group<result[j].Group})
  return result,nil
 }
-func recipeGroups(rs []recipe)[]string{m:=map[string]bool{};var out []string;for _,r:=range rs{if !m[r.Group]{out=append(out,r.Group);m[r.Group]=true}};sort.Strings(out);return out}
+func recipeGroups(rs []recipe)[]string{m:=map[string]bool{};var out []string;for _,r:=range rs{if r.Hidden{continue};if !m[r.Group]{out=append(out,r.Group);m[r.Group]=true}};sort.Strings(out);return out}
 func loadProject(root,file string)(string,string,[]recipe,error){
+ dir,jf,rs,err:=loadNativeProject(root,file);if err!=nil{return dir,jf,nil,err}
+ cfg,err:=readWizardConfig(configPath(dir,jf));if err!=nil{return dir,jf,nil,err};if cfg!=nil{rs=applyWizardConfig(rs,cfg)}
+ return dir,jf,rs,nil
+}
+func loadNativeProject(root,file string)(string,string,[]recipe,error){
  debugLog("discover start root=%q explicit justfile=%q",root,file)
  abs,err:=filepath.Abs(root);if err!=nil{return "","",nil,err}
  if file==""{entries,e:=os.ReadDir(abs);if e!=nil{return "","",nil,e};for _,n:=range []string{"justfile",".justfile"}{for _,entry:=range entries{if !entry.IsDir()&&strings.EqualFold(entry.Name(),n){file=entry.Name();break}};if file!=""{break}};if file==""{return "","",nil,fmt.Errorf("no justfile in %s",abs)}}

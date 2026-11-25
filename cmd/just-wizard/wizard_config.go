@@ -54,6 +54,8 @@ func runWizardConfig(command string,args []string)error{
  debugEnabled=*debug
  dir,jf,rs,e:=loadNativeProject(*root,*file);if e!=nil{return e}
  path:=configPath(dir,jf);if filepath.Clean(path)==filepath.Clean(jf){return fmt.Errorf("configuration cannot be the Justfile")}
+ if fi,e:=os.Stat(path);e==nil{if ji,e:=os.Stat(jf);e==nil&&os.SameFile(fi,ji){return fmt.Errorf("configuration cannot refer to the Justfile")}}
+ if *remove{if fi,e:=os.Lstat(jf);e!=nil{return e}else if fi.Mode()&os.ModeSymlink!=0{return fmt.Errorf("refusing to remove annotations through a symlink")}}
  c,e:=readWizardConfig(path);if e!=nil{return e}
  if command=="check"&&c==nil{return fmt.Errorf("missing %s; run migrate",path)}
  if command=="migrate"&&c!=nil&&!*force{return fmt.Errorf("%s exists; use sync or --force",path)}
@@ -65,7 +67,7 @@ func runWizardConfig(command string,args []string)error{
  for _,s:=range changes{fmt.Println(s)};for _,s:=range issues{fmt.Println("[WARN]",s)}
  if command=="check"{if len(changes)+len(issues)>0{return fmt.Errorf("configuration is not synchronized or invalid")};fmt.Println("[OK]",path);return nil}
  if len(issues)>0&&(*strict||command=="migrate"){return fmt.Errorf("configuration has unresolved issues")}
- if command=="sync"&&len(changes)==0&&len(issues)==0{if _,e:=os.Stat(path);e==nil{fmt.Println("[OK] Already synchronized:",path);return nil}}
+ if command=="sync"&&len(changes)==0&&!*dry{if _,e:=os.Stat(path);e==nil{fmt.Println("[OK] Already synchronized:",path);return nil}}
  data,e:=yaml.Marshal(c);if e!=nil{return e}
  if *dry{_,e=os.Stdout.Write(data);return e}
  if *interactive&&len(changes)==0{fmt.Println("No changes written.");return nil}

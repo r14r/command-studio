@@ -75,7 +75,7 @@ func ApplyMetadata(rs []model.Recipe, data []byte) []model.Recipe {
   r.Params=append([]model.Parameter(nil),r.Params...)
   for j:=range r.Params{r.Params[j].UI=m.Params[r.Params[j].Name]}
   // UI-only selectors are supported only by recipes with a variadic *options
-  // model.Parameter. They are translated into explicit CLI flags when executed.
+  // parameter. They are translated into explicit CLI flags when executed.
   variadic:=false;existing:=map[string]bool{}
   for _,p:=range r.Params{existing[p.Name]=true;if p.Kind=="star"{variadic=true}}
   if variadic{

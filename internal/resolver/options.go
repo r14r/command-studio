@@ -6,6 +6,7 @@ import("context";"fmt";"os/exec";"regexp";"strings";"time";"github.com/r14r/just
 var SourceNamePattern=regexp.MustCompile(`^options-[a-z0-9][a-z0-9-]*$`)
 
 func Resolve(r model.Recipe,root,justfile string,all []model.Recipe,log func(string,...any),output func(string,[]byte))(model.Recipe,error){
+ if log==nil{log=func(string,...any){}};if output==nil{output=func(string,[]byte){}}
  log("resolve selectors recipe=%q cwd=%q justfile=%q",r.Name,root,justfile)
  resolved:=r
  resolved.Params=append([]model.Parameter(nil),r.Params...)
@@ -29,10 +30,11 @@ func Resolve(r model.Recipe,root,justfile string,all []model.Recipe,log func(str
 }
 
 func RunSource(root,justfile,source string,log func(string,...any),output func(string,[]byte))([]string,error){
+ if log==nil{log=func(string,...any){}};if output==nil{output=func(string,[]byte){}}
  if !SourceNamePattern.MatchString(source){return nil,fmt.Errorf("invalid selector source %q",source)}
  ctx,cancel:=context.WithTimeout(context.Background(),8*time.Second)
  defer cancel()
- // Do not use --quiet: Just suppresses model.Recipe stdout as well as command echoes.
+ // Do not use --quiet: Just suppresses recipe stdout as well as command echoes.
  // Source recipes need stdout to provide one selectable value per line.
  command:=executor.Command(ctx,root,justfile,source)
  command.Dir=root

@@ -5,6 +5,7 @@ type discoveredCommand struct{Name string `json:"name"`;Description string `json
 func(c *Catalog)Discover(root string)error{
  for id,a:=range c.Applications{switch a.Discovery{case "","manual":continue;case "json","typer","click","argparse","cobra":
   args:=a.DiscoveryArgs;if len(args)==0{args=[]string{"--help-json"}};ctx,cancel:=context.WithTimeout(context.Background(),10*time.Second);argv:=append(append([]string(nil),a.Executable...),args...);cmd:=exec.CommandContext(ctx,argv[0],argv[1:]...);cmd.Dir=root;data,e:=cmd.Output();cancel();if e!=nil{return fmt.Errorf("discover %s: %w",id,e)};if len(data)>1024*1024{return fmt.Errorf("discovery output too large")};var doc struct{Commands []discoveredCommand `json:"commands"`};if e=json.Unmarshal(data,&doc);e!=nil{return e};for _,x:=range doc.Commands{if x.Name==""{return fmt.Errorf("empty discovered command")};key:=id+":"+x.Name;if _,ok:=c.Commands[key];ok{continue};args:=x.Args;if len(args)==0{args=[]string{x.Name};for _,p:=range x.Parameters{args=append(args,"${params."+p.Name+"}")}};c.Commands[key]=Command{ID:key,Application:id,Label:x.Name,Description:x.Description,Group:a.Name,Args:args,Parameters:x.Parameters}}
+ case "generic":if e:=c.discoverHelp(root,id,a);e!=nil{return e}
  case "openapi":if e:=c.discoverAPI(root,id,a);e!=nil{return e}
  default:return fmt.Errorf("unsupported discovery adapter %s",a.Discovery)}
  };return nil

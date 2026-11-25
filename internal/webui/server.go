@@ -20,7 +20,8 @@ func(s *Server)Handler(static string)http.Handler{
  mux.HandleFunc("GET /api/run",func(w http.ResponseWriter,r *http.Request){v,ok:=s.manager.get(r.URL.Query().Get("id"));if !ok{http.NotFound(w,r);return};jsonOut(w,v)})
  mux.HandleFunc("POST /api/cancel",func(w http.ResponseWriter,r *http.Request){var req runRequest;if e:=decode(w,r,&req);e!=nil{fail(w,e,400);return};if !s.manager.stop(req.ID){http.NotFound(w,r);return};jsonOut(w,map[string]bool{"ok":true})})
  mux.HandleFunc("GET /api/files",func(w http.ResponseWriter,r *http.Request){v,e:=s.files(r.URL.Query().Get("path"));if e!=nil{fail(w,e,400);return};jsonOut(w,v)})
- mux.HandleFunc("GET /api/file",func(w http.ResponseWriter,r *http.Request){v,e:=s.readFile(r.URL.Query().Get("path"));if e!=nil{fail(w,e,400);return};jsonOut(w,map[string]string{"content":v})})
+ mux.HandleFunc("GET /api/file",func(w http.ResponseWriter,r *http.Request){v,e:=s.readFile(r.URL.Query().Get("path"));if e!=nil{fail(w,e,400);return};jsonOut(w,map[string]string{"content":v,"revision":revision(v)})})
+ mux.HandleFunc("POST /api/file",func(w http.ResponseWriter,r *http.Request){var req struct{Path string;Revision string;Content string};if e:=decode(w,r,&req);e!=nil{fail(w,e,400);return};if e:=s.saveFile(req.Path,req.Revision,req.Content);e!=nil{fail(w,e,409);return};jsonOut(w,map[string]string{"revision":revision(req.Content)})})
  mux.Handle("/",http.FileServer(http.Dir(static)))
  return http.HandlerFunc(func(w http.ResponseWriter,r *http.Request){
   host,_,e:=net.SplitHostPort(r.Host);if e!=nil{host=r.Host};if host!="localhost"&&host!="127.0.0.1"&&host!="[::1]"&&host!="::1"{http.Error(w,"local host only",403);return}
@@ -36,7 +37,7 @@ var _ io.Writer=(*limitBuffer)(nil)
 func(s *Server)Serve(port int,static string)error{
  if port<1||port>65535{return fmt.Errorf("invalid port")};if _,e:=os.Stat(filepath.Join(static,"index.html"));e!=nil{return fmt.Errorf("build frontend first: %w",e)}
  address:=fmt.Sprintf("127.0.0.1:%d",port);fmt.Println("Just Wizard: http://"+address)
- server:=&http.Server{Addr:address,Handler:s.Handler(static),ReadHeaderTimeout:5*time.Second};return server.ListenAndServe()
+ handler:=s.Handler(static);if s.manager.initErr!=nil{return s.manager.initErr};defer s.manager.db.Close();server:=&http.Server{Addr:address,Handler:handler,ReadHeaderTimeout:5*time.Second};return server.ListenAndServe()
 }
 // reserved for future execution IDs
 func NewID()string{b:=make([]byte,16);if _,e:=rand.Read(b);e!=nil{return ""};return hex.EncodeToString(b)}

@@ -1,6 +1,14 @@
 package webui
-import("fmt";"io";"os";"path/filepath";"strings";"unicode/utf8")
+import("crypto/sha256";"encoding/json";"encoding/xml";"bytes";"github.com/r14r/just-wizard/internal/config";"gopkg.in/yaml.v3";"fmt";"io";"os";"path/filepath";"strings";"unicode/utf8")
 type FileEntry struct{Name string `json:"name"`;Path string `json:"path"`;Directory bool `json:"directory"`}
 func(s *Server) filePath(name string)(string,error){if name==""{name="."};if filepath.IsAbs(name){return "",fmt.Errorf("absolute paths denied")};root,e:=filepath.EvalSymlinks(s.Root);if e!=nil{return "",e};path,e:=filepath.EvalSymlinks(filepath.Join(root,name));if e!=nil{return "",e};rel,e:=filepath.Rel(root,path);if e!=nil||rel==".."||strings.HasPrefix(rel,".."+string(os.PathSeparator)){return "",fmt.Errorf("outside project")};for _,part:=range strings.Split(rel,string(os.PathSeparator)){if part!="."&&strings.HasPrefix(part,"."){return "",fmt.Errorf("hidden files denied")}};return path,nil}
 func(s *Server) files(name string)([]FileEntry,error){path,e:=s.filePath(name);if e!=nil{return nil,e};entries,e:=os.ReadDir(path);if e!=nil{return nil,e};out:=[]FileEntry{};for _,v:=range entries{if strings.HasPrefix(v.Name(),".")||v.Type()&os.ModeSymlink!=0{continue};p:=filepath.ToSlash(filepath.Join(name,v.Name()));out=append(out,FileEntry{v.Name(),p,v.IsDir()});if len(out)>=1000{break}};return out,nil}
 func(s *Server) readFile(name string)(string,error){p,e:=s.filePath(name);if e!=nil{return "",e};info,e:=os.Stat(p);if e!=nil{return "",e};if !info.Mode().IsRegular()||info.Size()>1024*1024{return "",fmt.Errorf("only text files up to 1 MiB")};f,e:=os.Open(p);if e!=nil{return "",e};defer f.Close();b,e:=io.ReadAll(io.LimitReader(f,1024*1024+1));if e!=nil{return "",e};if len(b)>1024*1024||!utf8.Valid(b)||strings.ContainsRune(string(b),0){return "",fmt.Errorf("not a supported text file")};return string(b),nil}
+
+func revision(content string)string{return fmt.Sprintf("%x",sha256.Sum256([]byte(content)))}
+func(s *Server) saveFile(name,expected,content string)error{
+ if len(content)>1024*1024||!utf8.ValidString(content)||strings.ContainsRune(content,0){return fmt.Errorf("invalid text file")}
+ p,e:=s.filePath(name);if e!=nil{return e};old,e:=s.readFile(name);if e!=nil{return e};if revision(old)!=expected{return fmt.Errorf("file changed; reload before saving")}
+ switch strings.ToLower(filepath.Ext(p)){case ".json":if !json.Valid([]byte(content)){return fmt.Errorf("invalid JSON")};case ".yaml",".yml":d:=yaml.NewDecoder(strings.NewReader(content));for{var x yaml.Node;e=d.Decode(&x);if e==io.EOF{break};if e!=nil{return e}};case ".xml",".svg":d:=xml.NewDecoder(bytes.NewBufferString(content));for{_,e=d.Token();if e==io.EOF{break};if e!=nil{return e}}}
+ info,e:=os.Stat(p);if e!=nil{return e};current,e:=s.readFile(name);if e!=nil{return e};if revision(current)!=expected{return fmt.Errorf("file changed; reload before saving")};return config.WriteAtomic(p,[]byte(content),info.Mode())
+}

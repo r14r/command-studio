@@ -15,3 +15,7 @@ Open http://127.0.0.1:8080. Use `just-wizard terminal` for the original terminal
 Run history lives in `.wizard/state/history.sqlite`. Resume requires identical parameters and workflow definition; raw parameters are not stored. Logs may contain sensitive command output. Explorer edits existing UTF-8 files with revision checks and JSON/YAML/XML validation. CLI progress can emit JSONL: `{"type":"progress","current":14,"total":24,"message":"Generating images"}`.
 
 Discovery: native Just, explicit commands, structured `--help-json`, generic help-only subcommands, simple OpenAPI GET operations. See docs/ROADMAP.md for limitations.
+
+## Documentation
+
+The Jekyll handbook is under `docs/`, using the `r14r/github-pages-template` layout. Run `just docs-build` or `just docs-serve`. Generate real media using `just docs-screenshots` and `just docs-vhs` before publishing. The browser capture requires the application to build and run successfully.

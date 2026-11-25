@@ -102,3 +102,28 @@ build-web: build-terminal
 # Start the local web application.
 web root="." port="8080": build-web
     ./dist/just-wizard-terminal serve --root {{quote(root)}} --port {{port}}
+
+# Install Jekyll documentation dependencies.
+docs-bootstrap:
+    cd docs && (bundle check || bundle install)
+
+# Build the GitHub Pages documentation.
+docs-build: docs-bootstrap
+    cd docs && bundle exec jekyll build --strict_front_matter --destination _site
+
+# Serve documentation locally.
+docs-serve port="4000": docs-bootstrap
+    cd docs && bundle exec jekyll serve --host 127.0.0.1 --port {{port}} --livereload --destination _site
+
+# Generate real browser screenshots from isolated example projects.
+docs-screenshots: build-web
+    cd docs && npm install && npx playwright install chromium
+    node docs/scripts/screenshots.mjs
+
+# Generate terminal GIF recordings from VHS tapes.
+docs-vhs: build-web
+    mkdir -p docs/assets/terminal
+    for tape in docs/tapes/*.tape; do vhs "$tape" || exit 1; done
+
+# Generate all media, then build the documentation.
+docs-media: docs-screenshots docs-vhs docs-build

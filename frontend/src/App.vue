@@ -14,19 +14,39 @@ async function loadCatalog(){try{[commands.value,workflows.value]=await Promise.
 const selected=ref<Target|null>(null), values=ref<Record<string,string>>({}), params=ref<Param[]>([]), run=ref<Run|null>(null), history=ref<Run[]>([]), message=ref(''), query=ref(''), loading=ref(false), starting=ref(false), view=ref('commands')
 const busy=computed(()=>starting.value||run.value?.status==='running')
 const items=computed(()=>[...(workflows.value||[]),...(commands.value||[])].filter(c=>(c.label+' '+c.id).toLowerCase().includes(query.value.toLowerCase())))
-let request=0;let timer:ReturnType<typeof setTimeout>|undefined
+let request=0;let stream:EventSource|undefined;let reconnect:ReturnType<typeof setTimeout>|undefined
+function stopStream(){stream?.close();stream=undefined;if(reconnect)clearTimeout(reconnect);reconnect=undefined}
 async function refreshParams(){if(!selected.value)return;const target=selected.value,id=++request;loading.value=true;try{const result=await $fetch<Param[]|null>('/api/parameters',{method:'POST',headers,body:{id:target.id,workflow:!!target.steps,values:values.value}});if(id!==request)return;params.value=result||[];for(const p of params.value){if((p.provider||p.type==='select')&&values.value[p.name]&&!p.options?.includes(values.value[p.name]))values.value[p.name]=''}}catch(e){if(id===request)message.value=String(e)}finally{if(id===request)loading.value=false}}
 async function choose(c:Target){if(busy.value)return;view.value='commands';selected.value=c;run.value=null;message.value='';params.value=c.parameters||[];values.value=Object.fromEntries(params.value.map(p=>[p.name,p.default||'']));await refreshParams()}
-async function poll(id:string){try{run.value=await $fetch<Run>('/api/run',{query:{id}});if(run.value.status==='running')timer=setTimeout(()=>poll(id),500);else await loadHistory()}catch(e){message.value=String(e);timer=setTimeout(()=>poll(id),2000)}}
-async function execute(resume=false){if(!selected.value||busy.value||loading.value)return;starting.value=true;message.value='';try{const result=await $fetch<{id:string}>('/api/run',{method:'POST',headers,body:{id:selected.value.id,workflow:!!selected.value.steps,values:values.value,confirmed:true,resume:resume?run.value?.id:''}});await poll(result.id)}catch(e){message.value=String(e)}finally{starting.value=false}}
-async function restore(r:Run){const target=[...commands.value,...workflows.value].find(x=>x.id===r.target&&!!x.steps===r.workflow);if(!target){message.value='Target no longer available';return}await choose(target);run.value=r}
+function watchRun(id:string){
+ stopStream()
+ const source=new EventSource('/api/events?'+new URLSearchParams({id}))
+ stream=source
+ source.addEventListener('run',event=>{
+  if(stream!==source)return
+  try{run.value=JSON.parse(event.data) as Run;starting.value=false
+   if(run.value.status!=='running'){stopStream();void loadHistory()}
+  }catch(e){message.value=String(e)}
+ })
+ source.onerror=()=>{
+  if(stream!==source)return
+  source.close();stream=undefined
+  reconnect=setTimeout(async()=>{
+   try{run.value=await $fetch<Run>('/api/run',{query:{id}});starting.value=false
+    if(run.value.status==='running')watchRun(id);else void loadHistory()
+   }catch(e){message.value=String(e);watchRun(id)}
+  },1500)
+ }
+}
+async function execute(resume=false){if(!selected.value||busy.value||loading.value)return;starting.value=true;message.value='';try{const result=await $fetch<{id:string}>('/api/run',{method:'POST',headers,body:{id:selected.value.id,workflow:!!selected.value.steps,values:values.value,confirmed:true,resume:resume?run.value?.id:''}});watchRun(result.id)}catch(e){message.value=String(e)}finally{if(!stream)starting.value=false}}
+async function restore(r:Run){const target=[...commands.value,...workflows.value].find(x=>x.id===r.target&&!!x.steps===r.workflow);if(!target){message.value='Target no longer available';return}await choose(target);run.value=r;if(r.status==='running')watchRun(r.id)}
 async function cancel(){if(run.value)await $fetch('/api/cancel',{method:'POST',headers,body:{id:run.value.id}})}
 async function loadHistory(){try{history.value=await $fetch<Run[]>('/api/runs')}catch(e){message.value=String(e)}}
 const filePath=ref('.'),files=ref<{name:string;directory:boolean;path:string}[]>([]),fileContent=ref(''),openPath=ref(''),fileRevision=ref('')
 async function browse(path='.'){view.value='files';message.value='';try{files.value=await $fetch('/api/files',{query:{path},headers});filePath.value=path;openPath.value='';fileContent.value=''}catch(e){message.value=String(e)}}
 async function openFile(path:string){try{const r=await $fetch<{content:string;revision:string}>('/api/file',{query:{path},headers});openPath.value=path;fileContent.value=r.content;fileRevision.value=r.revision}catch(e){message.value=String(e)}}
 async function saveFile(){try{const r=await $fetch<{revision:string}>('/api/file',{method:'POST',headers,body:{path:openPath.value,revision:fileRevision.value,content:fileContent.value}});fileRevision.value=r.revision;message.value='Saved'}catch(e){message.value=String(e)}}
-onMounted(()=>{void loadCatalog();void loadHistory()});onBeforeUnmount(()=>{if(timer)clearTimeout(timer)})
+onMounted(()=>{void loadCatalog();void loadHistory()});onBeforeUnmount(stopStream)
 </script>
 <template>
 <UApp><div class="min-h-screen flex flex-col bg-default">

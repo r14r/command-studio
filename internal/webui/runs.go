@@ -2,8 +2,8 @@ package webui
 import("context";"encoding/json";"gopkg.in/yaml.v3";"crypto/sha256";"database/sql";"fmt";"os/exec";"net/http";"net/url";"io";"sort";"strings";"sync";"time";"github.com/r14r/just-wizard/internal/application";"github.com/r14r/just-wizard/internal/executor")
 type StepResult struct{ID string `json:"id"`;Status string `json:"status"`;Error string `json:"error,omitempty"`;Attempts int `json:"attempts"`;Duration float64 `json:"duration"`;Progress *Progress `json:"progress,omitempty"`}
 type Run struct{ID string `json:"id"`;Target string `json:"target"`;Workflow bool `json:"workflow"`;Status string `json:"status"`;Started time.Time `json:"started"`;Finished *time.Time `json:"finished,omitempty"`;Steps []StepResult `json:"steps"`;Output string `json:"output"`;Error string `json:"error,omitempty"`;Values map[string]string `json:"-"`;Fingerprint string `json:"-"`;Definition string `json:"-"`;cancel context.CancelFunc;log *limitBuffer}
-type RunManager struct{mu sync.Mutex;runs map[string]*Run;active string;root string;db *sql.DB;initErr error}
-func(m *RunManager) init(root string){m.mu.Lock();defer m.mu.Unlock();if m.runs!=nil{return};m.root=root;m.runs=map[string]*Run{};m.initErr=m.openHistory()}
+type RunManager struct{mu sync.Mutex;runs map[string]*Run;active string;root string;db *sql.DB;initErr error; subscribers map[string]map[chan struct{}]struct{}}
+func(m *RunManager) init(root string){m.mu.Lock();defer m.mu.Unlock();if m.runs!=nil{return};m.root=root;m.runs=map[string]*Run{};m.subscribers=map[string]map[chan struct{}]struct{}{};m.initErr=m.openHistory()}
 func fingerprint(v any)string{b,_:=json.Marshal(v);return fmt.Sprintf("%x",sha256.Sum256(b))}
 func(m *RunManager) snapshot(r *Run)Run{v:=*r;v.Steps=append([]StepResult(nil),r.Steps...);if r.log!=nil{v.Output=r.log.String()};return v}
 func(m *RunManager) list()[]Run{m.mu.Lock();defer m.mu.Unlock();out:=[]Run{};for _,r:=range m.runs{out=append(out,m.snapshot(r))};sort.Slice(out,func(i,j int)bool{return out[i].Started.After(out[j].Started)});return out}
@@ -26,6 +26,7 @@ func(s *Server) start(target string,workflow bool,values map[string]string,confi
  done:=map[string]bool{};if resume!=""{old,ok:=m.runs[resume];if !ok||old.Target!=target||!old.Workflow||old.Status=="running"||old.Status=="success"{return "",fmt.Errorf("invalid resume run")};if old.Fingerprint==""||old.Fingerprint!=valueHash||old.Definition!=definition{return "",fmt.Errorf("resume requires identical parameters and workflow definition")};for _,st:=range old.Steps{if st.Status=="success"||st.Status=="skipped"{done[st.ID]=true}}}
  ctx,cancel:=context.WithTimeout(context.Background(),2*time.Hour);id:=NewID();if id==""{cancel();return "",fmt.Errorf("cannot allocate run ID")}
  r:=&Run{ID:id,Target:target,Workflow:workflow,Status:"running",Started:time.Now(),Values:values,Fingerprint:valueHash,Definition:definition,cancel:cancel,log:&limitBuffer{limit:1024*1024}}
+ r.log.notify=func(){m.mu.Lock();defer m.mu.Unlock();m.notifyLocked(id)}
  for _,st:=range steps{status:="pending";if done[st.ID]{status="success"};r.Steps=append(r.Steps,StepResult{ID:st.ID,Status:status})};m.runs[id]=r;m.active=id;if e:=m.persist(r);e!=nil{delete(m.runs,id);m.active="";cancel();return "",e}
  go s.execute(ctx,r,layers,done)
  return id,nil
@@ -34,15 +35,15 @@ func(s *Server) execute(ctx context.Context,r *Run,layers [][]application.Step,d
  m:=&s.manager;failed:=false
  for _,layer:=range layers{if ctx.Err()!=nil||failed{break};var wg sync.WaitGroup;var failuresMu sync.Mutex
  for _,st:=range layer{if done[st.ID]{continue};wg.Add(1);go func(st application.Step){defer wg.Done();if !s.executeStep(ctx,r,st){failuresMu.Lock();failed=true;failuresMu.Unlock()}}(st)};wg.Wait()}
- m.mu.Lock();defer m.mu.Unlock();cancelled:=ctx.Err()!=nil;r.cancel();r.cancel=nil;r.Output=r.log.String();r.log=nil;now:=time.Now();r.Finished=&now;r.Status="success";if failed{r.Status="failed"};if cancelled{r.Status="cancelled"};for i:=range r.Steps{if r.Steps[i].Status=="pending"{r.Steps[i].Status="blocked"}};m.active="";if e:=m.persist(r);e!=nil{r.Error=e.Error();r.Status="failed"}
+ m.mu.Lock();defer m.mu.Unlock();cancelled:=ctx.Err()!=nil;r.cancel();r.cancel=nil;r.Output=r.log.String();r.log=nil;now:=time.Now();r.Finished=&now;r.Status="success";if failed{r.Status="failed"};if cancelled{r.Status="cancelled"};for i:=range r.Steps{if r.Steps[i].Status=="pending"{r.Steps[i].Status="blocked"}};m.active="";if e:=m.persist(r);e!=nil{r.Error=e.Error();r.Status="failed"};m.notifyLocked(r.ID)
 }
 func(s *Server) executeStep(ctx context.Context,r *Run,st application.Step)bool{
  m:=&s.manager;idx:=0;for i:=range r.Steps{if r.Steps[i].ID==st.ID{idx=i;break}}
- update:=func(status string,attempt int,e error,duration float64){m.mu.Lock();defer m.mu.Unlock();v:=&r.Steps[idx];v.Status=status;v.Attempts=attempt;v.Duration=duration;if e!=nil{v.Error=e.Error()}else{v.Error=""};if err:=m.persist(r);err!=nil{r.Error=err.Error()}}
+ update:=func(status string,attempt int,e error,duration float64){m.mu.Lock();defer m.mu.Unlock();v:=&r.Steps[idx];v.Status=status;v.Attempts=attempt;v.Duration=duration;if e!=nil{v.Error=e.Error()}else{v.Error=""};if err:=m.persist(r);err!=nil{r.Error=err.Error()};m.notifyLocked(r.ID)}
  if st.When!=""{key:=strings.TrimSuffix(strings.TrimPrefix(st.When,"${params."),"}");if r.Values[key]!="true"{update("skipped",0,nil,0);return true}}
  values:=map[string]string{};item:=s.Catalog.Commands[st.Command];for _,p:=range item.Parameters{if v,ok:=r.Values[p.Name];ok{values[p.Name]=v}}
  for k,v:=range st.Values{if strings.HasPrefix(v,"${params.")&&strings.HasSuffix(v,"}"){v=r.Values[strings.TrimSuffix(strings.TrimPrefix(v,"${params."),"}")]};values[k]=v}
- start:=time.Now();var e error;for i:=0;i<=st.Retry;i++{if ctx.Err()!=nil{e=ctx.Err();break};update("running",i+1,nil,time.Since(start).Seconds());fmt.Fprintf(r.log,"\n[RUN] %s (attempt %d)\n",st.ID,i+1);if item.HTTP!=nil{e=s.runHTTP(ctx,item,values,r.log)}else{var cmd *exec.Cmd;cmd,e=s.process(ctx,item,values);if e==nil{progress:=&progressWriter{out:r.log,update:func(p Progress){m.mu.Lock();defer m.mu.Unlock();r.Steps[idx].Progress=&p}};cmd.Stdout=progress;cmd.Stderr=r.log;e=cmd.Run()}};if e==nil{update("success",i+1,nil,time.Since(start).Seconds());return true}}
+ start:=time.Now();var e error;for i:=0;i<=st.Retry;i++{if ctx.Err()!=nil{e=ctx.Err();break};update("running",i+1,nil,time.Since(start).Seconds());fmt.Fprintf(r.log,"\n[RUN] %s (attempt %d)\n",st.ID,i+1);if item.HTTP!=nil{e=s.runHTTP(ctx,item,values,r.log)}else{var cmd *exec.Cmd;cmd,e=s.process(ctx,item,values);if e==nil{progress:=&progressWriter{out:r.log,update:func(p Progress){m.mu.Lock();defer m.mu.Unlock();r.Steps[idx].Progress=&p;m.notifyLocked(r.ID)}};cmd.Stdout=progress;cmd.Stderr=r.log;e=cmd.Run()}};if e==nil{update("success",i+1,nil,time.Since(start).Seconds());return true}}
  status:="failed";if ctx.Err()!=nil{status="cancelled"};update(status,st.Retry+1,e,time.Since(start).Seconds());return false
 }
 

@@ -38,7 +38,7 @@ function watchRun(id:string){
   },1500)
  }
 }
-async function execute(resume=false){if(!selected.value||busy.value||loading.value)return;starting.value=true;message.value='';try{const result=await $fetch<{id:string}>('/api/run',{method:'POST',headers,body:{id:selected.value.id,workflow:!!selected.value.steps,values:values.value,confirmed:true,resume:resume?run.value?.id:''}});watchRun(result.id)}catch(e){message.value=String(e)}finally{if(!stream)starting.value=false}}
+async function execute(resume=false){if(!selected.value||busy.value||loading.value)return;const previousID=resume?run.value?.id:'';starting.value=true;message.value='';run.value=null;try{const result=await $fetch<{id:string}>('/api/run',{method:'POST',headers,body:{id:selected.value.id,workflow:!!selected.value.steps,values:values.value,confirmed:true,resume:previousID}});watchRun(result.id)}catch(e){message.value=String(e)}finally{if(!stream)starting.value=false}}
 async function restore(r:Run){if(busy.value)return;const target=[...commands.value,...workflows.value].find(x=>x.id===r.target&&!!x.steps===r.workflow);if(!target){message.value='Target no longer available';return}await choose(target);run.value=r;if(r.status==='running')watchRun(r.id)}
 async function cancel(){if(run.value)await $fetch('/api/cancel',{method:'POST',headers,body:{id:run.value.id}})}
 async function loadHistory(){try{history.value=await $fetch<Run[]>('/api/runs')}catch(e){message.value=String(e)}}

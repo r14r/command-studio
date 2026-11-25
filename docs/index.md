@@ -3,7 +3,7 @@ title: "Overview"
 permalink: /
 ---
 
-**Just Wizard 0.4.0** is a local browser-based command and workflow studio. It discovers Just recipes and combines them with direct CLI commands, reusable parameters, dynamic dropdowns and multi-step workflows.
+**Just Wizard 0.4.4** is a local browser-based command and workflow studio. It discovers Just recipes and combines them with direct CLI commands, reusable parameters, dynamic dropdowns and multi-step workflows.
 
 | Feature | Example |
 |---|---|

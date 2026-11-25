@@ -22,7 +22,7 @@ just install
 just-wizard version
 ```
 
-The build generates the Go executable and static Vue/Vite assets under dist/. Installation copies the single executable to /usr/local/bin. The backend runs natively, not in Docker. SQLite uses a pure-Go driver; Fyne is no longer required.
+The build generates Vite assets and embeds them in dist/just-wizard. Installation copies only the executable to /usr/local/bin. Node.js and npm are build-time requirements, not runtime requirements. The backend runs natively, not in Docker. SQLite uses a pure-Go driver; Fyne is no longer required.
 
 ## Run without installing
 

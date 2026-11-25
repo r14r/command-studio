@@ -132,3 +132,7 @@ just build
 ```
 
 In debug mode, look for `selector command=`, `selector stdout`, and `resolved parameter=` to identify missing choices. The exact Justfile path and working directory are printed to help detect projects opened from an unexpected folder.
+
+## External configuration settings
+
+The schema is available at [schemas/wizard.schema.json](schemas/wizard.schema.json). Add a YAML language server schema comment for editor completion. See examples/justfile.wizard for window size, theme, group ordering and icons, collapsible sidebar, execution duration and spinner visibility, and output behavior. `sync --interactive` asks before writing the proposed changes; combine with `--prune` to confirm removal. `sync` leaves an already synchronized file untouched.

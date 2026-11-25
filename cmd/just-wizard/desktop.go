@@ -12,6 +12,8 @@ import (
  "path/filepath"
  "sort"
  "strings"
+ "time"
+ config "github.com/r14r/just-wizard/internal/config"
 
  "fyne.io/fyne/v2"
  "fyne.io/fyne/v2/app"
@@ -24,6 +26,8 @@ import (
 )
 
 type desktopUI struct {
+ settings config.Settings
+ groups map[string]wizardGroup
  win fyne.Window
  root string
  justfile string
@@ -55,10 +59,12 @@ func (u *desktopUI) run(commands [][]string, finished func(error)) {
  if len(commands)==0{return}
  ctx,cancel:=context.WithCancel(context.Background())
  u.cancel=cancel;u.busy=true;u.stop.Enable();u.status.SetText("Running…")
- u.setOutput("")
+ if config.Enabled(u.settings.Output.ClearBeforeRun,true){u.setOutput("")}
+ previous:=u.logText
  go func(){
   var result error
   var output strings.Builder
+  if !config.Enabled(u.settings.Output.ClearBeforeRun,true)&&previous!=""{output.WriteString(previous+"\n")}
   for _,args:=range commands {
    if ctx.Err()!=nil {result=ctx.Err();break}
    display:=commandPreview(args);for _,r:=range u.recipes{if len(args)>0&&r.Name==args[0]{display=safePreview(r,args);break}};output.WriteString(display+"\n")
@@ -143,11 +149,12 @@ func (u *desktopUI) navigation() fyne.CanvasObject {
  rows := container.NewVBox()
  expanded := map[string]bool{}
  selected := ""
- groups := recipeGroups(u.recipes)
+ groups := orderedRecipeGroups(u.recipes,u.groups)
  var redraw func()
  // Low-importance buttons retain native hover, keyboard focus and click handling.
  // The active recipe uses the theme's primary color.
  makeRow := func(label string, icon fyne.Resource, active bool, indent bool, action func()) fyne.CanvasObject {
+  if !config.Enabled(u.settings.Sidebar.ShowIcons,true){icon=nil}
   button := widget.NewButtonWithIcon(label, icon, action)
   button.Alignment = widget.ButtonAlignLeading
   button.Importance = widget.LowImportance
@@ -158,6 +165,7 @@ func (u *desktopUI) navigation() fyne.CanvasObject {
   return container.NewBorder(nil, nil, space, nil, button)
  }
  groupIcon := func(group string) fyne.Resource {
+  if g:=u.groups[group];g.Icon!=""{return recipeIcon(g.Icon)}
   switch strings.ToLower(group) {
   case "development", "build": return theme.SettingsIcon()
   case "application", "run": return theme.MediaPlayIcon()
@@ -171,13 +179,13 @@ func (u *desktopUI) navigation() fyne.CanvasObject {
    var list []recipe
    for _, r := range u.recipes { if r.Group == g && !r.Hidden { list = append(list, r) } }
    sort.Slice(list, func(i,j int) bool { return list[i].Name < list[j].Name })
-   toggle := func() { expanded[g] = !expanded[g]; redraw() }
+   toggle := func() { if config.Enabled(u.settings.Sidebar.Collapsible,true){expanded[g] = !expanded[g]; redraw()} }
    arrow := theme.NavigateNextIcon()
    if expanded[g] { arrow = theme.MoveDownIcon() }
    disclosure := widget.NewButtonWithIcon("", arrow, toggle)
    disclosure.Importance = widget.LowImportance
    title := makeRow(g, groupIcon(g), false, false, toggle)
-   rows.Add(container.NewBorder(nil, nil, nil, disclosure, title))
+   if config.Enabled(u.settings.Sidebar.Collapsible,true){rows.Add(container.NewBorder(nil, nil, nil, disclosure, title))}else{rows.Add(title)}
    if !expanded[g] { continue }
    for _, item := range list {
     r := item
@@ -191,7 +199,7 @@ func (u *desktopUI) navigation() fyne.CanvasObject {
   }
   rows.Refresh()
  }
- if len(groups) > 0 { expanded[groups[0]] = true }
+ if !config.Enabled(u.settings.Sidebar.Collapsible,true){for _,g:=range groups{expanded[g]=true}}else if len(groups)>0&&config.Enabled(u.settings.Sidebar.ExpandFirstGroup,true){expanded[groups[0]]=true}
  redraw()
  border := canvas.NewRectangle(color.Transparent)
  border.StrokeColor = theme.DisabledColor()
@@ -258,8 +266,8 @@ func (u *desktopUI) commandDetail(r recipe) {
  details:=container.New(layout.NewFormLayout(),
   container.NewVBox(heading("Description:")),desc,
   container.NewVBox(heading("Parameters:")),parameters,
-  container.NewVBox(heading("Command:")),preview,
  )
+ if config.Enabled(u.settings.Execution.ShowCommand,true){details.Add(container.NewVBox(heading("Command:")));details.Add(preview)}
  content:=container.NewVBox(heading(r.Group+" / "+r.title()),widget.NewSeparator(),details,widget.NewSeparator())
  if reason:=risk(r.Name);reason!=""{warning:=widget.NewLabel("Warning: "+reason);warning.Wrapping=fyne.TextWrapWord;content.Add(warning)}
  // Keep progress and result immediately beside Run, even for fast recipes.
@@ -269,10 +277,11 @@ func (u *desktopUI) commandDetail(r recipe) {
  result:=widget.NewLabel("")
  result.Hide()
  var run *widget.Button
+ var startTime time.Time
  started:=func(){
+  startTime=time.Now()
   result.Hide()
-  building.Show()
-  progress.Start()
+  if config.Enabled(u.settings.Execution.ShowSpinner,true){building.Show();progress.Start()}
   run.Disable()
  }
  finished:=func(err error){
@@ -280,6 +289,7 @@ func (u *desktopUI) commandDetail(r recipe) {
   building.Hide()
   run.Enable()
   if err!=nil {result.SetText("Failed: "+err.Error())} else {result.SetText("✓ OK — Completed")}
+  if config.Enabled(u.settings.Execution.ShowDuration,false){result.SetText(result.Text+" ("+time.Since(startTime).Round(time.Millisecond).String()+")")}
   result.Show()
  }
  run=widget.NewButtonWithIcon("Run",theme.MediaPlayIcon(),func(){
@@ -308,7 +318,7 @@ func (u *desktopUI) setOutput(s string){
   u.log.Objects=append(u.log.Objects,row)
  }
  u.log.Refresh()
- if u.logScroll!=nil{u.logScroll.Refresh();u.logScroll.ScrollToBottom()}
+ if u.logScroll!=nil{u.logScroll.Refresh();if config.Enabled(u.settings.Output.AutoScroll,true){u.logScroll.ScrollToBottom()}}
 }
 func main(){
  if dispatchMigration(){return}
@@ -319,10 +329,14 @@ func main(){
  debugLog("desktop start root=%q justfile=%q",root,file)
  abs,jf,recipes,err:=loadProject(root,file)
  if err!=nil{fmt.Fprintln(os.Stderr,err);os.Exit(1)}
+ cfg,err:=readWizardConfig(configPath(abs,jf));if err!=nil{fmt.Fprintln(os.Stderr,err);os.Exit(1)}
+ if cfg==nil{cfg=&wizardConfig{}}
  a:=app.NewWithID("de.digitalnexus.justwizard")
- w:=a.NewWindow("Just Wizard — "+filepath.Base(abs))
+ if cfg.Wizard.Theme=="light"{a.Settings().SetTheme(theme.LightTheme())}else if cfg.Wizard.Theme=="dark"{a.Settings().SetTheme(theme.DarkTheme())}
+ title:=cfg.Wizard.Title;if title==""{title="Just Wizard — "+filepath.Base(abs)}
+ w:=a.NewWindow(title)
  debugLog("desktop initialized recipes=%d",len(recipes))
- u:=&desktopUI{win:w,root:abs,justfile:jf,recipes:recipes,body:container.NewStack(),log:container.NewVBox(),status:widget.NewLabel("Ready")}
+ u:=&desktopUI{settings:cfg.Wizard,groups:cfg.Groups,win:w,root:abs,justfile:jf,recipes:recipes,body:container.NewStack(),log:container.NewVBox(),status:widget.NewLabel("Ready")}
  u.stop=widget.NewButton("Cancel task",func(){if u.cancel!=nil{u.cancel()}});u.stop.Disable()
  runTab:=container.NewTabItem("RUN",u.navigation())
  explorerSidebar:=container.NewStack(widget.NewLabel("Select EXPLORER to browse project files."))
@@ -362,7 +376,8 @@ func main(){
  output:=container.NewBorder(container.NewHBox(heading("Command output"),u.stop,widget.NewButton("Copy",func(){w.Clipboard().SetContent(u.logText)}),widget.NewButton("Clear",func(){u.setOutput("")})),u.status,nil,nil,outputArea)
  workspace:=container.NewVSplit(u.body,output);workspace.Offset=0.65
  mainSplit:=container.NewHSplit(nav,workspace);mainSplit.Offset=0.29
- w.SetContent(mainSplit);w.Resize(fyne.NewSize(1260,850))
+ width,height:=cfg.Wizard.Window.Width,cfg.Wizard.Window.Height;if width<=0{width=1260};if height<=0{height=850}
+ w.SetContent(mainSplit);w.Resize(fyne.NewSize(float32(width),float32(height)))
  w.SetCloseIntercept(func(){if u.explorerDirty!=nil&&u.explorerDirty(){dialog.ShowConfirm("Unsaved changes","Discard unsaved file changes and quit?",func(ok bool){if ok{u.explorerDirty=nil;if u.cancel!=nil{u.cancel()};w.SetCloseIntercept(nil);w.Close()}},w);return};if u.busy{dialog.ShowConfirm("Quit","Cancel running task and close?",func(ok bool){if ok{if u.cancel!=nil{u.cancel()};w.SetCloseIntercept(nil);w.Close()}},w)}else{w.SetCloseIntercept(nil);w.Close()}})
  u.show(container.NewPadded(container.NewVBox(heading("Project: "+filepath.Base(abs)),widget.NewLabel(jf),widget.NewLabel(fmt.Sprintf("%d menu entries · select a recipe in RUN",len(recipes))))));w.ShowAndRun()
 }

@@ -1,4 +1,22 @@
+# yaml-language-server: $schema=../schemas/wizard.schema.json
 version: 1
+wizard:
+  title: Just Wizard examples
+  theme: system
+  window:
+    width: 1260
+    height: 850
+  sidebar:
+    collapsible: true
+    expand_first_group: true
+    show_icons: true
+  execution:
+    show_command: true
+    show_duration: true
+    show_spinner: true
+  output:
+    auto_scroll: true
+    clear_before_run: true
 patterns:
   "options-*":
     hidden: true

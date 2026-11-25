@@ -1,0 +1,256 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Just Wizard configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "wizard": {
+      "$ref": "#/$defs/settings"
+    },
+    "groups": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/group"
+      }
+    },
+    "defaults": {
+      "$ref": "#/$defs/recipe"
+    },
+    "patterns": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/recipe"
+      }
+    },
+    "recipes": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/recipe"
+      }
+    }
+  },
+  "required": [
+    "version",
+    "recipes"
+  ],
+  "$defs": {
+    "parameter": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "enum": [
+            "text",
+            "password",
+            "number",
+            "path",
+            "select",
+            "checkbox"
+          ]
+        },
+        "label": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "default": {
+          "type": "string"
+        },
+        "min": {
+          "type": [
+            "string",
+            "number"
+          ]
+        },
+        "max": {
+          "type": [
+            "string",
+            "number"
+          ]
+        },
+        "source": {
+          "type": "string",
+          "pattern": "^options-[a-z0-9][a-z0-9-]*$"
+        },
+        "flag": {
+          "type": "string",
+          "pattern": "^--[a-z][a-z0-9-]*$"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "not": {
+        "required": [
+          "source",
+          "options"
+        ]
+      }
+    },
+    "recipe": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "group": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "icon": {
+          "type": "string",
+          "enum": [
+            "terminal",
+            "package",
+            "hammer",
+            "flask-conical",
+            "clipboard-check",
+            "activity",
+            "trash-2",
+            "download",
+            "upload",
+            "tag",
+            "monitor",
+            "list",
+            "settings",
+            "square",
+            "refresh-cw",
+            "archive",
+            "play"
+          ]
+        },
+        "confirm": {
+          "type": "boolean"
+        },
+        "hidden": {
+          "type": "boolean"
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/parameter"
+          }
+        }
+      }
+    },
+    "group": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "icon": {
+          "type": "string",
+          "enum": [
+            "terminal",
+            "package",
+            "hammer",
+            "flask-conical",
+            "clipboard-check",
+            "activity",
+            "trash-2",
+            "download",
+            "upload",
+            "tag",
+            "monitor",
+            "list",
+            "settings",
+            "square",
+            "refresh-cw",
+            "archive",
+            "play"
+          ]
+        },
+        "order": {
+          "type": "integer"
+        }
+      }
+    },
+    "settings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "theme": {
+          "enum": [
+            "system",
+            "light",
+            "dark"
+          ]
+        },
+        "window": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "width": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "height": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "sidebar": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "collapsible": {
+              "type": "boolean"
+            },
+            "expand_first_group": {
+              "type": "boolean"
+            },
+            "show_icons": {
+              "type": "boolean"
+            }
+          }
+        },
+        "execution": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "show_command": {
+              "type": "boolean"
+            },
+            "show_duration": {
+              "type": "boolean"
+            },
+            "show_spinner": {
+              "type": "boolean"
+            }
+          }
+        },
+        "output": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "auto_scroll": {
+              "type": "boolean"
+            },
+            "clear_before_run": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    }
+  }
+}

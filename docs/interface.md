@@ -19,3 +19,7 @@ Select an execution to review it. Resume is available for failed, interrupted or
 ## Explorer
 Read and edit existing UTF-8 text files. Save performs revision checks and JSON/YAML/XML syntax validation. Hidden paths and out-of-project files are restricted. This is not a full IDE.
 {% include capture.html file="/assets/screenshots/explorer.png" alt="Explorer with YAML editor" %}
+
+### Terminal colors
+
+Live output and historical logs render ANSI SGR colors (including 256-color and RGB), bold, dim, italic, underline and resets. Unsupported terminal controls are hidden. Output is rendered as text, not HTML; this is a log viewer rather than a full interactive terminal.

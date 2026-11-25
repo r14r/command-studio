@@ -4,7 +4,6 @@ package main
 
 import (
  "context"
- "flag"
  "fmt"
  "image/color"
  "regexp"
@@ -67,7 +66,10 @@ func (u *desktopUI) run(commands [][]string, finished func(error)) {
    fyne.Do(func(){u.setOutput(snapshot)})
    cmd:=exec.CommandContext(ctx,"just",append([]string{"--justfile",u.justfile,"--working-directory",u.root,"--"},args...)...)
    cmd.Dir=u.root
+   debugLog("recipe execute=%q cwd=%q preview=%s",args[0],u.root,display)
    data,err:=cmd.CombinedOutput()
+   debugLog("recipe exit=%q err=%v bytes=%d",args[0],err,len(data))
+   debugOutput("recipe output",data)
    output.Write(data);output.WriteString("\n")
    if err!=nil {result=err;break}
   }
@@ -78,6 +80,7 @@ func (u *desktopUI) run(commands [][]string, finished func(error)) {
    u.setOutput(final)
    u.busy=false;u.cancel=nil;u.stop.Disable();cancel()
    if result!=nil {u.status.SetText("Failed / cancelled: "+result.Error())}else{u.status.SetText("Completed")}
+   debugLog("recipe execution completed err=%v",result)
    if finished!=nil{finished(result)}
   })
  }()
@@ -198,9 +201,11 @@ func (u *desktopUI) navigation() fyne.CanvasObject {
 }
 
 func (u *desktopUI) commandDetail(r recipe) {
+ debugLog("open recipe form=%q params=%d",r.Name,len(r.Params))
  resolved,err:=resolveParameterSources(r,u.root,u.justfile,u.recipes)
  if err!=nil{
-  u.show(container.NewVBox(heading(r.title()),widget.NewLabel("Parameter source error: "+err.Error()),widget.NewButton("Retry",func(){u.commandDetail(r)})))
+  debugLog("recipe form=%q parameter source failed: %v",r.Name,err)
+  u.show(container.NewVBox(heading(r.title()),widget.NewLabel("Parameter source error: "+err.Error()),widget.NewButton("Retry",func(){debugLog("retry recipe form=%q",r.Name);u.commandDetail(r)})))
   return
  }
  r=resolved
@@ -284,8 +289,9 @@ func (u *desktopUI) commandDetail(r recipe) {
  }
  run=widget.NewButtonWithIcon("Run",theme.MediaPlayIcon(),func(){
   if !u.guard(){return}
+  debugLog("Run clicked recipe=%q",r.Name)
   a,err:=args()
-  if err!=nil{dialog.ShowError(err,u.win);return}
+  if err!=nil{debugLog("recipe args invalid: %v",err);dialog.ShowError(err,u.win);return}
   execute:=func(){u.confirmRun([][]string{a},started,finished)}
   if r.Confirm&&risk(r.Name)==""{
    dialog.ShowConfirm("Confirm recipe","Run "+r.title()+"?",func(ok bool){if ok{execute()}},u.win)
@@ -311,13 +317,16 @@ func (u *desktopUI) setOutput(s string){
 }
 func main(){
  if dispatchMigration(){return}
- root:=flag.String("root",".","project directory")
- file:=flag.String("justfile","","explicit justfile (relative to root or absolute)")
- flag.Parse()
- abs,jf,recipes,err:=loadProject(*root,*file)
+ root,file,debug,err:=wizardFlags(os.Args[1:])
+ if err!=nil{fmt.Fprintln(os.Stderr,err);return}
+ debugEnabled=debug
+ debugStartup()
+ debugLog("desktop start root=%q justfile=%q",root,file)
+ abs,jf,recipes,err:=loadProject(root,file)
  if err!=nil{fmt.Fprintln(os.Stderr,err);os.Exit(1)}
  a:=app.NewWithID("de.digitalnexus.justwizard")
  w:=a.NewWindow("Just Wizard — "+filepath.Base(abs))
+ debugLog("desktop initialized recipes=%d",len(recipes))
  u:=&desktopUI{win:w,root:abs,justfile:jf,recipes:recipes,body:container.NewStack(),log:container.NewVBox(),status:widget.NewLabel("Ready")}
  u.stop=widget.NewButton("Cancel task",func(){if u.cancel!=nil{u.cancel()}});u.stop.Disable()
  runTab:=container.NewTabItem("RUN",u.navigation())

@@ -189,9 +189,13 @@ func runMigration(args []string)error{
  fs:=flag.NewFlagSet("migrate",flag.ContinueOnError)
  root:=fs.String("root",".","project directory")
  file:=fs.String("justfile","","explicit justfile")
+ fs.StringVar(file,"f","","alias for --justfile")
+ debug:=fs.Bool("debug",false,"enable diagnostic logs")
  dry:=fs.Bool("dry-run",false,"print proposed justfile without writing")
  if err:=fs.Parse(args);err!=nil{if err==flag.ErrHelp{return nil};return err}
  if fs.NArg()!=0{return fmt.Errorf("unexpected argument: %s",fs.Arg(0))}
+ debugEnabled=*debug
+ debugLog("migrate start root=%q justfile=%q dryRun=%v",*root,*file,*dry)
  dir,path,rs,err:=loadProject(*root,*file);if err!=nil{return err}
  path,err=filepath.EvalSymlinks(path);if err!=nil{return err}
  old,err:=os.ReadFile(path);if err!=nil{return err}

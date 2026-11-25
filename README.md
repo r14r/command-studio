@@ -112,3 +112,17 @@ flag and a star-variadic Just parameter. Use `just-wizard options` for details.
 ## Runnable examples
 
 See [examples/justfile](examples/justfile) and [examples/README.md](examples/README.md) for static `options=` lists, dynamic `source=options-*` lists, and forwarding UI-only selections as CLI flags. Open with `just-wizard --root examples` or run `just --justfile examples/justfile options-books-by-nr` to inspect provider values.
+
+## Debugging selector sources
+
+Use `just-wizard --debug -f examples/justfile` or `just-wizard --debug --root examples` to inspect project discovery, metadata, dynamic `source=options-*` execution, parsed choices, recipe clicks and command results. Both `-f` and `--justfile` select the same explicit Justfile; the older spelling `-justfile` remains accepted by Go's flag parser for compatibility. Debug messages are timestamped and written to **stderr** in the terminal where you launched the wizard, not to the recipe's stdout. Avoid sharing debug logs that contain private recipe output.
+
+Example:
+
+```bash
+just build
+./dist/just-wizard --debug -f examples/justfile
+./dist/just-wizard-terminal --debug --root examples
+```
+
+In debug mode, look for `selector command=`, `selector stdout`, and `resolved parameter=` to identify missing choices. The exact Justfile path and working directory are printed to help detect projects opened from an unexpected folder.

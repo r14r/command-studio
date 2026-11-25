@@ -75,8 +75,8 @@ func TestDynamicSourceKeepsAll28BookChoices(t *testing.T) {
  dir:=t.TempDir()
  fake:=filepath.Join(dir,"just")
  var script strings.Builder
- script.WriteString("#!/bin/sh\\n")
- for i:=1;i<=28;i++{fmt.Fprintf(&script,"echo %d\\n",i)}
+ script.WriteString("#!/bin/sh\n")
+ for i:=1;i<=28;i++{fmt.Fprintf(&script,"echo %d\n",i)}
  if err:=os.WriteFile(fake,[]byte(script.String()),0755);err!=nil{t.Fatal(err)}
  t.Setenv("PATH",dir+string(os.PathListSeparator)+os.Getenv("PATH"))
  options,err:=runSourceRecipe(dir,"justfile","options-books-by-nr")

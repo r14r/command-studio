@@ -9,6 +9,10 @@ type Parameter struct{
  Default string `yaml:"default" json:"default"`
  Required bool `yaml:"required" json:"required"`
  Options []string `yaml:"options" json:"options"`
+ Ref string `yaml:"ref" json:"-"`
+ Provider string `yaml:"provider" json:"provider"`
+ DependsOn []string `yaml:"depends_on" json:"depends_on"`
+ Choices []Choice `yaml:"-" json:"choices,omitempty"`
 }
 type Command struct{
  ID string `yaml:"-" json:"id"`
@@ -25,11 +29,16 @@ type Catalog struct{
  Version int `yaml:"version"`
  Applications map[string]Application `yaml:"applications"`
  Commands map[string]Command `yaml:"commands"`
+ Parameters map[string]Parameter `yaml:"parameters"`
+ Providers map[string]Provider `yaml:"providers"`
+ Workflows map[string]Workflow `yaml:"workflows"`
+ Imports []string `yaml:"imports"`
 }
 func Load(root string)(*Catalog,error){
  c:=&Catalog{Version:2,Applications:map[string]Application{},Commands:map[string]Command{}}
  b,e:=os.ReadFile(filepath.Join(root,"wizard.yaml"));if os.IsNotExist(e){return c,nil};if e!=nil{return nil,e}
  d:=yaml.NewDecoder(bytes.NewReader(b));d.KnownFields(true);if e=d.Decode(c);e!=nil{return nil,e};var extra any;if e=d.Decode(&extra);e!=io.EOF{return nil,fmt.Errorf("expected one wizard.yaml document")}
+ if e=loadImports(root,c);e!=nil{return nil,e}
  if c.Version!=2{return nil,fmt.Errorf("wizard.yaml requires version 2")}
  if c.Applications==nil{c.Applications=map[string]Application{}};if c.Commands==nil{c.Commands=map[string]Command{}}
  for id,a:=range c.Applications{if id=="just"||len(a.Executable)==0||a.Executable[0]==""{return nil,fmt.Errorf("invalid application: %s",id)}}
@@ -37,9 +46,11 @@ func Load(root string)(*Catalog,error){
   if strings.HasPrefix(id,"just:"){return nil,fmt.Errorf("reserved command ID: %s",id)}
   if _,ok:=c.Applications[cmd.Application];!ok{return nil,fmt.Errorf("unknown application for %s",id)}
   cmd.ID=id;if cmd.Label==""{cmd.Label=id};if cmd.Group==""{cmd.Group="Commands"}
+  cmd.Parameters,e=c.Expand(cmd.Parameters);if e!=nil{return nil,fmt.Errorf("%s: %w",id,e)}
   seen:=map[string]bool{};for _,p:=range cmd.Parameters{if p.Name==""||seen[p.Name]{return nil,fmt.Errorf("invalid parameter in %s",id)};seen[p.Name]=true;switch p.Type{case "","text","password","number","path","select","checkbox":default:return nil,fmt.Errorf("invalid type in %s",id)}}
   c.Commands[id]=cmd
  }
+ if e=c.ValidateProviders();e!=nil{return nil,e}
  return c,nil
 }
 func(c *Catalog)AddRecipes(rs []model.Recipe){

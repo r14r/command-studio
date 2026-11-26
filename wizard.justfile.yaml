@@ -216,3 +216,9 @@ recipes:
     icon: terminal
     label: Record VHS tapes (existing build)
     description: Generate terminal recordings without rebuilding the standalone executable.
+
+  prompt-wizard:
+    group: Documentation
+    icon: clipboard-check
+    label: ChatGPT configuration prompt
+    description: Print a reusable prompt and the current JSON schema for generating wizard.justfile.yaml in another project.

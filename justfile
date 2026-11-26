@@ -154,3 +154,10 @@ demo-workflow port="8080":
 # Launch static and dynamic parameter examples.
 demo-parameter port="8080":
     just web examples/parameter {{quote(port)}}
+
+# Print a reusable ChatGPT prompt for generating project-specific Wizard metadata.
+prompt-wizard:
+    @cat prompts/wizard-config.md
+    @printf '\n```json\n'
+    @cat schemas/wizard.schema.json
+    @printf '\n```\n'

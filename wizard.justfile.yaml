@@ -14,6 +14,7 @@ groups:
   Application: {}
   Maintenance: {}
   Documentation: {}
+  Demos: {}
 patterns:
   "options-*":
     hidden: true
@@ -50,7 +51,7 @@ recipes:
     group: "Build"
     icon: "hammer"
     label: "Build"
-    description: "Compile the native desktop application."
+    description: "Build the standalone executable with embedded UI."
   build-terminal:
     group: "Build"
     icon: "hammer"
@@ -75,7 +76,7 @@ recipes:
     group: "Application"
     icon: "monitor"
     label: "Wizard"
-    description: "Launch the desktop Wizard for a project."
+    description: "Launch the embedded web Wizard for a project."
     parameters:
       root:
         type: "path"
@@ -173,3 +174,51 @@ recipes:
   docs-media:
     group: Documentation
     icon: terminal
+
+  test-standalone:
+    group: Development
+    icon: flask-conical
+    label: Test embedded frontend
+  test-frontend:
+    group: Development
+    icon: flask-conical
+    label: Frontend unit tests
+
+  demo-basic:
+    group: Demos
+    icon: play
+    label: Basic commands
+    description: Launch the basic demo in a separate Wizard server (use a free port).
+    parameters:
+      port:
+        type: number
+
+  demo-workflow:
+    group: Demos
+    icon: play
+    label: Workflow examples
+    description: Launch the workflow demo in a separate Wizard server (use a free port).
+    parameters:
+      port:
+        type: number
+
+  demo-parameter:
+    group: Demos
+    icon: play
+    label: Parameter examples
+    description: Launch the parameter demo in a separate Wizard server (use a free port).
+    parameters:
+      port:
+        type: number
+
+  docs-vhs-record:
+    group: Documentation
+    icon: terminal
+    label: Record VHS tapes (existing build)
+    description: Generate terminal recordings without rebuilding the standalone executable.
+
+  prompt-wizard:
+    group: Documentation
+    icon: clipboard-check
+    label: ChatGPT configuration prompt
+    description: Print a reusable prompt and the current JSON schema for generating wizard.justfile.yaml in another project.

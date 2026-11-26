@@ -14,7 +14,7 @@ const shot=async name=>page.screenshot({path:resolve(out,name+'.png'),fullPage:t
 async function open(example,port){
  const root=resolve(temp,example)
  await cp(resolve(repo,'examples',example),root,{recursive:true})
- const child=spawn(resolve(repo,'dist/just-wizard-terminal'),['serve','--root',root,'--port',String(port),'--static',resolve(repo,'dist/web')],{stdio:'inherit'})
+ const child=spawn(resolve(repo,'dist/just-wizard'),['serve','--root',root,'--port',String(port)],{stdio:'inherit'})
  children.push(child)
  let ready=false
  for(let i=0;i<80;i++){if(child.exitCode!==null)throw Error('server exited');try{if((await fetch('http://127.0.0.1:'+port+'/api/commands')).ok){ready=true;break}}catch{}await new Promise(r=>setTimeout(r,250))}
@@ -37,7 +37,7 @@ try{
  await page.getByRole('option',{name:'sdxl',exact:true}).click()
  await shot('workflow')
  await page.getByRole('button',{name:'Run',exact:true}).click()
- await page.getByText('Execution steps · success',{exact:true}).waitFor({timeout:30000})
+ await page.getByTestId('execution-status').filter({hasText:/^success$/}).waitFor({timeout:30000})
  await shot('completed')
  await page.getByRole('button',{name:'History',exact:true}).click()
  await page.getByText(/complete-book · success/).waitFor()

@@ -32,7 +32,7 @@ ci: bootstrap
 # Build the web application.
 build: build-web
 
-# Compile the terminal-only application.
+# Compile the terminal-only application (no frontend build).
 build-terminal: bootstrap
     mkdir -p dist
     go build -ldflags "-X main.buildVersion=$(cat VERSION)" -o dist/just-wizard-terminal ./cmd/just-wizard
@@ -47,9 +47,9 @@ test-desktop: test
 # Compatibility alias for full web checks.
 ci-desktop: ci build-web
 
-# Launch the desktop Wizard for a project.
+# Launch the embedded web Wizard for a project.
 wizard root=".": build-web
-    ./dist/just-wizard-terminal serve --root {{quote(root)}}
+    ./dist/just-wizard serve --root {{quote(root)}}
 
 # Launch the original terminal interface.
 terminal root=".": build-terminal
@@ -62,9 +62,7 @@ wizard-terminal root=".":
 # Install the native executable into /usr/local/bin.
 install: build
     sudo mkdir -p /usr/local/bin
-    sudo install -m 0755 dist/just-wizard-terminal /usr/local/bin/just-wizard
-    sudo mkdir -p /usr/local/bin/web
-    sudo cp -R dist/web/. /usr/local/bin/web/
+    sudo install -m 0755 dist/just-wizard /usr/local/bin/just-wizard
     @echo "Installed: /usr/local/bin/just-wizard"
 
 # Install the terminal-only executable alongside the desktop application.
@@ -75,7 +73,7 @@ install-terminal: build-terminal
 
 # Remove generated local binaries only.
 clean:
-    rm -rf dist
+    rm -rf dist internal/webui/public
 
 # Create external Wizard configuration for a project.
 migrate root=".": build-terminal
@@ -94,14 +92,16 @@ test-integration: bootstrap
     WIZARD_REQUIRE_JUST=1 go test -count=1 -run TestIntegration ./cmd/just-wizard
 
 # Build the web frontend and local Go server (no Fyne/CGO).
-build-web: build-terminal
-    cd frontend && npm install && npm run build
-    mkdir -p dist/web
-    cp -R frontend/.output/public/. dist/web/
+build-web: bootstrap
+    cd frontend && if test -f package-lock.json; then npm ci; else npm install; fi && npm test && npm run build
+    rm -rf internal/webui/public
+    mkdir -p internal/webui/public dist
+    cp -R frontend/dist/. internal/webui/public/
+    CGO_ENABLED=0 go build -tags embedded_ui -ldflags "-X main.buildVersion=$(cat VERSION)" -o dist/just-wizard ./cmd/just-wizard
 
 # Start the local web application.
 web root="." port="8080": build-web
-    ./dist/just-wizard-terminal serve --root {{quote(root)}} --port {{port}}
+    ./dist/just-wizard serve --root {{quote(root)}} --port {{port}}
 
 # Install Jekyll documentation dependencies.
 docs-bootstrap:
@@ -110,6 +110,7 @@ docs-bootstrap:
 # Build the GitHub Pages documentation.
 docs-build: docs-bootstrap
     cd docs && bundle exec jekyll build --strict_front_matter --destination _site
+    cd docs && bundle exec ruby scripts/check-tables.rb
 
 # Serve documentation locally.
 docs-serve port="4000": docs-bootstrap
@@ -123,7 +124,40 @@ docs-screenshots: build-web
 # Generate terminal GIF recordings from VHS tapes.
 docs-vhs: build-web
     mkdir -p docs/assets/terminal
+    just docs-vhs-record
+
+# Record VHS tapes using an already built standalone binary.
+docs-vhs-record:
+    test -x dist/just-wizard
+    mkdir -p docs/assets/terminal
     for tape in docs/tapes/*.tape; do vhs "$tape" || exit 1; done
 
 # Generate all media, then build the documentation.
 docs-media: docs-screenshots docs-vhs docs-build
+
+# Verify that the release serves assets with no external web directory.
+test-standalone: build-web
+    go test -tags embedded_ui ./internal/webui -run TestEmbeddedFrontend -count=1
+
+# Run frontend unit tests.
+test-frontend:
+    cd frontend && npm test
+
+# Launch basic command and colored output examples.
+demo-basic port="8080":
+    just web examples/basic {{quote(port)}}
+
+# Launch sequential and parallel workflow examples.
+demo-workflow port="8080":
+    just web examples/workflow {{quote(port)}}
+
+# Launch static and dynamic parameter examples.
+demo-parameter port="8080":
+    just web examples/parameter {{quote(port)}}
+
+# Print a reusable ChatGPT prompt for generating project-specific Wizard metadata.
+prompt-wizard:
+    @cat prompts/wizard-config.md
+    @printf '\n```json\n'
+    @cat schemas/wizard.schema.json
+    @printf '\n```\n'

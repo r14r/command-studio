@@ -1,1 +1,0 @@
-{"id":"a686f7a88208a8ba51c121a646b4dbd0","target":"just:build-book","workflow":false,"status":"success","started":"2026-11-25T20:10:02.271647+01:00","finished":"2026-11-25T20:10:02.419267+01:00","steps":[{"id":"command","status":"success","attempts":1,"duration":0.141868038}],"output":"\n[RUN] command (attempt 1)\nBuilding book 26 with layout advent\n"}

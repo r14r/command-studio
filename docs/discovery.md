@@ -4,6 +4,7 @@ permalink: /discovery/
 ---
 
 ## Discovery modes
+
 | Mode | Contract |
 |---|---|
 | manual | Explicit YAML commands |

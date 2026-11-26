@@ -1,0 +1,25 @@
+# Generate prompts.
+[positional-arguments]
+prompts book="26":
+    @printf 'Generating prompts for book %s\n' "$1"
+    @sleep 1
+
+# Generate images with progress updates.
+[positional-arguments]
+images book="26":
+    @python3 demo.py images "$1"
+
+# Simulate PDF rendering.
+[positional-arguments]
+pdf book="26":
+    @python3 demo.py pdf "$1"
+
+# Simulate EPUB rendering.
+[positional-arguments]
+epub book="26":
+    @python3 demo.py epub "$1"
+
+# Validate generated artifacts (simulation).
+[positional-arguments]
+validate book="26":
+    @printf '\033[32;1m[OK] Book %s validated\033[0m\n' "$1"

@@ -4,6 +4,7 @@ permalink: /api/
 ---
 
 ## Endpoints
+
 | Method | Path | Purpose |
 |---|---|---|
 | GET | /api/commands | Command list |
@@ -29,3 +30,7 @@ curl -s -X POST http://127.0.0.1:8080/api/run \
 ```
 The API returns a run ID; poll /api/run?id=ID. POST requests require the Wizard header. The confirmation boolean remains part of the API contract, although Run no longer displays a dialog.
 {% include capture.html file="/assets/terminal/api.gif" alt="API workflow execution" %}
+
+## Live execution stream
+
+`GET /api/events?id=RUN_ID` returns `text/event-stream`. Each `run` event contains the latest run snapshot, including status, steps and cumulative bounded output. The stream closes on terminal status. Clients can reconnect and receive a fresh snapshot; the existing status endpoint remains available for recovery.

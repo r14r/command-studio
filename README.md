@@ -1,6 +1,6 @@
-# Just Wizard 0.4.0
+# Just Wizard 0.4.4
 
-Local Go backend and Nuxt 4 / Nuxt UI 4 frontend. Only run trusted project configurations. The server binds to loopback and executes commands as the host user.
+Local Go backend and Vue 3 / Nuxt UI 4 frontend. Only run trusted project configurations. The server binds to loopback and executes commands as the host user.
 
 ```sh
 just ci
@@ -19,3 +19,7 @@ Discovery: native Just, explicit commands, structured `--help-json`, generic hel
 ## Documentation
 
 The Jekyll handbook is under `docs/`, using the `r14r/github-pages-template` layout. Run `just docs-build` or `just docs-serve`. Generate real media using `just docs-screenshots` and `just docs-vhs` before publishing. The browser capture requires the application to build and run successfully.
+
+## Standalone build (0.4.4)
+
+`just build` builds Vue 3 + Nuxt UI with Vite and embeds the generated assets into `dist/just-wizard`. No Node, npm or external web directory is required at runtime. `just build-terminal` remains a Go-only development build. `--static` is an optional development override. The UI receives live execution snapshots via SSE.

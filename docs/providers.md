@@ -23,6 +23,7 @@ commands:
 Declare dependencies before dependent parameters. References reuse common configuration.
 
 ## Provider types
+
 | Type | Settings |
 |---|---|
 | static | values |

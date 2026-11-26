@@ -4,12 +4,12 @@ permalink: /interface/
 ---
 
 ## Commands
-Search the hierarchical Nuxt UI Tree sidebar. Expand or collapse groups using the chevrons; select a leaf to open its form. Command and workflow labels have no terminal icons. Select a command to see its description and parameters. Static and dynamic choices appear as dropdowns; password and checkbox fields have dedicated controls. Paths are text inputs.
+Search the hierarchical Nuxt UI Tree sidebar. Expand or collapse groups using the chevrons; select a leaf to open its form. Command and workflow labels have no terminal icons. Select a command to see its description and parameters. Static and dynamic choices appear as dropdowns; password and checkbox fields have dedicated controls. Paths are text inputs. The compact command card uses one, two or three parameter columns depending on screen width, inline checkbox labels and small controls. Run, Cancel and Resume are grouped in the header. Cards without parameters omit the form body.
 {% include capture.html file="/assets/screenshots/command.png" alt="Direct command and parameter form" %}
 {% include capture.html file="/assets/screenshots/dependent-dropdown.png" alt="Dependent model selector" %}
 
 ## Execution
-Run starts immediately. A spinner appears next to the button. Cancel requests cancellation. The status and live output are polled.
+Run starts immediately. A spinner appears next to the button. A single Execution card contains the status, workflow steps (when applicable) and ANSI-formatted output; single commands do not display a redundant command step. Each workflow step displays its icon, label, progress count, message, progress bar, status and duration on a single compact row. Long labels and messages are truncated with their full text available on hover. Cancel requests cancellation. The status and live output arrive through Server-Sent Events. Reconnection restores the latest cumulative snapshot.
 {% include capture.html file="/assets/screenshots/completed.png" alt="Execution status and logs" %}
 
 ## History

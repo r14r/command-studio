@@ -1,0 +1,33 @@
+version: 2
+parameters:
+  book:
+    type: select
+    label: Book
+    options: ["1", "26", "42"]
+    default: "26"
+    required: true
+  validate:
+    type: checkbox
+    label: Validate results
+    default: "true"
+workflows:
+  sequential-book:
+    label: Sequential book pipeline
+    description: Simulate prompts, images, PDF and validation.
+    parameters: [{ref: book}, {ref: validate}]
+    steps:
+      - {id: prompts, label: Generate prompts, command: "just:prompts"}
+      - {id: images, label: Generate images, command: "just:images", retry: 1}
+      - {id: pdf, label: Render PDF, command: "just:pdf"}
+      - {id: validate, label: Validate book, command: "just:validate", when: "${params.validate}"}
+  parallel-book:
+    label: Parallel PDF and EPUB pipeline
+    description: Render PDF and EPUB concurrently after image generation.
+    parallel: true
+    parameters: [{ref: book}]
+    steps:
+      - {id: prompts, label: Generate prompts, command: "just:prompts"}
+      - {id: images, label: Generate images, command: "just:images", depends_on: [prompts]}
+      - {id: pdf, label: Render PDF, command: "just:pdf", depends_on: [images]}
+      - {id: epub, label: Render EPUB, command: "just:epub", depends_on: [images]}
+      - {id: validate, label: Validate book, command: "just:validate", depends_on: [pdf, epub]}

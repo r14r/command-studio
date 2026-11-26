@@ -51,12 +51,28 @@ onMounted(()=>{void loadCatalog();void loadHistory()});onBeforeUnmount(stopStrea
 <template>
 <UApp><div class="min-h-screen flex flex-col bg-default">
 <header class="flex items-center justify-between border-b border-default px-6 py-4"><h1 class="text-xl font-semibold">Just Wizard</h1><div class="flex gap-2"><UButton variant="ghost" @click="view='commands'">Commands</UButton><UButton variant="ghost" @click="view='history';loadHistory()">History</UButton><UButton variant="ghost" @click="browse()">Explorer</UButton><UColorModeButton/></div></header>
-<div class="grid md:grid-cols-[280px_1fr] flex-1"><Sidebar v-model:query="query" :items="items" :selected="selected" :busy="busy" @choose="choose"/>
-<main class="p-6 space-y-5"><UAlert v-if="message" :title="message" color="error"/>
+<div class="grid md:grid-cols-[280px_minmax(0,1fr)] flex-1"><Sidebar v-model:query="query" :items="items" :selected="selected" :busy="busy" @choose="choose"/>
+<main class="min-w-0 p-6 space-y-5"><UAlert v-if="message" :title="message" color="error"/>
 <template v-if="view==='commands'">
 <CommandForm v-model:values="values" :selected="selected" :params="params" :busy="busy" :loading="loading" :run="run" @execute="execute" @cancel="cancel" @refresh="refreshParams"/>
-<ExecutionSteps :selected="selected" :run="run"/>
-<UCard><template #header><h2 class="font-semibold">Live output</h2></template><AnsiOutput :output="run?.output || ''"/></UCard>
+<UCard v-if="selected || run" class="min-w-0">
+  <template #header>
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <h2 class="font-semibold text-base">Execution</h2>
+      <UBadge
+        variant="soft"
+        :color="run?.status==='success'?'success':run?.status==='failed'?'error':run?.status==='running'||starting?'primary':'neutral'"
+        data-testid="execution-status"
+        role="status"
+      >{{ starting ? 'Starting' : (run?.status || 'Ready') }}</UBadge>
+    </div>
+  </template>
+  <div class="min-w-0 space-y-3">
+    <ExecutionSteps :selected="selected" :run="run"/>
+    <AnsiOutput :output="run?.output || ''" :running="busy"/>
+    <p v-if="run?.error" class="text-sm text-error break-words">{{ run.error }}</p>
+  </div>
+</UCard>
 </template>
 <HistoryView v-else-if="view==='history'" :history="history" @restore="restore"/>
 <ExplorerView v-else v-model:content="fileContent" :file-path="filePath" :files="files" :open-path="openPath" @browse="browse" @open="openFile" @save="saveFile"/>

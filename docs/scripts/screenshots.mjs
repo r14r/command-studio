@@ -37,7 +37,7 @@ try{
  await page.getByRole('option',{name:'sdxl',exact:true}).click()
  await shot('workflow')
  await page.getByRole('button',{name:'Run',exact:true}).click()
- await page.getByText('Execution steps · success',{exact:true}).waitFor({timeout:30000})
+ await page.getByTestId('execution-status').filter({hasText:/^success$/}).waitFor({timeout:30000})
  await shot('completed')
  await page.getByRole('button',{name:'History',exact:true}).click()
  await page.getByText(/complete-book · success/).waitFor()

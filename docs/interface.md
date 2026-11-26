@@ -4,7 +4,7 @@ permalink: /interface/
 ---
 
 ## Commands
-Search the hierarchical Nuxt UI Tree sidebar. Expand or collapse groups using the chevrons; select a leaf to open its form. Command and workflow labels have no terminal icons. Select a command to see its description and parameters. Static and dynamic choices appear as dropdowns; password and checkbox fields have dedicated controls. Paths are text inputs.
+Search the hierarchical Nuxt UI Tree sidebar. Expand or collapse groups using the chevrons; select a leaf to open its form. Command and workflow labels have no terminal icons. Select a command to see its description and parameters. Static and dynamic choices appear as dropdowns; password and checkbox fields have dedicated controls. Paths are text inputs. The compact command card uses one, two or three parameter columns depending on screen width, inline checkbox labels and small controls. Run, Cancel and Resume are grouped in the header. Cards without parameters omit the form body.
 {% include capture.html file="/assets/screenshots/command.png" alt="Direct command and parameter form" %}
 {% include capture.html file="/assets/screenshots/dependent-dropdown.png" alt="Dependent model selector" %}
 

@@ -1,16 +1,90 @@
 <script setup lang="ts">
-import type {Target,Param,Run} from '../types'
-defineProps<{selected:Target|null;params:Param[];busy:boolean;loading:boolean;run:Run|null}>()
-const values=defineModel<Record<string,string>>('values',{required:true})
-const emit=defineEmits<{execute:[resume:boolean];cancel:[];refresh:[]}>()
-</script>
-<template>
-<UCard v-if="selected"><template #header><h2 class="text-lg font-semibold">{{selected.label}}</h2><p class="text-sm text-muted">{{selected.description}}</p><p class="text-xs text-muted">{{selected.application||'Workflow'}} · {{selected.id}}</p></template>
-<form class="space-y-4" @submit.prevent="emit('execute',false)"><UFormField v-for="p in params" :key="p.name" :label="p.label||p.name" :description="p.description" :required="p.required">
-<USelect v-if="p.type==='select'||p.provider||p.options?.length" v-model="values[p.name]" :items="p.choices||p.options||[]" class="w-full" :disabled="busy||loading" @update:model-value="emit('refresh')"/>
-<UCheckbox v-else-if="p.type==='checkbox'" :model-value="values[p.name]==='true'" @update:model-value="v=>{values[p.name]=String(v===true);emit('refresh')}" :disabled="busy"/>
-<UInput v-else v-model="values[p.name]" :type="p.type==='password'?'password':'text'" class="w-full" :disabled="busy" @change="emit('refresh')"/>
-</UFormField><div class="flex items-center gap-3"><UButton type="submit" icon="i-lucide-play" :disabled="busy||loading">Run</UButton><UIcon v-if="busy" name="i-lucide-loader-circle" class="animate-spin size-5"/><UButton v-if="busy&&run" color="error" variant="outline" @click="emit('cancel')">Cancel</UButton><UButton v-if="run?.workflow&&['failed','cancelled','interrupted'].includes(run.status)" variant="outline" @click="emit('execute',true)">Resume</UButton></div></form></UCard>
-<UCard v-else><p class="text-muted">Select a command or workflow.</p></UCard>
+import type { Target, Param, Run } from '../types'
 
+defineProps<{ selected: Target | null; params: Param[]; busy: boolean; loading: boolean; run: Run | null }>()
+const values = defineModel<Record<string, string>>('values', { required: true })
+const emit = defineEmits<{ execute: [resume: boolean]; cancel: []; refresh: [] }>()
+
+function updateValue(name: string, value: unknown) {
+  values.value = { ...values.value, [name]: String(value ?? '') }
+}
+function updateChoice(name: string, value: unknown) {
+  updateValue(name, value)
+  emit('refresh')
+}
+function choices(p: Param) {
+  return p.choices ?? (p.options || []).map(value => ({ label: value, value }))
+}
+</script>
+
+<template>
+  <form v-if="selected" class="min-w-0" @submit.prevent="emit('execute', false)">
+    <UCard
+      class="min-w-0"
+      :ui="{ header: 'p-3 sm:px-4 sm:py-3', body: 'p-3 sm:px-4 sm:py-3' }"
+    >
+      <template #header>
+        <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <div class="min-w-0 flex-1 basis-48">
+            <h2 class="text-lg font-semibold leading-tight break-words">{{ selected.label }}</h2>
+            <p v-if="selected.description" class="mt-0.5 text-sm leading-snug text-muted break-words">
+              {{ selected.description }}
+            </p>
+            <p class="mt-0.5 text-xs text-muted break-words">
+              {{ selected.steps ? 'Workflow' : (selected.application || 'Command') }} · {{ selected.id }}
+            </p>
+          </div>
+          <div class="flex shrink-0 flex-wrap items-center gap-2">
+            <UButton type="submit" size="sm" icon="i-lucide-play" :disabled="busy || loading">Run</UButton>
+            <UIcon v-if="busy" name="i-lucide-loader-circle" class="size-4 animate-spin" aria-label="Running"/>
+            <UButton v-if="busy && run" type="button" size="sm" color="error" variant="outline" @click="emit('cancel')">Cancel</UButton>
+            <UButton v-if="run?.workflow && ['failed', 'cancelled', 'interrupted'].includes(run.status)"
+              type="button" size="sm" variant="outline" :disabled="busy || loading" @click="emit('execute', true)">Resume</UButton>
+          </div>
+        </div>
+      </template>
+
+      <template v-if="params.length" #default>
+      <div class="grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2 xl:grid-cols-3 items-start">
+        <template v-for="p in params" :key="p.name">
+          <div v-if="p.type === 'checkbox'" class="min-w-0 flex items-center sm:pt-6">
+            <UCheckbox
+              :model-value="values[p.name] === 'true'"
+              :label="p.label || p.name"
+              :description="p.description || undefined"
+              :disabled="busy || loading"
+              size="sm"
+              @update:model-value="v => updateChoice(p.name, v === true)"
+            />
+          </div>
+          <UFormField v-else :label="p.label || p.name" :description="p.description || undefined"
+            :required="p.required" size="sm" class="min-w-0">
+            <USelect
+              v-if="p.type === 'select' || p.provider || p.options?.length"
+              :model-value="values[p.name]"
+              :items="choices(p)"
+              size="sm"
+              class="w-full"
+              :disabled="busy || loading"
+              @update:model-value="v => updateChoice(p.name, v)"
+            />
+            <UInput
+              v-else
+              :model-value="values[p.name]"
+              :type="p.type === 'password' ? 'password' : p.type === 'number' ? 'number' : 'text'"
+              size="sm"
+              class="w-full"
+              :disabled="busy"
+              @update:model-value="v => updateValue(p.name, v)"
+              @change="emit('refresh')"
+            />
+          </UFormField>
+        </template>
+      </div>
+      </template>
+    </UCard>
+  </form>
+  <UCard v-else :ui="{ body: 'p-3 sm:p-4' }">
+    <p class="text-sm text-muted">Select a command or workflow.</p>
+  </UCard>
 </template>

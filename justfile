@@ -109,8 +109,8 @@ docs-bootstrap:
 
 # Build the GitHub Pages documentation.
 docs-build: docs-bootstrap
-    cd docs && bundle exec ruby scripts/check-tables.rb
     cd docs && bundle exec jekyll build --strict_front_matter --destination _site
+    cd docs && bundle exec ruby scripts/check-tables.rb
 
 # Serve documentation locally.
 docs-serve port="4000": docs-bootstrap

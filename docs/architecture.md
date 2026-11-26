@@ -16,6 +16,7 @@ Go webui server
        ↓
   Native CLI / Just / HTTP
 ```
+
 | Package | Responsibility |
 |---|---|
 | internal/application | Catalog, providers, workflow planner, discovery |

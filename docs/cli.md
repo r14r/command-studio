@@ -10,6 +10,7 @@ just-wizard serve -f examples/justfile --port 8080
 just-wizard terminal --root examples/basic
 just-wizard version
 ```
+
 | Command | Function |
 |---|---|
 | serve | Local web server |

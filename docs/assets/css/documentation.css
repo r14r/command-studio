@@ -5,3 +5,16 @@
 .sidebar .nav__list a.is-active-page,.sidebar .nav__list a[aria-current="page"]{border-left:4px solid #dc2626;background:#fff1f2;color:#b91c1c;font-weight:700}
 .page__content h2[id],.page__content h3[id],.page__content h4[id]{scroll-margin-top:5rem}
 @media(max-width:1023px){.sidebar__right.sticky{position:static}}
+
+/* Match the Minimal Mistakes sidebar navigation's base font size. */
+.page__content{font-size:.75rem;line-height:1.55}
+.page__content p,.page__content li,.page__content dl,.page__content table,.page__content blockquote{font-size:inherit;line-height:inherit}
+.page__content .highlighter-rouge,.page__content pre,.page__content code{font-size:inherit}
+.page__content h2{font-size:1.5em}
+.page__content h3{font-size:1.25em}
+.page__content h4{font-size:1.1em}
+.page__title{font-size:1.5rem}
+.page__content table{display:block;width:max-content;max-width:100%;overflow-x:auto;border-collapse:collapse;margin:1em 0}
+.page__content th,.page__content td{font-size:inherit;padding:.45em .7em;border:1px solid #d9dfe4;text-align:left;vertical-align:top}
+.page__content th{background:#f3f5f7;font-weight:600}
+.page__content tbody tr:nth-child(even){background:#fafbfc}

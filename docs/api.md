@@ -4,6 +4,7 @@ permalink: /api/
 ---
 
 ## Endpoints
+
 | Method | Path | Purpose |
 |---|---|---|
 | GET | /api/commands | Command list |

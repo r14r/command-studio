@@ -28,3 +28,5 @@ Tapes under docs/tapes/ produce GIFs in docs/assets/terminal/. Recordings use te
 
 ## Publish
 Run just docs-build after captures. GitHub Pages must be configured for a Jekyll deployment; this branch does not change repository Pages settings. Capture placeholders are displayed until the actual assets exist. Never publish private logs, credentials or real project data.
+
+To regenerate recordings after a successful application build without reinstalling npm packages or rebuilding Go, use `just docs-vhs-record`. The migration recording calls a shell script so shell quoting is interpreted by Bash rather than the VHS parser. It operates on a temporary copy and removes it afterward.

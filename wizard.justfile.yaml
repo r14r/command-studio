@@ -210,3 +210,9 @@ recipes:
     parameters:
       port:
         type: number
+
+  docs-vhs-record:
+    group: Documentation
+    icon: terminal
+    label: Record VHS tapes (existing build)
+    description: Generate terminal recordings without rebuilding the standalone executable.

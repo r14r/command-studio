@@ -124,6 +124,12 @@ docs-screenshots: build-web
 # Generate terminal GIF recordings from VHS tapes.
 docs-vhs: build-web
     mkdir -p docs/assets/terminal
+    just docs-vhs-record
+
+# Record VHS tapes using an already built standalone binary.
+docs-vhs-record:
+    test -x dist/just-wizard
+    mkdir -p docs/assets/terminal
     for tape in docs/tapes/*.tape; do vhs "$tape" || exit 1; done
 
 # Generate all media, then build the documentation.

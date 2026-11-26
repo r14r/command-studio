@@ -31,6 +31,7 @@ defaults:
       sidebar:
         nav: docs
 exclude:
+  - developer-architecture.md
   - README.md
   - Gemfile
   - Gemfile.lock

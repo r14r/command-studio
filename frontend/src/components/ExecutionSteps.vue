@@ -32,28 +32,31 @@ function tone(status: string) {
 </script>
 
 <template>
-  <div v-if="steps.length" class="space-y-2" aria-label="Workflow steps">
+  <div v-if="steps.length" class="space-y-1.5" aria-label="Workflow steps">
     <div
       v-for="step in steps"
       :key="step.id"
-      class="grid grid-cols-[20px_minmax(0,1fr)_auto] items-start gap-3 rounded-md border border-default px-3 py-2"
+      class="flex min-w-0 items-center gap-2 rounded-md border border-default px-3 py-2"
     >
-      <UIcon :name="icon(step.status)" :class="['size-5 mt-0.5', tone(step.status)]" aria-hidden="true"/>
-      <div class="min-w-0">
-        <div class="text-sm font-medium break-words">{{ step.label }}</div>
-        <template v-if="'progress' in step && step.progress">
-          <div class="text-xs text-muted break-words">
-            {{ step.progress.current }} / {{ step.progress.total }}
-            <span v-if="step.progress.message"> · {{ step.progress.message }}</span>
-          </div>
-          <UProgress v-if="step.progress.total > 0" :model-value="step.progress.current" :max="step.progress.total" size="xs" class="mt-1.5"/>
-        </template>
-        <div v-if="'error' in step && step.error" class="text-xs text-error break-words">{{ step.error }}</div>
-      </div>
-      <div class="text-xs text-muted whitespace-nowrap pt-0.5">
-        {{ step.status }}
-        <span v-if="step.duration > 0"> · {{ step.duration.toFixed(1) }}s</span>
-      </div>
+      <UIcon :name="icon(step.status)" :class="['size-4 shrink-0', tone(step.status)]" aria-hidden="true"/>
+      <span class="min-w-0 flex-[1_1_25%] truncate text-sm font-medium" :title="step.label">{{ step.label }}</span>
+      <template v-if="'progress' in step && step.progress">
+        <span class="shrink-0 whitespace-nowrap text-xs tabular-nums text-muted">{{ step.progress.current }} / {{ step.progress.total }}</span>
+        <span v-if="step.progress.message" class="min-w-0 flex-[0_1_25%] truncate text-xs text-muted" :title="step.progress.message">{{ step.progress.message }}</span>
+        <UProgress
+          v-if="step.progress.total > 0"
+          :model-value="step.progress.current"
+          :max="step.progress.total"
+          :color="step.status === 'failed' ? 'error' : 'success'"
+          size="sm"
+          class="min-w-8 flex-[1_1_25%]"
+          :aria-label="step.label + ' progress'"
+        />
+      </template>
+      <span v-if="'error' in step && step.error" class="min-w-0 flex-1 truncate text-xs text-error" :title="step.error">{{ step.error }}</span>
+      <span class="ml-auto shrink-0 whitespace-nowrap text-xs tabular-nums text-muted">
+        {{ step.status }}<span v-if="step.duration > 0"> · {{ step.duration.toFixed(1) }}s</span>
+      </span>
     </div>
   </div>
 </template>

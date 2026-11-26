@@ -9,7 +9,7 @@ Search the hierarchical Nuxt UI Tree sidebar. Expand or collapse groups using th
 {% include capture.html file="/assets/screenshots/dependent-dropdown.png" alt="Dependent model selector" %}
 
 ## Execution
-Run starts immediately. A spinner appears next to the button. A single Execution card contains the status, workflow steps (when applicable) and ANSI-formatted output; single commands do not display a redundant command step. Cancel requests cancellation. The status and live output arrive through Server-Sent Events. Reconnection restores the latest cumulative snapshot.
+Run starts immediately. A spinner appears next to the button. A single Execution card contains the status, workflow steps (when applicable) and ANSI-formatted output; single commands do not display a redundant command step. Each workflow step displays its icon, label, progress count, message, progress bar, status and duration on a single compact row. Long labels and messages are truncated with their full text available on hover. Cancel requests cancellation. The status and live output arrive through Server-Sent Events. Reconnection restores the latest cumulative snapshot.
 {% include capture.html file="/assets/screenshots/completed.png" alt="Execution status and logs" %}
 
 ## History

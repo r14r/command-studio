@@ -1,0 +1,18 @@
+# Demonstrate text and number inputs.
+[positional-arguments]
+describe title="Example" count="3":
+    @printf 'Title: %s\nCount: %s\n' "$1" "$2"
+
+# Supply dynamic book IDs.
+options-books:
+    @printf '%s\n' 1 26 42
+
+# Choose a book from a Just provider.
+[positional-arguments]
+select-book book="26":
+    @printf 'Book: %s\n' "$1"
+
+# Choose a static layout.
+[positional-arguments]
+layout style="modern":
+    @printf 'Layout: %s\n' "$1"

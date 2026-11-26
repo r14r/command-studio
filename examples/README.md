@@ -1,16 +1,13 @@
-# Runnable examples
+# Runnable demos
 
-The example Justfile contains native recipes only. All presentation metadata is in [justfile.wizard](justfile.wizard).
+From the repository root:
 
-```sh
-just-wizard -f examples/justfile
-just-wizard check -f examples/justfile
-just-wizard sync -f examples/justfile --dry-run
-just -f examples/justfile options-books-by-nr
-```
+| Recipe | Project | Demonstrates |
+|---|---|---|
+| just demo-basic | basic | Commands, static select, ANSI colors, failure |
+| just demo-workflow | workflow | Sequential/parallel DAG, progress, conditional step |
+| just demo-parameter | parameter | Text, number, static/dynamic/dependent dropdowns, file provider, checkbox, path |
 
-- build-book: dynamic book and layout selection.
-- regenerate-images-book: dynamic engine selection forwarded as --engine=value.
-- test and deploy: static dropdowns.
+Each recipe builds the embedded application and serves on port 8080 by default. Open http://127.0.0.1:8080; stop with Ctrl-C. An optional port argument permits separate instances, e.g. `just demo-workflow 8081`. Python 3 is required for workflow and parameter demos; no external service or API key is needed. All build operations are simulations.
 
-Provider recipes are hidden in the UI but executable by Just. Legacy annotations remain supported for projects that have not migrated.
+The existing dynamic, modules, legacy-inline and universal examples remain available via `just web examples/universal`. Just metadata is stored in wizard.justfile.yaml; universal configuration uses wizard.yaml.

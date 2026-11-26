@@ -14,6 +14,7 @@ groups:
   Application: {}
   Maintenance: {}
   Documentation: {}
+  Demos: {}
 patterns:
   "options-*":
     hidden: true
@@ -182,3 +183,30 @@ recipes:
     group: Development
     icon: flask-conical
     label: Frontend unit tests
+
+  demo-basic:
+    group: Demos
+    icon: play
+    label: Basic commands
+    description: Launch the basic demo in a separate Wizard server (use a free port).
+    parameters:
+      port:
+        type: number
+
+  demo-workflow:
+    group: Demos
+    icon: play
+    label: Workflow examples
+    description: Launch the workflow demo in a separate Wizard server (use a free port).
+    parameters:
+      port:
+        type: number
+
+  demo-parameter:
+    group: Demos
+    icon: play
+    label: Parameter examples
+    description: Launch the parameter demo in a separate Wizard server (use a free port).
+    parameters:
+      port:
+        type: number

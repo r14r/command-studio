@@ -101,7 +101,7 @@ build-web: bootstrap
 
 # Start the local web application.
 web root="." port="8080": build-web
-    ./dist/just-wizard-terminal serve --root {{quote(root)}} --port {{port}}
+    ./dist/just-wizard serve --root {{quote(root)}} --port {{port}}
 
 # Install Jekyll documentation dependencies.
 docs-bootstrap:
@@ -135,3 +135,15 @@ test-standalone: build-web
 # Run frontend unit tests.
 test-frontend:
     cd frontend && npm test
+
+# Launch basic command and colored output examples.
+demo-basic port="8080":
+    just web examples/basic {{quote(port)}}
+
+# Launch sequential and parallel workflow examples.
+demo-workflow port="8080":
+    just web examples/workflow {{quote(port)}}
+
+# Launch static and dynamic parameter examples.
+demo-parameter port="8080":
+    just web examples/parameter {{quote(port)}}

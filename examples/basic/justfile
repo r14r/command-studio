@@ -1,3 +1,18 @@
 # Run tests.
 test suite="all":
     @echo "{{suite}}"
+
+# Print a greeting.
+hello:
+    @echo "Hello from Just Wizard"
+
+# Simulate a short build with colored output.
+build:
+    @printf '\033[90mPreparing build...\033[0m\n'
+    @sleep 1
+    @printf '\033[32;1m[OK] Build completed\033[0m\n'
+
+# Demonstrate a failing command.
+fail:
+    @printf '\033[31;1m[ERR] Demo failure\033[0m\n' >&2
+    @exit 1

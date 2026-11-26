@@ -1,0 +1,53 @@
+version: 2
+applications:
+  python:
+    name: Python
+    executable: [python3]
+parameters:
+  engine:
+    label: Engine
+    type: select
+    options: [local, remote]
+    default: local
+  model:
+    label: Model
+    type: select
+    provider: models
+    depends_on: [engine]
+    required: true
+  format:
+    type: select
+    provider: formats
+    default: pdf
+  verbose:
+    type: checkbox
+    default: "false"
+providers:
+  models:
+    type: command
+    application: python
+    args: [demo.py, models, "${params.engine}"]
+    format: json
+    depends_on: [engine]
+    ttl: 30
+  formats:
+    type: file
+    path: formats.json
+    format: json
+commands:
+  configure:
+    application: python
+    group: Parameters
+    label: Dependent dropdowns and checkbox
+    description: Choose an engine, then a matching model and output format.
+    args: [demo.py, configure, "${params.engine}", "${params.model}", "${params.format}", "${params.verbose}"]
+    parameters: [{ref: engine}, {ref: model}, {ref: format}, {ref: verbose}]
+  path-demo:
+    application: python
+    group: Parameters
+    label: Path input
+    args: [demo.py, path, "${params.path}"]
+    parameters:
+      - name: path
+        type: path
+        default: ./output

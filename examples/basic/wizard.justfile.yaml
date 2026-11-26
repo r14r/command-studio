@@ -10,3 +10,16 @@ recipes:
       suite:
         type: select
         options: [all, unit, integration]
+
+  hello:
+    group: Development
+    label: Hello
+    description: Print a greeting without parameters.
+  build:
+    group: Development
+    label: Build demo
+    description: Simulate a build with ANSI colors.
+  fail:
+    group: Development
+    label: Failure demo
+    description: Return a nonzero exit code for testing error display.

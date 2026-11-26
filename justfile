@@ -24,7 +24,7 @@ doctor:
     go env GOOS GOARCH CGO_ENABLED CC
 
 # Validate the justfile and run Go checks without graphics dependencies.
-ci: bootstrap
+ci: bootstrap check-source-tree
     just --dump --dump-format json > /dev/null
     go vet ./...
     go test ./...
@@ -93,6 +93,7 @@ test-integration: bootstrap
 
 # Build the web frontend and local Go server (no Fyne/CGO).
 build-web: bootstrap
+    @if test -L frontend/dist; then echo 'Removing stale frontend/dist symlink'; unlink frontend/dist; fi
     cd frontend && if test -f package-lock.json; then npm ci; else npm install; fi && npm test && npm run build
     rm -rf internal/webui/public
     mkdir -p internal/webui/public dist
@@ -161,3 +162,7 @@ prompt-wizard:
     @printf '\n```json\n'
     @cat schemas/wizard.schema.json
     @printf '\n```\n'
+
+# Reject tracked symbolic links with absolute targets before packaging.
+check-source-tree:
+    @git ls-files -s | while IFS=$'\t' read -r metadata path; do if [[ "$metadata" == "120000 "* ]]; then target=$(git show ":$path") || exit 1; if [[ "$target" == /* ]]; then printf 'Absolute symlink in source tree: %s -> %s\n' "$path" "$target" >&2; exit 1; fi; fi; done

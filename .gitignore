@@ -12,6 +12,6 @@ frontend/.output/
 /docs/node_modules/
 
 /internal/webui/public/
-/frontend/dist/
+/frontend/dist
 /frontend/.nuxt-ui/
 /.wizard/

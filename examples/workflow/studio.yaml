@@ -5,18 +5,33 @@ recipes:
   prompts:
     group: Pipeline
     label: Generate prompts
+    parameters:
+      book:
+        type: text
   images:
     group: Pipeline
     label: Generate images
+    parameters:
+      book:
+        type: text
   pdf:
     group: Pipeline
     label: Render PDF
+    parameters:
+      book:
+        type: text
   epub:
     group: Pipeline
     label: Render EPUB
+    parameters:
+      book:
+        type: text
   validate:
     group: Pipeline
     label: Validate book
+    parameters:
+      book:
+        type: text
 
 parameters:
   book:

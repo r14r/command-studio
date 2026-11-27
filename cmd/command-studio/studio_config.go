@@ -44,7 +44,7 @@ func runStudioConfig(command string,args []string)error{
  fs.StringVar(&studioConfigOverride,"config","","explicit studio configuration")
  debug:=fs.Bool("debug",false,"trace discovery");dry:=fs.Bool("dry-run",false,"preview without writing")
  interactive:=fs.Bool("interactive",false,"confirm proposed synchronization before writing");prune:=fs.Bool("prune",false,"remove stale entries");strict:=fs.Bool("strict",false,"fail on unresolved issues")
- force:=fs.Bool("force",false,"replace existing studio configuration");remove:=fs.Bool("remove-inline",false,"remove migrated annotations");backup:=fs.Bool("backup",false,"back up Justfile before removal")
+ force:=fs.Bool("force",false,"regenerate Just recipe metadata (retain universal commands)");remove:=fs.Bool("remove-inline",false,"remove migrated annotations");backup:=fs.Bool("backup",false,"back up Justfile before removal")
  if e:=fs.Parse(args);e!=nil{if e==flag.ErrHelp{return nil};return e};if fs.NArg()!=0{return fmt.Errorf("unexpected argument: %s",fs.Arg(0))}
  if *prune&&command!="sync"{return fmt.Errorf("--prune requires sync")}
  if (*remove||*backup||*force)&&command!="migrate"{return fmt.Errorf("migration flags require migrate")}

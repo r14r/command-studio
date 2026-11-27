@@ -5,6 +5,9 @@ patterns:
   "options-*":
     hidden: true
 recipes:
+  options-books:
+    group: Parameters
+    hidden: true
   describe:
     group: Parameters
     label: Text and number

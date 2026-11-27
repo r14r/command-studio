@@ -96,7 +96,7 @@ func printOptions(w io.Writer, exampleOnly, iconsOnly bool) {
 
 func runOptions(args []string) error {
  fs:=newCLIFlags("options")
- fs.SetOutput(os.Stderr)
+ fs.SetOutput(os.Stdout)
  example:=fs.Bool("example",false,"print a sample Justfile")
  icons:=fs.Bool("icons",false,"list supported icon IDs")
  if err:=fs.Parse(args);err!=nil {if err==flag.ErrHelp{return nil};return err}

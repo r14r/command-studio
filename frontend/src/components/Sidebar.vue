@@ -13,23 +13,22 @@ const groups=computed(()=>Object.entries(items.value.reduce<Record<string,Target
 type NavigationItem = TreeItem & { id: string; target?: Target; children?: NavigationItem[] }
 const targetKey = (c:Target) => (c.steps ? 'workflow:' : 'command:') + c.id
 const getTreeKey = (item:TreeItem) => (item as NavigationItem).id
-const treeItems = computed<NavigationItem[]>(()=>groups.value.map(([group,list])=>({
-  id:'group:'+group,
-  label:group,
-  defaultExpanded:true,
-  onSelect:(event:Event)=>event.preventDefault(),
-  children:list.map(item=>({
-    id:targetKey(item),
-    label:item.label,
-    target:item,
-    disabled:busy.value,
-    onSelect:(event:Event)=>{
-      event.preventDefault()
-      if(!busy.value) void choose(item)
-    }
-  }))
-})))
-const selectedTreeItem = computed(()=>selected.value ? treeItems.value.flatMap(g=>g.children||[]).find(i=>i.id===targetKey(selected.value!)) : undefined)
+const treeItems = computed<NavigationItem[]>(()=>{
+ const roots:NavigationItem[]=[]
+ for(const [group,list] of groups.value){
+  let level=roots;let path=''
+  for(const name of group.split(' / ')){
+   path+= '/'+name;const id='group:'+path
+   let node=level.find(n=>n.id===id)
+   if(!node){node={id,label:name,defaultExpanded:true,children:[],onSelect:(event:Event)=>event.preventDefault()};level.push(node)}
+   level=node.children!
+  }
+  for(const item of list){level.push({id:targetKey(item),label:item.label,target:item,disabled:busy.value,onSelect:(event:Event)=>{event.preventDefault();if(!busy.value)choose(item)}})}
+ }
+ return roots
+})
+function find(items:NavigationItem[],id:string):NavigationItem|undefined{for(const item of items){if(item.id===id)return item;const child=find(item.children||[],id);if(child)return child}}
+const selectedTreeItem=computed(()=>selected.value?find(treeItems.value,targetKey(selected.value)):undefined)
 
 </script>
 <template>

@@ -1,4 +1,4 @@
-# Command Studio 0.6.0
+# Command Studio 0.7.0
 
 A local Go backend and embedded Vue 3 / Nuxt UI frontend for Just recipes, native CLI commands and workflows. Only run trusted project configurations.
 
@@ -26,3 +26,7 @@ Legacy sidecars are only read by migrate, never by the normal launcher. Original
 History lives in .studio/state/history.sqlite (existing legacy history remains readable). Logs may contain sensitive output. The server binds to loopback. Node is needed at build time only.
 
 Documentation: just docs-build, just docs-serve. Prompt for project integration: just prompt-studio.
+
+## Local AI
+
+Run `command-studio admin` to configure the managed llama.cpp runtime, download models, and test inference. Install a compatible llama-server separately. Models live in `/usr/local/var/command-studio/models` for the standard installation. See [AI administration](docs/ai.md). Run `just demo-workflow-mixed` for mixed sequential and parallel workflows.

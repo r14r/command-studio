@@ -1,0 +1,14 @@
+prepare:
+    @echo "Prepare artifacts"
+    @sleep 1
+
+render-pdf:
+    @echo "Render PDF"
+    @sleep 2
+
+render-epub:
+    @echo "Render EPUB"
+    @sleep 2
+
+finish:
+    @echo "Validate artifacts"

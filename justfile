@@ -63,6 +63,7 @@ studio-terminal root=".":
 install: build
     sudo mkdir -p /usr/local/bin
     sudo install -m 0755 dist/command-studio /usr/local/bin/command-studio
+    sudo install -d -m 0700 -o "$(id -un)" /usr/local/var/command-studio /usr/local/var/command-studio/models /usr/local/var/command-studio/runtimes
     @echo "Installed: /usr/local/bin/command-studio"
 
 # Install the terminal-only executable alongside the desktop application.
@@ -166,3 +167,19 @@ prompt-studio:
 # Reject tracked symbolic links with absolute targets before packaging.
 check-source-tree:
     @git ls-files -s | while IFS=$'\t' read -r metadata path; do if [[ "$metadata" == "120000 "* ]]; then target=$(git show ":$path") || exit 1; if [[ "$target" == /* ]]; then printf 'Absolute symlink in source tree: %s -> %s\n' "$path" "$target" >&2; exit 1; fi; fi; done
+
+# Launch the installed AI administration interface.
+admin:
+    command-studio admin
+
+# Inspect local AI runtime configuration.
+ai-doctor:
+    command-studio ai doctor
+
+# Show downloaded and available models.
+ai-models:
+    command-studio ai models
+
+# Launch mixed sequential and parallel command workflows.
+demo-workflow-mixed port="8080":
+    just web examples/workflow-mixed {{quote(port)}}

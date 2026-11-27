@@ -1,0 +1,40 @@
+version: 3
+studio:
+  title: Workflow examples – mixed commands
+groups:
+  Pipeline: {}
+recipes:
+  prepare:
+    group: Pipeline
+  render-pdf:
+    group: Pipeline
+  render-epub:
+    group: Pipeline
+  finish:
+    group: Pipeline
+applications:
+  python:
+    executable: [python3]
+commands:
+  report:
+    application: python
+    group: Pipeline
+    label: Generate report
+    args: ["-c", "print('Report generated')"]
+workflows:
+  sequential:
+    label: Sequential mixed commands
+    steps:
+      - {id: prepare, command: "just:prepare"}
+      - {id: pdf, command: "just:render-pdf"}
+      - {id: report, command: report}
+      - {id: finish, command: "just:finish"}
+  parallel:
+    label: Parallel rendering and join
+    parallel: true
+    steps:
+      - {id: prepare, command: "just:prepare"}
+      - {id: pdf, command: "just:render-pdf", depends_on: [prepare]}
+      - {id: epub, command: "just:render-epub", depends_on: [prepare]}
+      - {id: report, command: report, depends_on: [pdf, epub]}
+      - {id: finish, command: "just:finish", depends_on: [report]}

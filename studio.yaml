@@ -228,3 +228,20 @@ recipes:
     icon: clipboard-check
     label: Check source tree
     description: Reject tracked symbolic links with absolute targets before packaging.
+
+  admin:
+    group: Application
+    label: AI administration
+    icon: settings
+  ai-doctor:
+    group: Development
+    icon: activity
+  ai-models:
+    group: Information
+    icon: list
+  demo-workflow-mixed:
+    group: Demos
+    icon: play
+    parameters:
+      port:
+        type: number

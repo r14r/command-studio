@@ -5,7 +5,7 @@ permalink: /commands/
 
 ## Direct CLI
 ```yaml
-version: 2
+version: 3
 applications:
   python:
     name: Python
@@ -44,7 +44,7 @@ commands:
         type: number
         default: "100"
 ```
-Place these mappings in version-2 studio.yaml or an imported fragment. Use a project with compose.yaml.
+Place these mappings in version-3 studio.yaml or an imported fragment. Use a project with compose.yaml.
 
 ## IDs
 Just IDs are just:<recipe>; explicit commands use map keys; discovered commands use <application>:<command>. Workflows reference IDs.

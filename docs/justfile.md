@@ -10,7 +10,7 @@ test suite="all":
     @echo "Testing {{suite}}"
 ```
 ```yaml
-version: 1
+version: 3
 groups:
   Development: {}
 recipes:
@@ -35,7 +35,7 @@ generate book *options:
     @echo "$1 ${@:2}"
 ```
 ```yaml
-version: 1
+version: 3
 groups:
   Options: {}
   Generation: {}
@@ -78,7 +78,7 @@ From the Command Studio repository, run:
 just prompt-studio
 ```
 
-Copy the entire output into the ChatGPT conversation or project that has access to the target repository. The prompt instructs ChatGPT to inspect the actual recipes, create or update the canonical `studio.justfile.yaml` sidecar, derive appropriate parameter controls and validate the configuration. The current version-1 JSON Schema is appended automatically.
+Copy the entire output into the ChatGPT conversation or project that has access to the target repository. The prompt instructs ChatGPT to inspect the actual recipes, create or update the canonical `studio.yaml` sidecar, derive appropriate parameter controls and validate the configuration. The current version-3 JSON Schema is appended automatically.
 
 On macOS, copy directly to the clipboard:
 

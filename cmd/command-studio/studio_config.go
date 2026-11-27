@@ -60,7 +60,7 @@ func runStudioConfig(command string,args []string)error{
  if command=="migrate"&&!*force&&(c==nil||c.Version!=3){
   if c==nil{oldCatalog:=filepath.Join(dir,"wizard.yaml");if _,e=migration.Capture(oldCatalog);e!=nil{return e};c,e=config.ReadLegacy(oldCatalog);if e!=nil{return e}}
   legacy,e:=config.FindLegacy(jf);if e!=nil{return e}
-  if legacy!=""{if _,e=migration.Capture(legacy);e!=nil{return e};old,e:=config.ReadLegacy(legacy);if e!=nil{return e};if c==nil{c=old}else{if len(c.Recipes)>0||len(c.Groups)>0||len(c.Patterns)>0{return fmt.Errorf("legacy and unified metadata conflict; merge manually")};if old!=nil{;c.Recipes=old.Recipes;c.Groups=old.Groups;c.Patterns=old.Patterns;c.Defaults=old.Defaults;c.Studio=old.Studio}}
+  if legacy!=""{if _,e=migration.Capture(legacy);e!=nil{return e};old,e:=config.ReadLegacy(legacy);if e!=nil{return e};if old==nil{return fmt.Errorf("legacy configuration disappeared")};if c==nil{c=old}else{if len(c.Recipes)>0||len(c.Groups)>0||len(c.Patterns)>0{return fmt.Errorf("legacy and unified metadata conflict; merge manually")};if old==nil{return fmt.Errorf("legacy configuration disappeared")};c.Recipes=old.Recipes;c.Groups=old.Groups;c.Patterns=old.Patterns;c.Defaults=old.Defaults;c.Studio=old.Studio}}
  }
  debugLog("config command=%s path=%q existing=%v",command,path,sidecar.Exists)
  if command=="check"&&c==nil{return fmt.Errorf("missing %s; run migrate",path)}

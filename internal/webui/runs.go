@@ -13,7 +13,7 @@ func(s *Server) process(ctx context.Context,item application.Command,values map[
  item,e:=s.resolveValues(ctx,item,values);if e!=nil{return nil,e}
  for _,p:=range item.Parameters{if p.Provider!=""||p.Type=="select"{v,ok:=values[p.Name];if !ok{v=p.Default};if v!=""{valid:=false;for _,o:=range p.Options{if o==v{valid=true}};if !valid{return nil,fmt.Errorf("%s: invalid choice",p.Name)}}}}
  if item.Recipe!=nil{vs:=[]string{};for _,p:=range item.Recipe.Params{v,ok:=values[p.Name];if !ok{v=p.Initial()};vs=append(vs,v)};args,e:=executor.Arguments(*item.Recipe,vs);if e!=nil{return nil,e};return executor.Command(ctx,s.Root,s.Justfile,args...),nil}
- args,e:=s.Catalog.Arguments(item,values);if e!=nil{return nil,e};cmd:=exec.CommandContext(ctx,args[0],args[1:]...);cmd.Dir=s.Root;return cmd,nil
+ args,e:=s.Catalog.Arguments(item,values);if e!=nil{return nil,e};return executor.Process(ctx,s.Root,args[0],args[1:]...),nil
 }
 func(s *Server) start(target string,workflow bool,values map[string]string,confirmed bool,resume string)(string,error){
  if !confirmed{return "",fmt.Errorf("confirmation required")}
@@ -43,7 +43,7 @@ func(s *Server) executeStep(ctx context.Context,r *Run,st application.Step)bool{
  if st.When!=""{key:=strings.TrimSuffix(strings.TrimPrefix(st.When,"${params."),"}");if r.Values[key]!="true"{update("skipped",0,nil,0);return true}}
  values:=map[string]string{};item:=s.Catalog.Commands[st.Command];for _,p:=range item.Parameters{if v,ok:=r.Values[p.Name];ok{values[p.Name]=v}}
  for k,v:=range st.Values{if strings.HasPrefix(v,"${params.")&&strings.HasSuffix(v,"}"){v=r.Values[strings.TrimSuffix(strings.TrimPrefix(v,"${params."),"}")]};values[k]=v}
- start:=time.Now();var e error;for i:=0;i<=st.Retry;i++{if ctx.Err()!=nil{e=ctx.Err();break};update("running",i+1,nil,time.Since(start).Seconds());fmt.Fprintf(r.log,"\n[RUN] %s (attempt %d)\n",st.ID,i+1);if item.HTTP!=nil{e=s.runHTTP(ctx,item,values,r.log)}else{var cmd *exec.Cmd;cmd,e=s.process(ctx,item,values);if e==nil{progress:=&progressWriter{out:r.log,update:func(p Progress){m.mu.Lock();defer m.mu.Unlock();r.Steps[idx].Progress=&p;m.notifyLocked(r.ID)}};cmd.Stdout=progress;cmd.Stderr=r.log;e=cmd.Run()}};if e==nil{update("success",i+1,nil,time.Since(start).Seconds());return true}}
+ start:=time.Now();var e error;for i:=0;i<=st.Retry;i++{if ctx.Err()!=nil{e=ctx.Err();break};update("running",i+1,nil,time.Since(start).Seconds());fmt.Fprintf(r.log,"\n[RUN] %s (attempt %d)\n",st.ID,i+1);if item.HTTP!=nil{e=s.runHTTP(ctx,item,values,r.log)}else{var cmd *exec.Cmd;cmd,e=s.process(ctx,item,values);if e==nil{progress:=&progressWriter{out:r.log,update:func(p Progress){m.mu.Lock();defer m.mu.Unlock();r.Steps[idx].Progress=&p;m.notifyLocked(r.ID)}};cmd.Stdout=progress;cmd.Stderr=r.log;e=cmd.Run()}};if e==nil&&ctx.Err()==nil{update("success",i+1,nil,time.Since(start).Seconds());return true};if ctx.Err()!=nil{e=ctx.Err();update("cancelled",i+1,e,time.Since(start).Seconds());return false}}
  status:="failed";if ctx.Err()!=nil{status="cancelled"};update(status,st.Retry+1,e,time.Since(start).Seconds());return false
 }
 

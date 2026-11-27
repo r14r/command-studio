@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Target, Param, Run } from '../types'
 
-defineProps<{ selected: Target | null; params: Param[]; busy: boolean; loading: boolean; run: Run | null }>()
+defineProps<{ selected: Target | null; params: Param[]; busy: boolean; loading: boolean; run: Run | null; canCancel: boolean; cancelling: boolean }>()
 const values = defineModel<Record<string, string>>('values', { required: true })
 const emit = defineEmits<{ execute: [resume: boolean]; cancel: []; refresh: [] }>()
 
@@ -37,7 +37,7 @@ function choices(p: Param) {
           <div class="flex shrink-0 flex-wrap items-center gap-2">
             <UButton type="submit" size="sm" icon="i-lucide-play" :disabled="busy || loading">Run</UButton>
             <UIcon v-if="busy" name="i-lucide-loader-circle" class="size-4 animate-spin" aria-label="Running"/>
-            <UButton v-if="busy && run" type="button" size="sm" color="error" variant="outline" @click="emit('cancel')">Cancel</UButton>
+            <UButton v-if="busy && canCancel" type="button" size="sm" color="error" variant="outline" :loading="cancelling" :disabled="cancelling" @click="emit('cancel')">{{ cancelling ? 'Cancelling…' : 'Cancel' }}</UButton>
             <UButton v-if="run?.workflow && ['failed', 'cancelled', 'interrupted'].includes(run.status)"
               type="button" size="sm" variant="outline" :disabled="busy || loading" @click="emit('execute', true)">Resume</UButton>
           </div>

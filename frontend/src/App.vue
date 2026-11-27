@@ -14,18 +14,20 @@ async function loadCatalog(){try{[commands.value,workflows.value]=await Promise.
 const selected=ref<Target|null>(null), values=ref<Record<string,string>>({}), params=ref<Param[]>([]), run=ref<Run|null>(null), history=ref<Run[]>([]), message=ref(''), query=ref(''), loading=ref(false), starting=ref(false), view=ref('commands')
 const busy=computed(()=>starting.value||run.value?.status==='running')
 const items=computed(()=>[...(workflows.value||[]),...(commands.value||[])].filter(c=>(c.label+' '+c.id).toLowerCase().includes(query.value.toLowerCase())))
+const cancelling=ref(false), activeRunID=ref('')
 let request=0;let stream:EventSource|undefined;let reconnect:ReturnType<typeof setTimeout>|undefined
 function stopStream(){stream?.close();stream=undefined;if(reconnect)clearTimeout(reconnect);reconnect=undefined}
 async function refreshParams(){if(!selected.value)return;const target=selected.value,id=++request;loading.value=true;try{const result=await $fetch<Param[]|null>('/api/parameters',{method:'POST',headers,body:{id:target.id,workflow:!!target.steps,values:values.value}});if(id!==request)return;params.value=result||[];for(const p of params.value){if((p.provider||p.type==='select')&&values.value[p.name]&&!p.options?.includes(values.value[p.name]))values.value[p.name]=''}}catch(e){if(id===request)message.value=String(e)}finally{if(id===request)loading.value=false}}
 async function choose(c:Target){if(busy.value)return;stopStream();view.value='commands';selected.value=c;run.value=null;message.value='';params.value=c.parameters||[];values.value=Object.fromEntries(params.value.map(p=>[p.name,p.default||'']));await refreshParams()}
 function watchRun(id:string){
+ activeRunID.value=id
  stopStream()
  const source=new EventSource('/api/events?'+new URLSearchParams({id}))
  stream=source
  source.addEventListener('run',event=>{
   if(stream!==source)return
   try{run.value=JSON.parse(event.data) as Run;starting.value=false
-   if(run.value.status!=='running'){stopStream();void loadHistory()}
+   if(run.value.status!=='running'){cancelling.value=false;activeRunID.value='';stopStream();void loadHistory()}
   }catch(e){message.value=String(e)}
  })
  source.onerror=()=>{
@@ -33,14 +35,20 @@ function watchRun(id:string){
   source.close();stream=undefined
   reconnect=setTimeout(async()=>{
    try{run.value=await $fetch<Run>('/api/run',{query:{id}});starting.value=false
-    if(run.value.status==='running')watchRun(id);else void loadHistory()
+    if(run.value.status==='running')watchRun(id);else {cancelling.value=false;activeRunID.value='';void loadHistory()}
    }catch(e){message.value=String(e);watchRun(id)}
   },1500)
  }
 }
 async function execute(resume=false){if(!selected.value||busy.value||loading.value)return;const previousID=resume?run.value?.id:'';starting.value=true;message.value='';run.value=null;try{const result=await $fetch<{id:string}>('/api/run',{method:'POST',headers,body:{id:selected.value.id,workflow:!!selected.value.steps,values:values.value,confirmed:true,resume:previousID}});watchRun(result.id)}catch(e){message.value=String(e)}finally{if(!stream)starting.value=false}}
 async function restore(r:Run){if(busy.value)return;const target=[...commands.value,...workflows.value].find(x=>x.id===r.target&&!!x.steps===r.workflow);if(!target){message.value='Target no longer available';return}await choose(target);run.value=r;if(r.status==='running')watchRun(r.id)}
-async function cancel(){if(run.value)await $fetch('/api/cancel',{method:'POST',headers,body:{id:run.value.id}})}
+async function cancel(){
+ const id=activeRunID.value||run.value?.id
+ if(!id||cancelling.value)return
+ cancelling.value=true;message.value=''
+ try{await $fetch('/api/cancel',{method:'POST',headers,body:{id}})}
+ catch(e){cancelling.value=false;message.value=String(e)}
+}
 async function loadHistory(){try{history.value=await $fetch<Run[]>('/api/runs')}catch(e){message.value=String(e)}}
 const filePath=ref('.'),files=ref<{name:string;directory:boolean;path:string}[]>([]),fileContent=ref(''),openPath=ref(''),fileRevision=ref('')
 async function browse(path='.'){view.value='files';message.value='';try{files.value=await $fetch('/api/files',{query:{path},headers});filePath.value=path;openPath.value='';fileContent.value=''}catch(e){message.value=String(e)}}
@@ -54,7 +62,7 @@ onMounted(()=>{void loadCatalog();void loadHistory()});onBeforeUnmount(stopStrea
 <div class="grid md:grid-cols-[280px_minmax(0,1fr)] flex-1"><Sidebar v-model:query="query" :items="items" :selected="selected" :busy="busy" @choose="choose"/>
 <main class="min-w-0 p-3 sm:p-4 space-y-3"><UAlert v-if="message" :title="message" color="error"/>
 <template v-if="view==='commands'">
-<CommandForm v-model:values="values" :selected="selected" :params="params" :busy="busy" :loading="loading" :run="run" @execute="execute" @cancel="cancel" @refresh="refreshParams"/>
+<CommandForm v-model:values="values" :selected="selected" :params="params" :busy="busy" :loading="loading" :run="run" :can-cancel="!!activeRunID" :cancelling="cancelling" @execute="execute" @cancel="cancel" @refresh="refreshParams"/>
 <UCard v-if="selected || run" class="min-w-0" :ui="{ header: 'p-3 sm:px-4 sm:py-2', body: 'p-3 sm:p-4' }">
   <template #header>
     <div class="flex flex-wrap items-center justify-between gap-2">
@@ -64,7 +72,7 @@ onMounted(()=>{void loadCatalog();void loadHistory()});onBeforeUnmount(stopStrea
         :color="run?.status==='success'?'success':run?.status==='failed'?'error':run?.status==='running'||starting?'primary':'neutral'"
         data-testid="execution-status"
         role="status"
-      >{{ starting ? 'Starting' : (run?.status || 'Ready') }}</UBadge>
+      >{{ cancelling ? 'Cancelling' : starting ? 'Starting' : (run?.status || 'Ready') }}</UBadge>
     </div>
   </template>
   <div class="min-w-0 space-y-3">

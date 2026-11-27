@@ -1,7 +1,7 @@
 package main
 import("fmt";"os")
 func main(){
- if len(os.Args)>1&&(os.Args[1]=="help"||os.Args[1]=="--help"||os.Args[1]=="-h"){if len(os.Args)>2{os.Args=append([]string{os.Args[0],os.Args[2],"--help"},os.Args[3:]...)}else{fmt.Println("Command Studio\nUsage: command-studio [command] [options]\nCommands: serve (default), terminal, migrate, sync, check, options, version, help\nUse command-studio serve --help for server options.");return}}
+ if len(os.Args)>1&&(os.Args[1]=="help"||os.Args[1]=="--help"||os.Args[1]=="-h"){if len(os.Args)>2{os.Args=append([]string{os.Args[0],os.Args[2],"--help"},os.Args[3:]...)}else{fmt.Println("Command Studio\nUsage: command-studio [command] [options]\nCommands: serve (default), terminal, migrate, sync, check, options, version, help\nUse command-studio COMMAND --help for command-specific options.\n");_ = runWeb([]string{"--help"});return}}
  if len(os.Args)>1&&os.Args[1]=="terminal"{os.Args=append(os.Args[:1],os.Args[2:]...);terminalMain();return}
  if dispatchMigration(){return}
  if err:=runWeb(os.Args[1:]);err!=nil{fmt.Fprintln(os.Stderr,err);os.Exit(1)}

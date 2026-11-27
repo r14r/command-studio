@@ -20,7 +20,7 @@
 
 The CLI retains adapters and orchestration, legacy source parsing and desktop rendering. Dependencies point from the CLI toward internal packages, not the reverse.
 
-Migration now owns legacy annotation parsing and safe removal. Registry owns semantic validation. Resolver owns dynamic option execution. Sync supports individual change approval via a callback. Root and example Justfiles now store metadata in sidecar YAML.
+Migration now owns legacy annotation parsing and safe removal. Registry owns semantic validation. Resolver owns dynamic option execution. Sync supports individual change approval via a callback. Root and example Justfiles store metadata in the unified studio.yaml.
 
 ## Persistence and integration verification
 

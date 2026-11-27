@@ -67,7 +67,7 @@ command-studio sync --root . --dry-run
 command-studio sync --root . --interactive
 command-studio sync --root . --prune --strict
 ```
-Preview inline removal with migrate --remove-inline --dry-run; use --remove-inline on a fresh configuration. A backup is created. An existing canonical file requires --force for migration; prefer sync. Back up both files before destructive operations.
+Preview inline removal with migrate --remove-inline --dry-run; use --remove-inline on a fresh configuration. A backup is created. Migration merges legacy metadata into studio.yaml, rejecting conflicts. Existing version-2 catalogs are backed up before upgrade. Legacy configuration files remain untouched; remove them after validation. Prefer sync for already migrated projects.
 {% include capture.html file="/assets/terminal/migration.gif" alt="Migration of a temporary legacy example" %}
 
 ## Generate project metadata with ChatGPT
@@ -78,7 +78,7 @@ From the Command Studio repository, run:
 just prompt-studio
 ```
 
-Copy the entire output into the ChatGPT conversation or project that has access to the target repository. The prompt instructs ChatGPT to inspect the actual recipes, create or update the canonical `studio.yaml` sidecar, derive appropriate parameter controls and validate the configuration. The current version-3 JSON Schema is appended automatically.
+Copy the entire output into the ChatGPT conversation or project that has access to the target repository. The prompt instructs ChatGPT to inspect the actual recipes, create or update the canonical `studio.yaml` configuration, derive appropriate parameter controls and validate the configuration. The current version-3 JSON Schema is appended automatically.
 
 On macOS, copy directly to the clipboard:
 

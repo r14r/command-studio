@@ -18,7 +18,7 @@ func decodeRecipes(data []byte)([]recipe,error){return justfile.DecodeRecipes(da
 func recipeGroups(rs []recipe)[]string{m:=map[string]bool{};var out []string;for _,r:=range rs{if r.Hidden{continue};if !m[r.Group]{out=append(out,r.Group);m[r.Group]=true}};sort.Strings(out);return out}
 func loadProject(root,file string)(string,string,[]recipe,error){
  dir,jf,rs,err:=loadNativeProject(root,file);if err!=nil{return dir,jf,nil,err}
- cfg,err:=readStudioConfig(configPath(dir,jf));if err!=nil{return dir,jf,nil,err};if cfg!=nil{rs=applyStudioConfig(rs,cfg)}
+ path:=configPath(dir,jf);if err=rejectLegacyCatalog(dir,path);err!=nil{return dir,jf,nil,err};cfg,err:=readStudioConfig(path);if err!=nil{return dir,jf,nil,err};if err=rejectLegacySidecars(jf,cfg);err!=nil{return dir,jf,nil,err};if cfg!=nil{rs=applyStudioConfig(rs,cfg)}
  return dir,jf,rs,nil
 }
 func loadNativeProject(root,file string)(string,string,[]recipe,error){

@@ -41,12 +41,16 @@ type Catalog struct{
  Imports []string `yaml:"imports"`
 }
 func Load(root string)(*Catalog,error){return LoadFile(root,config.CatalogPath(root))}
-func LoadFile(root,path string)(*Catalog,error){
- c:=&Catalog{Version:2,Applications:map[string]Application{},Commands:map[string]Command{}}
- b,e:=os.ReadFile(path);if os.IsNotExist(e){return c,nil};if e!=nil{return nil,e}
- d:=yaml.NewDecoder(bytes.NewReader(b));d.KnownFields(true);if e=d.Decode(c);e!=nil{return nil,e};var extra any;if e=d.Decode(&extra);e!=io.EOF{return nil,fmt.Errorf("expected one studio.yaml document")}
- if e=loadImports(root,c);e!=nil{return nil,e}
+func Decode(b []byte)(*Catalog,error){
+ c:=&Catalog{}
+ d:=yaml.NewDecoder(bytes.NewReader(b));d.KnownFields(true);if e:=d.Decode(c);e!=nil{return nil,e};var extra any;if e:=d.Decode(&extra);e!=io.EOF{return nil,fmt.Errorf("expected one studio.yaml document")}
  if c.Version!=2&&c.Version!=3{return nil,fmt.Errorf("studio.yaml requires version 3 (or existing version 2)")}
+ return c,nil
+}
+func LoadFile(root,path string)(*Catalog,error){
+ b,e:=os.ReadFile(path);if os.IsNotExist(e){return &Catalog{Version:3,Applications:map[string]Application{},Commands:map[string]Command{}},nil};if e!=nil{return nil,e}
+ c,e:=Decode(b);if e!=nil{return nil,e}
+ if e=loadImports(root,c);e!=nil{return nil,e}
  if c.Applications==nil{c.Applications=map[string]Application{}};if c.Commands==nil{c.Commands=map[string]Command{}}
  for id,a:=range c.Applications{if id=="just"||(a.Discovery!="openapi"&&(len(a.Executable)==0||a.Executable[0]=="")){return nil,fmt.Errorf("invalid application: %s",id)}}
  for id,cmd:=range c.Commands{

@@ -3,7 +3,7 @@ title: "Overview"
 permalink: /
 ---
 
-**Command Studio 0.7.0** is a local browser-based command and workflow studio. It discovers Just recipes and combines them with direct CLI commands, reusable parameters, dynamic dropdowns and multi-step workflows.
+**Command Studio 0.7.2** is a local browser-based command and workflow studio. It discovers Just recipes and combines them with direct CLI commands, reusable parameters, dynamic dropdowns and multi-step workflows.
 
 | Feature | Example |
 |---|---|

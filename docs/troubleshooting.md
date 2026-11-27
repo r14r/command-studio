@@ -17,3 +17,7 @@ Re-enter identical parameter values. Older imported JSON history cannot reliably
 
 ## Security
 Bind only to loopback; never expose this backend publicly. Run only trusted project configurations, because commands and providers execute as the host user. Run starts without a confirmation popup, so inspect destructive commands before clicking. Logs may contain sensitive output; do not publish actual project history. Explorer revision checking is not a transactional filesystem lock.
+
+## llama-server aborts before loading a model
+
+If dyld reports a missing libggml.0.dylib, repair Homebrew linkage or build an independent CPU runtime. See [AI administration]({{ '/ai/' | relative_url }}) for diagnostics and recovery commands.

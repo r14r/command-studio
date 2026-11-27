@@ -42,3 +42,34 @@ cmake --build build-cpu --target llama-server -j 4
 ```
 
 Set the absolute path to build-cpu/bin/llama-server in administration. This is a build recipe, not a guarantee that every upstream revision supports macOS 12. Startup failures now report bounded runtime output with the generated API key redacted.
+
+## Broken Homebrew GGML linkage (macOS)
+
+If both llama-server --version and Command Studio report Abort trap: 6, inspect dyld output before changing model or GPU settings. For example, llama.cpp 0.5.0 may reference libggml.0.dylib while Homebrew has GGML 1.0.0 installed without that file.
+
+```text
+Command Studio -> llama-server -> dyld -> libggml.0.dylib (missing)
+```
+
+Diagnose:
+
+```bash
+brew list --versions llama.cpp ggml
+brew linkage --test llama.cpp
+otool -L "$(command -v llama-server)"
+ls -l "$(brew --prefix ggml)/lib"
+```
+
+Try rebuilding the dependent formula against the installed dependencies:
+
+```bash
+brew reinstall llama.cpp
+brew linkage --test llama.cpp
+llama-server --version
+```
+
+If reinstalling fails or requires a newer macOS, use the dedicated CPU build described above, from a compatible upstream revision. Add -DGGML_BACKEND_DL=OFF to disable dynamically loaded backends. Verify the resulting binary with otool -L and --version before copying it into the runtimes directory. Never symlink an incompatible GGML ABI version to the missing library name. Existing GGUF downloads need not be repeated.
+
+In administration set the executable to llama-server-cpu (or its absolute path), save and test again. The managed endpoint is allocated automatically; the external endpoint field is ignored.
+
+References: [Homebrew manpage](https://docs.brew.sh/Manpage), [llama.cpp build documentation](https://github.com/ggml-org/llama.cpp/blob/master/docs/build.md).

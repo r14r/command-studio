@@ -20,13 +20,13 @@ type Settings struct {
  MaxTokens int `json:"max_tokens"`
  Timeout int `json:"timeout_seconds"`
 }
-func Defaults() Settings {return Settings{Provider:"llamacpp",Model:"qwen2.5-1.5b-instruct-q4_k_m.gguf",Runtime:"llama-server",Threads:4,ContextSize:4096,MaxTokens:2048,Timeout:180}}
+func Defaults() Settings {return Settings{Provider:"llamacpp",Model:"qwen2.5-1.5b-instruct-q4_k_m.gguf",Runtime:"llama-server",Endpoint:"http://127.0.0.1:11434",Threads:4,ContextSize:4096,MaxTokens:2048,Timeout:180}}
 func DataDir()(string,error){
  exe,e:=os.Executable();if e!=nil{return "",e};exe,e=filepath.EvalSymlinks(exe);if e!=nil{return "",e}
  return filepath.Clean(filepath.Join(filepath.Dir(exe),"..","var","command-studio")),nil
 }
 func LocalURL(raw string)error{
- u,e:=url.Parse(raw);if e!=nil||u==nil||u.Scheme!="http"||u.User!=nil||u.RawQuery!=""||u.Fragment!=""{return fmt.Errorf("endpoint must be a local HTTP URL")}
+ u,e:=url.Parse(raw);if e!=nil||u==nil||u.Scheme!="http"||u.User!=nil||u.RawQuery!=""||u.Fragment!=""||u.Opaque!=""{return fmt.Errorf("endpoint must be a local HTTP URL")}
  switch u.Hostname(){case "127.0.0.1","::1":return nil};return fmt.Errorf("use a numeric loopback address (127.0.0.1 or ::1)")
 }
 func (s Settings) Validate()error{

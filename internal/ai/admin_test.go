@@ -1,0 +1,4 @@
+package ai
+import("testing";"net/http/httptest";"strings";"os";"path/filepath")
+func TestAdminLocalOnly(t *testing.T){a:=&Admin{Dir:t.TempDir()};h:=a.Handler();for _,tc:=range []struct{method,path,host string;code int}{{"GET","/api/settings","localhost:8081",200},{"GET","/api/models","evil.example",403},{"POST","/api/settings","localhost:8081",403}}{r:=httptest.NewRequest(tc.method,tc.path,strings.NewReader("{}"));r.Host=tc.host;w:=httptest.NewRecorder();h.ServeHTTP(w,r);if w.Code!=tc.code{t.Fatal(tc,w.Code)}}}
+func TestSettingsRoundTrip(t *testing.T){dir:=t.TempDir();s:=Defaults();s.Enabled=true;if e:=Save(dir,s);e!=nil{t.Fatal(e)};got,e:=Load(dir);if e!=nil||got!=s{t.Fatal(got,e)};info,e:=os.Stat(filepath.Join(dir,"settings.json"));if e!=nil||info.Mode().Perm()!=0600{t.Fatal(info,e)};s.Provider="ollama";s.Endpoint="http://example.org";if e=Save(dir,s);e==nil{t.Fatal("remote endpoint accepted")}}

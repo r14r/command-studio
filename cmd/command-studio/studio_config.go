@@ -49,6 +49,7 @@ func runStudioConfig(command string,args []string)error{
  interactive:=fs.Bool("interactive",false,"confirm proposed synchronization before writing");prune:=fs.Bool("prune",false,"remove stale entries");strict:=fs.Bool("strict",false,"fail on unresolved issues")
  force:=fs.Bool("force",false,"regenerate Just recipe metadata (retain universal commands)");remove:=fs.Bool("remove-inline",false,"remove migrated annotations");backup:=fs.Bool("backup",false,"back up Justfile before removal")
  if e:=fs.Parse(args);e!=nil{if e==flag.ErrHelp{return nil};return e};if fs.NArg()!=0{return fmt.Errorf("unexpected argument: %s",fs.Arg(0))}
+ if *useAI&&*noAI{return fmt.Errorf("--ai and --no-ai conflict")};if *regroup&&*noAI{return fmt.Errorf("--regroup requires AI")};if command=="check"&&(*useAI||*regroup){return fmt.Errorf("AI generation requires migrate or sync")}
  if *prune&&command!="sync"{return fmt.Errorf("--prune requires sync")}
  if (*remove||*backup||*force)&&command!="migrate"{return fmt.Errorf("migration flags require migrate")}
  if *interactive&&command!="sync"{return fmt.Errorf("--interactive requires sync")}
@@ -75,7 +76,8 @@ func runStudioConfig(command string,args []string)error{
  if *interactive&&!*dry{reader:=bufio.NewReader(os.Stdin);accept=func(change string)bool{fmt.Printf("%s [y/N] ",change);answer,e:=reader.ReadString('\n');return e==nil&&strings.EqualFold(strings.TrimSpace(answer),"y")}}
  eligible:=map[string]bool{};for _,r:=range rs{_,exists:=c.Recipes[r.Name];if !exists||*regroup{eligible[r.Name]=true}}
  changes,issues:=syncengine.ReconcileWith(c,rs,*prune&&command!="check",accept)
- if command!="check"&&!*noAI&&len(eligible)>0{dir,err:=ai.DataDir();if err==nil{settings,se:=ai.Load(dir);if se!=nil{err=se}else if (*useAI||settings.Enabled)&&settings.Provider!="rules"{ctx,stop:=signal.NotifyContext(context.Background(),os.Interrupt);provider,pe:=ai.Open(ctx,dir,settings);if pe==nil{fmt.Fprintln(os.Stderr,"[AI] Classifying recipes with",settings.Model);assignments,ae:=ai.Classify(ctx,provider,rs,c,eligible);provider.Close();if ae==nil{changes=append(changes,ai.Apply(c,assignments,accept)...)}else{err=ae}}else{err=pe};stop();if ctx.Err()!=nil&&err==context.Canceled{return err}}};if err!=nil{if *useAI{return err};fmt.Fprintln(os.Stderr,"[AI] Falling back to rules:",err)}}
+ for _,r:=range rs{if m,ok:=c.Recipes[r.Name];!ok||m.Hidden!=nil&&*m.Hidden{delete(eligible,r.Name)}}
+ if command!="check"&&!*noAI&&len(eligible)>0{dir,err:=ai.DataDir();if err==nil{settings,se:=ai.Load(dir);if se!=nil{err=se}else if (*useAI||*regroup||settings.Enabled)&&settings.Provider!="rules"{ctx,stop:=signal.NotifyContext(context.Background(),os.Interrupt);provider,pe:=ai.Open(ctx,dir,settings);if pe==nil{fmt.Fprintln(os.Stderr,"[AI] Classifying recipes with",settings.Model);assignments,ae:=ai.Classify(ctx,provider,rs,c,eligible);provider.Close();if ctx.Err()!=nil{stop();return ctx.Err()};if ae==nil{changes=append(changes,ai.Apply(c,assignments,accept)...)}else{err=ae}}else{err=pe};if ctx.Err()!=nil{stop();return ctx.Err()};stop()}};if err!=nil{if *useAI||*regroup{return err};fmt.Fprintln(os.Stderr,"[AI] Falling back to rules:",err)}}
  semantic:=validateStudio(c,rs);issues=append(issues,semantic...)
  debugLog("config reconciliation changes=%d issues=%d",len(changes),len(issues))
  for _,s:=range changes{fmt.Println(s)};for _,s:=range issues{fmt.Println("[WARN]",s)}

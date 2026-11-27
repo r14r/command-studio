@@ -2,7 +2,7 @@
 
 Analyze the current project's repository, especially its justfile (including imported files, modules, recipe comments, parameters and defaults), README, existing CLI commands and configuration files.
 
-Create or update the file `studio.justfile.yaml` next to the project's default justfile. This is the canonical filename used by Command Studio 0.4.x; do not create `justfile.studio.yaml` or the legacy `justfile.studio`.
+Create or update the file `studio.justfile.yaml` next to the project's default justfile. This is the canonical filename used by Command Studio 0.5.x; do not create legacy `wizard.justfile.yaml`, `justfile.wizard.yaml` or `justfile.wizard`.
 
 ## Requirements
 

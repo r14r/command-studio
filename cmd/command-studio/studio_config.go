@@ -51,12 +51,12 @@ func runStudioConfig(command string,args []string)error{
  debugEnabled=*debug
  dir,jf,rs,e:=loadNativeProject(*root,*file);if e!=nil{return e}
  source,e:=migration.Capture(jf);if e!=nil{return e}
- path:=configPath(dir,jf);if command=="migrate"&&studioConfigOverride==""&&path==jf+".studio"{path=config.DefaultPath(jf)};if filepath.Clean(path)==filepath.Clean(jf){return fmt.Errorf("configuration cannot be the Justfile")}
+ path:=configPath(dir,jf);legacyPath:=path;if command=="migrate"&&studioConfigOverride==""{path=config.DefaultPath(jf)};if filepath.Clean(path)==filepath.Clean(jf){return fmt.Errorf("configuration cannot be the Justfile")}
  if fi,e:=os.Stat(path);e==nil{if ji,e:=os.Stat(jf);e==nil&&os.SameFile(fi,ji){return fmt.Errorf("configuration cannot refer to the Justfile")}}
  if *remove{if fi,e:=os.Lstat(jf);e!=nil{return e}else if fi.Mode()&os.ModeSymlink!=0{return fmt.Errorf("refusing to remove annotations through a symlink")}}
  sidecar,e:=migration.Capture(path);if e!=nil{return e}
  c,e:=readStudioConfig(path);if e!=nil{return e}
- if command=="migrate"&&c==nil&&studioConfigOverride==""&&path!=jf+".studio"&&!*force{c,e=readStudioConfig(jf+".studio");if e!=nil{return e}}
+ if command=="migrate"&&c==nil&&studioConfigOverride==""&&legacyPath!=path&&!*force{if _,e=migration.Capture(legacyPath);e!=nil{return e};c,e=readStudioConfig(legacyPath);if e!=nil{return e}}
  debugLog("config command=%s path=%q existing=%v",command,path,sidecar.Exists)
  if command=="check"&&c==nil{return fmt.Errorf("missing %s; run migrate",path)}
  if command=="migrate"&&sidecar.Exists&&!*force{return fmt.Errorf("%s exists; use sync or --force",path)}

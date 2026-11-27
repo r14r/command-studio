@@ -2,7 +2,7 @@ package webui
 import("database/sql";"encoding/json";"fmt";"os";"path/filepath";"strings";_ "modernc.org/sqlite")
 type storedRun struct{Run Run `json:"run"`;Fingerprint string `json:"fingerprint"`;Definition string `json:"definition"`}
 func(m *RunManager) openHistory()error{
- dir:=filepath.Join(m.root,".studio","state");if e:=os.MkdirAll(dir,0700);e!=nil{return e}
+ dir:=filepath.Join(m.root,".studio","state");legacy:=filepath.Join(m.root,".wizard","state");if _,e:=os.Stat(dir);os.IsNotExist(e){if info,e:=os.Stat(legacy);e==nil&&info.IsDir(){dir=legacy}};if e:=os.MkdirAll(dir,0700);e!=nil{return e}
  path:=filepath.Join(dir,"history.sqlite");file,e:=os.OpenFile(path,os.O_CREATE|os.O_RDWR,0600);if e!=nil{return e};if e=file.Close();e!=nil{return e}
  db,e:=sql.Open("sqlite",path);if e!=nil{return e};db.SetMaxOpenConns(1)
  if _,e=db.Exec("CREATE TABLE IF NOT EXISTS runs (id TEXT PRIMARY KEY, data BLOB NOT NULL)");e!=nil{db.Close();return e};m.db=db

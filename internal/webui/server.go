@@ -27,7 +27,7 @@ func(s *Server)Handler(static string)http.Handler{
  mux.Handle("/",frontendHandler(static))
  return http.HandlerFunc(func(w http.ResponseWriter,r *http.Request){
   host,_,e:=net.SplitHostPort(r.Host);if e!=nil{host=r.Host};if host!="localhost"&&host!="127.0.0.1"&&host!="[::1]"&&host!="::1"{http.Error(w,"local host only",403);return}
-  if (r.Method!="GET"&&r.Method!="HEAD"||r.URL.Path=="/api/command"||r.URL.Path=="/api/file"||r.URL.Path=="/api/files")&&r.Header.Get("X-Studio-Request")!="1"{http.Error(w,"request header required",403);return}
+  if (r.Method!="GET"&&r.Method!="HEAD"||r.URL.Path=="/api/command"||r.URL.Path=="/api/file"||r.URL.Path=="/api/files")&&r.Header.Get("X-Studio-Request")!="1"&&r.Header.Get("X-Wizard-Request")!="1"{http.Error(w,"request header required",403);return}
   if origin:=r.Header.Get("Origin");origin!=""&&origin!="http://"+r.Host{http.Error(w,"origin denied",403);return}
   w.Header().Set("X-Content-Type-Options","nosniff");mux.ServeHTTP(w,r)
  })

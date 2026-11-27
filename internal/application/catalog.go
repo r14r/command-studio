@@ -1,5 +1,5 @@
 package application
-import("bytes";"fmt";"io";"os";"path/filepath";"sort";"strings";"gopkg.in/yaml.v3";"github.com/r14r/command-studio/internal/model")
+import("bytes";"fmt";"io";"os";"sort";"strings";"gopkg.in/yaml.v3";"github.com/r14r/command-studio/internal/model";"github.com/r14r/command-studio/internal/config")
 type Application struct{ Name string `yaml:"name" json:"name"`; Executable []string `yaml:"executable" json:"-"`; Discovery string `yaml:"discovery" json:"-"`; DiscoveryArgs []string `yaml:"discovery_args" json:"-"`; OpenAPI string `yaml:"openapi" json:"-"`; BaseURL string `yaml:"base_url" json:"-"` }
 type Parameter struct{
  Name string `yaml:"name" json:"name"`
@@ -37,7 +37,7 @@ type Catalog struct{
 }
 func Load(root string)(*Catalog,error){
  c:=&Catalog{Version:2,Applications:map[string]Application{},Commands:map[string]Command{}}
- b,e:=os.ReadFile(filepath.Join(root,"studio.yaml"));if os.IsNotExist(e){return c,nil};if e!=nil{return nil,e}
+ b,e:=os.ReadFile(config.CatalogPath(root));if os.IsNotExist(e){return c,nil};if e!=nil{return nil,e}
  d:=yaml.NewDecoder(bytes.NewReader(b));d.KnownFields(true);if e=d.Decode(c);e!=nil{return nil,e};var extra any;if e=d.Decode(&extra);e!=io.EOF{return nil,fmt.Errorf("expected one studio.yaml document")}
  if e=loadImports(root,c);e!=nil{return nil,e}
  if c.Version!=2{return nil,fmt.Errorf("studio.yaml requires version 2")}

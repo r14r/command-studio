@@ -1,4 +1,4 @@
-# Command Studio 0.4.4
+# Command Studio 0.5.0
 
 Local Go backend and Vue 3 / Nuxt UI 4 frontend. Only run trusted project configurations. The server binds to loopback and executes commands as the host user.
 
@@ -20,6 +20,10 @@ Discovery: native Just, explicit commands, structured `--help-json`, generic hel
 
 The Jekyll handbook is under `docs/`, using the `r14r/github-pages-template` layout. Run `just docs-build` or `just docs-serve`. Generate real media using `just docs-screenshots` and `just docs-vhs` before publishing. The browser capture requires the application to build and run successfully.
 
-## Standalone build (0.4.4)
+## Standalone build (0.5.0)
 
 `just build` builds Vue 3 + Nuxt UI with Vite and embeds the generated assets into `dist/command-studio`. No Node, npm or external web directory is required at runtime. `just build-terminal` remains a Go-only development build. `--static` is an optional development override. The UI receives live execution snapshots via SSE.
+
+## Upgrade from Just Wizard
+
+Use `command-studio migrate --root /path/to/project --dry-run` first, then run without `--dry-run` to migrate legacy Just metadata. Old configuration filenames and the old settings key are readable; existing history is retained in the legacy directory if it exists. For universal catalogs, `wizard.yaml` is still readable; copy it to `studio.yaml` when ready, keeping imported paths valid. The old HTTP request header remains accepted.

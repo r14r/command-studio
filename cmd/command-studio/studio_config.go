@@ -2,6 +2,7 @@ package main
 
 import (
  "bufio"
+ "github.com/r14r/command-studio/internal/application"
  "github.com/r14r/command-studio/internal/migration"
  "flag"
  "fmt"
@@ -38,8 +39,8 @@ func reconcileStudio(c *studioConfig,rs []recipe,prune bool)([]string,[]string){
 func validateStudio(c *studioConfig,rs []recipe)[]string{return registry.Validate(c,rs)}
 func atomicStudioWrite(path string,data []byte,mode os.FileMode)error{return config.WriteAtomic(path,data,mode)}
 func runStudioConfig(command string,args []string)error{
- fs:=flag.NewFlagSet(command,flag.ContinueOnError)
- root:=fs.String("root",".","project directory");file:=fs.String("justfile","","explicit justfile");fs.StringVar(file,"f","","alias for --justfile")
+ fs:=newCLIFlags(command)
+ root:=fs.String("root",".","project directory");file:=fs.String("justfile","","explicit justfile");fs.alias("f","justfile");fs.alias("file","justfile");fs.alias("r","root");fs.alias("c","config");fs.alias("d","debug")
  fs.StringVar(&studioConfigOverride,"config","","explicit studio configuration")
  debug:=fs.Bool("debug",false,"trace discovery");dry:=fs.Bool("dry-run",false,"preview without writing")
  interactive:=fs.Bool("interactive",false,"confirm proposed synchronization before writing");prune:=fs.Bool("prune",false,"remove stale entries");strict:=fs.Bool("strict",false,"fail on unresolved issues")
@@ -49,16 +50,17 @@ func runStudioConfig(command string,args []string)error{
  if (*remove||*backup||*force)&&command!="migrate"{return fmt.Errorf("migration flags require migrate")}
  if *interactive&&command!="sync"{return fmt.Errorf("--interactive requires sync")}
  debugEnabled=*debug
- dir,jf,rs,e:=loadNativeProject(*root,*file);if e!=nil{return e}
+ dir,jf,rs,e:=loadNativeProject(*root,*file);if e!=nil{abs,err:=filepath.Abs(*root);if err!=nil{return err};if *file!=""||!isNoJustfile(abs)||*remove||*backup{return e};dir=abs;jf=filepath.Join(abs,"justfile");rs=nil}
  source,e:=migration.Capture(jf);if e!=nil{return e}
  path:=configPath(dir,jf);if filepath.Clean(path)==filepath.Clean(jf){return fmt.Errorf("configuration cannot be the Justfile")}
  if fi,e:=os.Stat(path);e==nil{if ji,e:=os.Stat(jf);e==nil&&os.SameFile(fi,ji){return fmt.Errorf("configuration cannot refer to the Justfile")}}
  if *remove{if fi,e:=os.Lstat(jf);e!=nil{return e}else if fi.Mode()&os.ModeSymlink!=0{return fmt.Errorf("refusing to remove annotations through a symlink")}}
  sidecar,e:=migration.Capture(path);if e!=nil{return e}
  c,e:=readStudioConfig(path);if e!=nil{return e}
- if command=="migrate"&&!*force{
+ if command=="migrate"&&!*force&&(c==nil||c.Version!=3){
+  if c==nil{oldCatalog:=filepath.Join(dir,"wizard.yaml");if _,e=migration.Capture(oldCatalog);e!=nil{return e};c,e=config.ReadLegacy(oldCatalog);if e!=nil{return e}}
   legacy,e:=config.FindLegacy(jf);if e!=nil{return e}
-  if legacy!=""{old,e:=config.ReadLegacy(legacy);if e!=nil{return e};if c==nil{c=old}else{if len(c.Recipes)>0||len(c.Groups)>0||len(c.Patterns)>0{return fmt.Errorf("legacy and unified metadata conflict; merge manually")};c.Recipes=old.Recipes;c.Groups=old.Groups;c.Patterns=old.Patterns;c.Defaults=old.Defaults;c.Studio=old.Studio}}
+  if legacy!=""{if _,e=migration.Capture(legacy);e!=nil{return e};old,e:=config.ReadLegacy(legacy);if e!=nil{return e};if c==nil{c=old}else{if len(c.Recipes)>0||len(c.Groups)>0||len(c.Patterns)>0{return fmt.Errorf("legacy and unified metadata conflict; merge manually")};if old!=nil{;c.Recipes=old.Recipes;c.Groups=old.Groups;c.Patterns=old.Patterns;c.Defaults=old.Defaults;c.Studio=old.Studio}}
  }
  debugLog("config command=%s path=%q existing=%v",command,path,sidecar.Exists)
  if command=="check"&&c==nil{return fmt.Errorf("missing %s; run migrate",path)}
@@ -70,7 +72,7 @@ func runStudioConfig(command string,args []string)error{
  semantic:=validateStudio(c,rs);issues=append(issues,semantic...)
  debugLog("config reconciliation changes=%d issues=%d",len(changes),len(issues))
  for _,s:=range changes{fmt.Println(s)};for _,s:=range issues{fmt.Println("[WARN]",s)}
- if command=="check"{if len(changes)+len(issues)>0{return fmt.Errorf("configuration is not synchronized or invalid")};fmt.Println("[OK]",path);return nil}
+ if command=="check"{catalog,e:=application.LoadFile(dir,path);if e!=nil{return e};catalog.AddRecipes(applyStudioConfig(rs,c));if e=catalog.PrepareWorkflows();e!=nil{return e};if len(changes)+len(issues)>0{return fmt.Errorf("configuration is not synchronized or invalid")};fmt.Println("[OK]",path);return nil}
  if len(semantic)>0||len(issues)>0&&(*strict||command=="migrate"){return fmt.Errorf("configuration has unresolved issues")}
  if command=="sync"&&len(changes)==0&&!*dry&&sidecar.Exists&&previousVersion==3{if len(issues)>0{fmt.Println("[WARN] No changes written; unresolved issues remain.")}else{fmt.Println("[OK] Already synchronized:",path)};return nil}
  data,e:=yaml.Marshal(c);if e!=nil{return e}

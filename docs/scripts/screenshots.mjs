@@ -14,7 +14,7 @@ const shot=async name=>page.screenshot({path:resolve(out,name+'.png'),fullPage:t
 async function open(example,port){
  const root=resolve(temp,example)
  await cp(resolve(repo,'examples',example),root,{recursive:true})
- const child=spawn(resolve(repo,'dist/command-studio'),['serve','--root',root,'--port',String(port)],{stdio:'inherit'})
+ const child=spawn(resolve(repo,'dist/command-studio'),['serve','--no-browser','--root',root,'--port',String(port)],{stdio:'inherit'})
  children.push(child)
  let ready=false
  for(let i=0;i<80;i++){if(child.exitCode!==null)throw Error('server exited');try{if((await fetch('http://127.0.0.1:'+port+'/api/commands')).ok){ready=true;break}}catch{}await new Promise(r=>setTimeout(r,250))}

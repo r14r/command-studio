@@ -1,5 +1,5 @@
 package webui
-import("context";"crypto/rand";"encoding/hex";"encoding/json";"fmt";"io";"net";"net/http";"path/filepath";"strings";"sync";"time";"github.com/r14r/command-studio/internal/application";"github.com/r14r/command-studio/internal/model";"github.com/r14r/command-studio/internal/resolver")
+import("context";"crypto/rand";"encoding/hex";"encoding/json";"fmt";"io";"net";"net/http";"path/filepath";"strings";"sync";"time";"github.com/r14r/command-studio/internal/browser";"github.com/r14r/command-studio/internal/application";"github.com/r14r/command-studio/internal/model";"github.com/r14r/command-studio/internal/resolver")
 type Server struct{Root,Justfile string; Catalog *application.Catalog; Recipes []model.Recipe; mu sync.Mutex; busy bool; manager RunManager; providers application.ProviderEngine}
 func jsonOut(w http.ResponseWriter,v any){w.Header().Set("Content-Type","application/json");json.NewEncoder(w).Encode(v)}
 func fail(w http.ResponseWriter,e error,status int){w.Header().Set("Content-Type","application/json");w.WriteHeader(status);jsonOut(w,map[string]string{"error":e.Error()})}
@@ -37,10 +37,10 @@ type limitBuffer struct{mu sync.Mutex;b strings.Builder;limit int;truncated bool
 func(b *limitBuffer)Write(p []byte)(int,error){b.mu.Lock();n:=len(p);left:=b.limit-b.b.Len();changed:=left>0&&n>0||!b.truncated&&left<n;if left<n{b.truncated=true;if left<0{left=0};p=p[:left]};b.b.Write(p);b.mu.Unlock();if changed&&b.notify!=nil{b.notify()};return n,nil}
 func(b *limitBuffer)String()string{b.mu.Lock();defer b.mu.Unlock();s:=b.b.String();if b.truncated{s+="\n[output truncated]"};return s}
 var _ io.Writer=(*limitBuffer)(nil)
-func(s *Server)Serve(port int,static string)error{
+func(s *Server)Serve(port int,static string,openBrowser ...bool)error{
  if port<1||port>65535{return fmt.Errorf("invalid port")};if e:=validateFrontend(static);e!=nil{return e}
  address:=fmt.Sprintf("127.0.0.1:%d",port);fmt.Println("Command Studio: http://"+address)
- handler:=s.Handler(static);if s.manager.initErr!=nil{return s.manager.initErr};defer s.manager.db.Close();server:=&http.Server{Addr:address,Handler:handler,ReadHeaderTimeout:5*time.Second};return server.ListenAndServe()
+ handler:=s.Handler(static);if s.manager.initErr!=nil{return s.manager.initErr};defer s.manager.db.Close();server:=&http.Server{Addr:address,Handler:handler,ReadHeaderTimeout:5*time.Second};listener,e:=net.Listen("tcp",address);if e!=nil{return e};defer listener.Close();if len(openBrowser)>0&&openBrowser[0]{go func(){if e:=browser.OpenWindow("http://"+address);e!=nil{fmt.Println("Browser:",e)}}()};return server.Serve(listener)
 }
 // reserved for future execution IDs
 func NewID()string{b:=make([]byte,16);if _,e:=rand.Read(b);e!=nil{return ""};return hex.EncodeToString(b)}

@@ -102,3 +102,5 @@ In Command Studio administration, use the absolute executable path /opt/local/bi
 From another terminal: `curl http://127.0.0.1:8082/health`. Stop the standalone server with Ctrl-C before running a managed test.
 
 See [MacPorts llama.cpp variants and dependencies](https://ports.macports.org/port/llama.cpp/details/) and [MacPorts installation](https://www.macports.org/install.php).
+
+The administration command opens a new browser window automatically. Use `command-studio admin --no-browser` to suppress this behaviour.

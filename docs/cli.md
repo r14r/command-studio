@@ -19,6 +19,7 @@ command-studio version
 | -p, --port | Local web port (8080) |
 | -r, --root | Project directory (.) |
 | -s, --static | External frontend assets |
+| --no-browser | Disable automatic browser window (serve and admin) |
 | -h, --help | Help |
 
 Use a single dash for a one-character option and two dashes for a long option. The help command is an alias for --help. Migration, sync and check use the unified configuration. Use each command's --help for its options.
@@ -26,3 +27,17 @@ Use a single dash for a one-character option and two dashes for a long option. T
 ## Local AI
 
 `command-studio admin` starts administration on port 8081. `command-studio ai status`, `ai doctor` and `ai models` inspect installation settings. Use `migrate --ai`, `sync --ai`, `sync --ai --regroup --dry-run` or `sync --no-ai`. See [AI administration]({{ '/ai/' | relative_url }}).
+
+## Browser windows
+
+Starting command-studio or command-studio admin automatically opens a new browser window after the local port is bound. On macOS, Chrome is preferred when installed, followed by Chromium, Edge, Brave, Firefox and Safari. Linux and Windows use supported installed browsers with explicit new-window arguments. No generic URL opener is used, because it may open a tab instead.
+
+```bash
+command-studio
+command-studio admin
+command-studio -r examples/basic -p 9090
+command-studio serve --no-browser
+command-studio admin --no-browser
+```
+
+Headless and SSH sessions can use --no-browser. If a browser cannot be launched, the server remains running and prints its URL. Browser window handling ultimately depends on the installed browser. Closing the browser does not stop the server; use Ctrl-C in the terminal.

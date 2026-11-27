@@ -23,3 +23,7 @@ Read and edit existing UTF-8 text files. Save performs revision checks and JSON/
 ### Terminal colors
 
 Live output and historical logs render ANSI SGR colors (including 256-color and RGB), bold, dim, italic, underline and resets. Unsupported terminal controls are hidden. Output is rendered as text, not HTML; this is a log viewer rather than a full interactive terminal.
+
+## Launch behaviour
+
+Command Studio opens a separate browser window automatically. Use `--no-browser` to start only the local server. See [CLI reference]({{ '/cli/' | relative_url }}).

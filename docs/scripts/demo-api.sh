@@ -3,7 +3,7 @@ set -euo pipefail
 root="$(mktemp -d)"
 cp examples/universal/studio.yaml "$root/"
 port=18083
-./dist/command-studio serve --root "$root" --port "$port" >"$root/server.log" 2>&1 &
+./dist/command-studio serve --no-browser --root "$root" --port "$port" >"$root/server.log" 2>&1 &
 pid=$!
 trap 'kill "$pid" 2>/dev/null || true; rm -rf "$root"' EXIT
 for i in {1..50}; do curl -fsS "http://127.0.0.1:$port/api/workflows" >/dev/null 2>&1 && break; sleep .2; done

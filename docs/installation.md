@@ -22,7 +22,7 @@ just install
 command-studio version
 ```
 
-The build generates Vite assets and embeds them in dist/command-studio. Installation copies only the executable to /usr/local/bin. Node.js and npm are build-time requirements, not runtime requirements. The backend runs natively, not in Docker. SQLite uses a pure-Go driver; Fyne is no longer required.
+The build generates Vite assets in frontend/dist, copies them to src/webui/public and embeds them in dist/command-studio. Go sources live in src/ and module files remain at the repository root. Installation copies only the executable to /usr/local/bin. Node.js and npm are build-time requirements, not runtime requirements. The backend runs natively, not in Docker. SQLite uses a pure-Go driver; Fyne is no longer required.
 
 ## Run without installing
 

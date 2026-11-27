@@ -1,4 +1,4 @@
-# Command Studio 0.7.0
+# Command Studio 0.7.4
 
 A local Go backend and embedded Vue 3 / Nuxt UI frontend for Just recipes, native CLI commands and workflows. Only run trusted project configurations.
 

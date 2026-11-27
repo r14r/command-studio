@@ -36,7 +36,7 @@ Usage:
   command-studio options --example  Print only a sample Justfile
   command-studio options --icons    List available icon IDs
   command-studio migrate --dry-run  Preview external YAML configuration
-  command-studio migrate            Create justfile.studio
+  command-studio migrate            Create or migrate studio.yaml
   command-studio sync               Reconcile external configuration
   command-studio sync --interactive Confirm proposed changes
   command-studio check              Validate configuration without writing
@@ -95,7 +95,7 @@ func printOptions(w io.Writer, exampleOnly, iconsOnly bool) {
 }
 
 func runOptions(args []string) error {
- fs:=flag.NewFlagSet("options",flag.ContinueOnError)
+ fs:=newCLIFlags("options")
  fs.SetOutput(os.Stderr)
  example:=fs.Bool("example",false,"print a sample Justfile")
  icons:=fs.Bool("icons",false,"list supported icon IDs")

@@ -23,7 +23,7 @@ type studioGroup = config.Group
 type studioConfig = config.Config
 func ptr[T any](v T)*T{return &v}
 func configPath(root,jf string) string {
- if studioConfigOverride=="" {return config.ExistingPath(jf)}
+ if studioConfigOverride=="" {return config.CatalogPath(root)}
  if filepath.IsAbs(studioConfigOverride){return studioConfigOverride}
  return filepath.Join(root,studioConfigOverride)
 }
@@ -51,16 +51,19 @@ func runStudioConfig(command string,args []string)error{
  debugEnabled=*debug
  dir,jf,rs,e:=loadNativeProject(*root,*file);if e!=nil{return e}
  source,e:=migration.Capture(jf);if e!=nil{return e}
- path:=configPath(dir,jf);legacyPath:=path;if command=="migrate"&&studioConfigOverride==""{path=config.DefaultPath(jf)};if filepath.Clean(path)==filepath.Clean(jf){return fmt.Errorf("configuration cannot be the Justfile")}
+ path:=configPath(dir,jf);if filepath.Clean(path)==filepath.Clean(jf){return fmt.Errorf("configuration cannot be the Justfile")}
  if fi,e:=os.Stat(path);e==nil{if ji,e:=os.Stat(jf);e==nil&&os.SameFile(fi,ji){return fmt.Errorf("configuration cannot refer to the Justfile")}}
  if *remove{if fi,e:=os.Lstat(jf);e!=nil{return e}else if fi.Mode()&os.ModeSymlink!=0{return fmt.Errorf("refusing to remove annotations through a symlink")}}
  sidecar,e:=migration.Capture(path);if e!=nil{return e}
  c,e:=readStudioConfig(path);if e!=nil{return e}
- if command=="migrate"&&c==nil&&studioConfigOverride==""&&legacyPath!=path&&!*force{if _,e=migration.Capture(legacyPath);e!=nil{return e};c,e=readStudioConfig(legacyPath);if e!=nil{return e}}
+ if command=="migrate"&&!*force{
+  legacy,e:=config.FindLegacy(jf);if e!=nil{return e}
+  if legacy!=""{old,e:=config.ReadLegacy(legacy);if e!=nil{return e};if c==nil{c=old}else{if len(c.Recipes)>0||len(c.Groups)>0||len(c.Patterns)>0{return fmt.Errorf("legacy and unified metadata conflict; merge manually")};c.Recipes=old.Recipes;c.Groups=old.Groups;c.Patterns=old.Patterns;c.Defaults=old.Defaults;c.Studio=old.Studio}}
+ }
  debugLog("config command=%s path=%q existing=%v",command,path,sidecar.Exists)
  if command=="check"&&c==nil{return fmt.Errorf("missing %s; run migrate",path)}
- if command=="migrate"&&sidecar.Exists&&!*force{return fmt.Errorf("%s exists; use sync or --force",path)}
- if c==nil||*force{c=&studioConfig{Version:1,Groups:map[string]studioGroup{},Recipes:map[string]studioRecipe{}}}
+ 
+ if c==nil{c=&studioConfig{Groups:map[string]studioGroup{},Recipes:map[string]studioRecipe{}}};if *force{c.Recipes=map[string]studioRecipe{}};previousVersion:=c.Version;c.Version=3
  var accept func(string)bool
  if *interactive&&!*dry{reader:=bufio.NewReader(os.Stdin);accept=func(change string)bool{fmt.Printf("%s [y/N] ",change);answer,e:=reader.ReadString('\n');return e==nil&&strings.EqualFold(strings.TrimSpace(answer),"y")}}
  changes,issues:=syncengine.ReconcileWith(c,rs,*prune&&command!="check",accept)
@@ -69,12 +72,12 @@ func runStudioConfig(command string,args []string)error{
  for _,s:=range changes{fmt.Println(s)};for _,s:=range issues{fmt.Println("[WARN]",s)}
  if command=="check"{if len(changes)+len(issues)>0{return fmt.Errorf("configuration is not synchronized or invalid")};fmt.Println("[OK]",path);return nil}
  if len(semantic)>0||len(issues)>0&&(*strict||command=="migrate"){return fmt.Errorf("configuration has unresolved issues")}
- if command=="sync"&&len(changes)==0&&!*dry&&sidecar.Exists{if len(issues)>0{fmt.Println("[WARN] No changes written; unresolved issues remain.")}else{fmt.Println("[OK] Already synchronized:",path)};return nil}
+ if command=="sync"&&len(changes)==0&&!*dry&&sidecar.Exists&&previousVersion==3{if len(issues)>0{fmt.Println("[WARN] No changes written; unresolved issues remain.")}else{fmt.Println("[OK] Already synchronized:",path)};return nil}
  data,e:=yaml.Marshal(c);if e!=nil{return e}
  var updated []byte
  if *remove{updated,e=migration.Prepare(dir,jf,source,rs);if e!=nil{return e}}
  if *dry{_,e=os.Stdout.Write(data);return e}
- if *interactive&&len(changes)==0{fmt.Println("No changes written.");return nil}
+ if *interactive&&len(changes)==0&&previousVersion==3{fmt.Println("No changes written.");return nil}
  if *remove{
   if e=migration.Commit(jf,path,source,sidecar,updated,data);e!=nil{return e}
  }else{

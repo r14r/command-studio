@@ -28,6 +28,11 @@ type Command struct{
 }
 type Catalog struct{
  Version int `yaml:"version"`
+ Studio config.Settings `yaml:"studio,omitempty"`
+ Groups map[string]config.Group `yaml:"groups,omitempty"`
+ Defaults config.Recipe `yaml:"defaults,omitempty"`
+ Patterns map[string]config.Recipe `yaml:"patterns,omitempty"`
+ Recipes map[string]config.Recipe `yaml:"recipes,omitempty"`
  Applications map[string]Application `yaml:"applications"`
  Commands map[string]Command `yaml:"commands"`
  Parameters map[string]Parameter `yaml:"parameters"`
@@ -35,12 +40,13 @@ type Catalog struct{
  Workflows map[string]Workflow `yaml:"workflows"`
  Imports []string `yaml:"imports"`
 }
-func Load(root string)(*Catalog,error){
+func Load(root string)(*Catalog,error){return LoadFile(root,config.CatalogPath(root))}
+func LoadFile(root,path string)(*Catalog,error){
  c:=&Catalog{Version:2,Applications:map[string]Application{},Commands:map[string]Command{}}
- b,e:=os.ReadFile(config.CatalogPath(root));if os.IsNotExist(e){return c,nil};if e!=nil{return nil,e}
+ b,e:=os.ReadFile(path);if os.IsNotExist(e){return c,nil};if e!=nil{return nil,e}
  d:=yaml.NewDecoder(bytes.NewReader(b));d.KnownFields(true);if e=d.Decode(c);e!=nil{return nil,e};var extra any;if e=d.Decode(&extra);e!=io.EOF{return nil,fmt.Errorf("expected one studio.yaml document")}
  if e=loadImports(root,c);e!=nil{return nil,e}
- if c.Version!=2{return nil,fmt.Errorf("studio.yaml requires version 2")}
+ if c.Version!=2&&c.Version!=3{return nil,fmt.Errorf("studio.yaml requires version 3 (or existing version 2)")}
  if c.Applications==nil{c.Applications=map[string]Application{}};if c.Commands==nil{c.Commands=map[string]Command{}}
  for id,a:=range c.Applications{if id=="just"||(a.Discovery!="openapi"&&(len(a.Executable)==0||a.Executable[0]=="")){return nil,fmt.Errorf("invalid application: %s",id)}}
  for id,cmd:=range c.Commands{

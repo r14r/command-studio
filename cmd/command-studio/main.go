@@ -1,8 +1,8 @@
 package main
-import("bufio";"fmt";"os";"context";"github.com/r14r/command-studio/internal/executor";"strconv";"strings")
+import("flag";"bufio";"fmt";"os";"context";"github.com/r14r/command-studio/internal/executor";"strconv";"strings")
 func terminalMain(){
  if dispatchMigration(){return}
- root,file,debug,err:=studioFlags(os.Args[1:]);if err!=nil{fmt.Fprintln(os.Stderr,err);return}
+ root,file,debug,err:=studioFlags(os.Args[1:]);if err!=nil{if err!=flag.ErrHelp{fmt.Fprintln(os.Stderr,err);os.Exit(1)};return}
  debugEnabled=debug
  debugStartup()
  debugLog("terminal start root=%q justfile=%q",root,file)

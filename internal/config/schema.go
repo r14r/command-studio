@@ -1,4 +1,5 @@
 package config
+import "gopkg.in/yaml.v3"
 
 type Parameter struct {
  Type *string `yaml:"type,omitempty"`
@@ -58,6 +59,7 @@ type Config struct {
  Groups map[string]Group `yaml:"groups,omitempty"`
  Defaults Recipe `yaml:"defaults,omitempty"`
  Patterns map[string]Recipe `yaml:"patterns,omitempty"`
- Recipes map[string]Recipe `yaml:"recipes"`
+ Recipes map[string]Recipe `yaml:"recipes,omitempty"`
+ Catalog map[string]yaml.Node `yaml:",inline"`
 }
 func Enabled(p *bool, fallback bool)bool {if p==nil{return fallback};return *p}

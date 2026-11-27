@@ -1,10 +1,3 @@
 package config
 import("testing";"path/filepath";"os")
-func TestSidecarPaths(t *testing.T){
- dir:=t.TempDir();jf:=filepath.Join(dir,"justfile");p:=filepath.Join(dir,"studio.justfile.yaml")
- if DefaultPath(jf)!=p||ExistingPath(jf)!=p{t.Fatal("canonical path")}
- if e:=os.WriteFile(jf+".studio",nil,0600);e!=nil{t.Fatal(e)}
- if ExistingPath(jf)!=jf+".studio"{t.Fatal("legacy fallback")}
- if e:=os.WriteFile(p,nil,0600);e!=nil{t.Fatal(e)}
- if ExistingPath(jf)!=p{t.Fatal("canonical precedence")}
-}
+func TestUnifiedPath(t *testing.T){dir:=t.TempDir();jf:=filepath.Join(dir,"Justfile");p:=filepath.Join(dir,"studio.yaml");if DefaultPath(jf)!=p||ExistingPath(jf)!=p||CatalogPath(dir)!=p{t.Fatal("canonical path")};old:=LegacyPaths(jf)[0];if e:=os.WriteFile(old,nil,0600);e!=nil{t.Fatal(e)};if ExistingPath(jf)!=p{t.Fatal("legacy auto-discovery")};if got,e:=FindLegacy(jf);e!=nil||got!=old{t.Fatal(got,e)}}

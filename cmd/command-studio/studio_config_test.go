@@ -1,8 +1,8 @@
 package main
 import("testing";"os";"path/filepath")
 func TestStudioConfigRoundTrip(t *testing.T){
- path:=filepath.Join(t.TempDir(),"justfile.studio")
- data:=[]byte("version: 1\nrecipes:\n  build:\n    label: Custom build\n    parameters:\n      target:\n        type: select\n        options: [linux, darwin]\n")
+ path:=filepath.Join(t.TempDir(),"studio.yaml")
+ data:=[]byte("version: 3\nrecipes:\n  build:\n    label: Custom build\n    parameters:\n      target:\n        type: select\n        options: [linux, darwin]\n")
  if err:=os.WriteFile(path,data,0600);err!=nil{t.Fatal(err)}
  c,err:=readStudioConfig(path);if err!=nil{t.Fatal(err)}
  rs:=[]recipe{{Name:"build",Group:"Build",Params:[]parameter{{Name:"target"},{Name:"arch"}}},{Name:"test",Group:"Development"}}

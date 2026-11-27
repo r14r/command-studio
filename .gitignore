@@ -11,6 +11,7 @@ frontend/.output/
 /docs/vendor/
 /docs/node_modules/
 
+/src/webui/public/
 /internal/webui/public/
 /frontend/dist
 /frontend/.nuxt-ui/

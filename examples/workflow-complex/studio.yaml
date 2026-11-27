@@ -1,0 +1,120 @@
+version: 3
+studio:
+  title: Advanced publishing workflow
+groups:
+  Pipeline: {}
+recipes:
+  prepare:
+    group: Pipeline
+    parameters:
+      book:
+        type: text
+  research:
+    group: Pipeline
+    parameters:
+      book:
+        type: text
+  outline:
+    group: Pipeline
+    parameters:
+      book:
+        type: text
+  write:
+    group: Pipeline
+    parameters:
+      book:
+        type: text
+  illustrate:
+    group: Pipeline
+    parameters:
+      book:
+        type: text
+  edit:
+    group: Pipeline
+    parameters:
+      book:
+        type: text
+  check-images:
+    group: Pipeline
+    parameters:
+      book:
+        type: text
+  render-pdf:
+    group: Pipeline
+    parameters:
+      book:
+        type: text
+  render-epub:
+    group: Pipeline
+    parameters:
+      book:
+        type: text
+  render-web:
+    group: Pipeline
+    parameters:
+      book:
+        type: text
+  validate:
+    group: Pipeline
+    parameters:
+      book:
+        type: text
+  publish:
+    group: Pipeline
+    parameters:
+      book:
+        type: text
+parameters:
+  book:
+    type: select
+    options: ["1", "26", "42"]
+    default: "26"
+    required: true
+  publish:
+    type: checkbox
+    default: "false"
+    label: Simulate publishing
+workflows:
+  complete-production:
+    label: Complete production pipeline
+    description: Linear preparation, parallel content generation, parallel rendering, validation and optional simulated publication.
+    parallel: true
+    parameters: [{ref: book}, {ref: publish}]
+    steps:
+      - id: prepare
+        command: "just:prepare"
+      - id: research
+        command: "just:research"
+        depends_on: [prepare]
+      - id: outline
+        command: "just:outline"
+        depends_on: [research]
+      - id: write
+        command: "just:write"
+        depends_on: [outline]
+      - id: illustrate
+        command: "just:illustrate"
+        depends_on: [outline]
+        retry: 1
+      - id: edit
+        command: "just:edit"
+        depends_on: [write]
+      - id: check-images
+        command: "just:check-images"
+        depends_on: [illustrate]
+      - id: render-pdf
+        command: "just:render-pdf"
+        depends_on: [edit, check-images]
+      - id: render-epub
+        command: "just:render-epub"
+        depends_on: [edit, check-images]
+      - id: render-web
+        command: "just:render-web"
+        depends_on: [edit, check-images]
+      - id: validate
+        command: "just:validate"
+        depends_on: [render-pdf, render-epub, render-web]
+      - id: publish
+        command: "just:publish"
+        depends_on: [validate]
+        when: "${params.publish}"

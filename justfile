@@ -35,7 +35,7 @@ build: build-web
 # Compile the terminal-only application (no frontend build).
 build-terminal: bootstrap
     mkdir -p dist
-    go build -ldflags "-X main.buildVersion=$(cat VERSION)" -o dist/command-studio-terminal ./cmd/command-studio
+    go build -ldflags "-X main.buildVersion=$(cat VERSION)" -o dist/command-studio-terminal ./src/cmd/command-studio
 
 # Run core tests without graphics dependencies.
 test: bootstrap
@@ -74,7 +74,7 @@ install-terminal: build-terminal
 
 # Remove generated local binaries only.
 clean:
-    rm -rf dist internal/webui/public
+    rm -rf dist src/webui/public
 
 # Create external Studio configuration for a project.
 migrate root=".": build-terminal
@@ -90,16 +90,16 @@ studio-check: build-terminal
 
 # Run integration tests with a real Just executable.
 test-integration: bootstrap
-    STUDIO_REQUIRE_JUST=1 go test -count=1 -run TestIntegration ./cmd/command-studio
+    STUDIO_REQUIRE_JUST=1 go test -count=1 -run TestIntegration ./src/cmd/command-studio
 
 # Build the web frontend and local Go server (no Fyne/CGO).
 build-web: bootstrap
     @if test -L frontend/dist; then echo 'Removing stale frontend/dist symlink'; unlink frontend/dist; fi
     cd frontend && if test -f package-lock.json; then npm ci; else npm install; fi && npm test && npm run build
-    rm -rf internal/webui/public
-    mkdir -p internal/webui/public dist
-    cp -R frontend/dist/. internal/webui/public/
-    CGO_ENABLED=0 go build -tags embedded_ui -ldflags "-X main.buildVersion=$(cat VERSION)" -o dist/command-studio ./cmd/command-studio
+    rm -rf src/webui/public
+    mkdir -p src/webui/public dist
+    cp -R frontend/dist/. src/webui/public/
+    CGO_ENABLED=0 go build -tags embedded_ui -ldflags "-X main.buildVersion=$(cat VERSION)" -o dist/command-studio ./src/cmd/command-studio
 
 # Start the local web application.
 web root="." port="8080": build-web
@@ -139,7 +139,7 @@ docs-media: docs-screenshots docs-vhs docs-build
 
 # Verify that the release serves assets with no external web directory.
 test-standalone: build-web
-    go test -tags embedded_ui ./internal/webui -run TestEmbeddedFrontend -count=1
+    go test -tags embedded_ui ./src/webui -run TestEmbeddedFrontend -count=1
 
 # Run frontend unit tests.
 test-frontend:
@@ -183,3 +183,7 @@ ai-models:
 # Launch mixed sequential and parallel command workflows.
 demo-workflow-mixed port="8080":
     just web examples/workflow-mixed {{quote(port)}}
+
+# Launch advanced multi-stage parallel workflow example.
+demo-workflow-complex port="8080":
+    just web examples/workflow-complex {{quote(port)}}

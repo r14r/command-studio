@@ -40,3 +40,32 @@ Ready steps execute in parallel layers. Cycles and unknown dependencies are reje
 Emit JSONL on stdout and flush. Resume requires identical configuration and re-entered values; external executable or source changes are not fully tracked.
 {% include capture.html file="/assets/screenshots/workflow.png" alt="Workflow before execution" %}
 {% include capture.html file="/assets/screenshots/completed.png" alt="Workflow after execution" %}
+
+## Advanced production pipeline
+
+Run `just demo-workflow-complex` to open a twelve-step simulated publishing workflow. No external publication, network calls or production files are involved.
+
+![Advanced workflow dependency graph]({{ '/assets/images/workflow-complex.svg' | relative_url }})
+
+The first three steps are sequential. Writing and illustration run concurrently, followed by editing and image checking. PDF, EPUB and web rendering run concurrently after both checks. Validation joins all three rendering branches. Publishing is optional and disabled by default.
+
+```yaml
+- id: render-pdf
+  command: "just:render-pdf"
+  depends_on: [edit, check-images]
+- id: render-epub
+  command: "just:render-epub"
+  depends_on: [edit, check-images]
+- id: render-web
+  command: "just:render-web"
+  depends_on: [edit, check-images]
+- id: validate
+  command: "just:validate"
+  depends_on: [render-pdf, render-epub, render-web]
+- id: publish
+  command: "just:publish"
+  depends_on: [validate]
+  when: "${params.publish}"
+```
+
+The scheduler uses layer barriers rather than launching a successor immediately when its own prerequisites finish. Illustration allows one retry. All tasks emit progress events. The entire example is in examples/workflow-complex/studio.yaml.

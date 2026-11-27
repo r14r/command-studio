@@ -30,3 +30,7 @@ Documentation: just docs-build, just docs-serve. Prompt for project integration:
 ## Local AI
 
 Run `command-studio admin` to configure the managed llama.cpp runtime, download models, and test inference. Install a compatible llama-server separately. Models live in `/usr/local/var/command-studio/models` for the standard installation. See [AI administration](docs/ai.md). Run `just demo-workflow-mixed` for mixed sequential and parallel workflows.
+
+## Source structure
+
+Go sources are under `src/` (entry point `src/cmd/command-studio`); `go.mod` and `go.sum` remain at root. Run `just demo-workflow-complex` to explore a twelve-step workflow with sequential and parallel tasks.

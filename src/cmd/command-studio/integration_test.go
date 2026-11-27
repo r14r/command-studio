@@ -25,8 +25,8 @@ func TestIntegrationMigrationSyncCheck(t *testing.T){
  if e:=run("check");e!=nil{t.Fatal(e)}
 }
 func TestIntegrationExamples(t *testing.T){
- requireJust(t);root,e:=filepath.Abs("../..");if e!=nil{t.Fatal(e)}
- for _,p:=range []string{".","examples","examples/basic","examples/dynamic","examples/modules","examples/parameter","examples/workflow","examples/universal","examples/workflow-mixed"}{t.Run(p,func(t *testing.T){if e:=runStudioConfig("check",[]string{"--root",filepath.Join(root,p)});e!=nil{t.Fatal(e)}})}
+ requireJust(t);root,e:=filepath.Abs("../../..");if e!=nil{t.Fatal(e)}
+ for _,p:=range []string{".","examples","examples/basic","examples/dynamic","examples/modules","examples/parameter","examples/workflow","examples/universal","examples/workflow-mixed","examples/workflow-complex"}{t.Run(p,func(t *testing.T){if e:=runStudioConfig("check",[]string{"--root",filepath.Join(root,p)});e!=nil{t.Fatal(e)}})}
 }
 
 func TestIntegrationUnifiedMigration(t *testing.T){
@@ -35,11 +35,11 @@ func TestIntegrationUnifiedMigration(t *testing.T){
  before,e:=os.ReadFile(path);if e!=nil{t.Fatal(e)}
  if e=runStudioConfig("migrate",[]string{"-r",dir,"--no-ai","--dry-run"});e!=nil{t.Fatal(e)}
  after,e:=os.ReadFile(path);if e!=nil||string(before)!=string(after){t.Fatal("dry run modified catalog")}
- if e=runStudioConfig("migrate",[]string{"-r",dir});e!=nil{t.Fatal(e)}
+ if e=runStudioConfig("migrate",[]string{"-r",dir,"--no-ai"});e!=nil{t.Fatal(e)}
  cfg,e:=config.Read(path);if e!=nil||cfg.Version!=3||cfg.Recipes["test"].Label==nil||*cfg.Recipes["test"].Label!="Custom label"{t.Fatal(cfg,e)}
  if _,ok:=cfg.Catalog["commands"];!ok{t.Fatal("commands lost")}
  if b,e:=os.ReadFile(path+".bak");e!=nil||string(b)!=string(before){t.Fatal("catalog backup missing",e)}
- if e=runStudioConfig("check",[]string{"-r",dir});e!=nil{t.Fatal(e)}
- if e=runStudioConfig("migrate",[]string{"-r",dir});e!=nil{t.Fatal(e)}
+ if e=runStudioConfig("check",[]string{"-r",dir,"--no-ai"});e!=nil{t.Fatal(e)}
+ if e=runStudioConfig("migrate",[]string{"-r",dir,"--no-ai"});e!=nil{t.Fatal(e)}
  if _,e=os.Stat(old);e!=nil{t.Fatal("legacy original removed",e)}
 }

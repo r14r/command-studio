@@ -1,0 +1,47 @@
+# Simulate prepare for the selected book.
+prepare book="26":
+    @python3 demo.py prepare {{quote(book)}}
+
+# Simulate research for the selected book.
+research book="26":
+    @python3 demo.py research {{quote(book)}}
+
+# Simulate outline for the selected book.
+outline book="26":
+    @python3 demo.py outline {{quote(book)}}
+
+# Simulate write for the selected book.
+write book="26":
+    @python3 demo.py write {{quote(book)}}
+
+# Simulate illustrate for the selected book.
+illustrate book="26":
+    @python3 demo.py illustrate {{quote(book)}}
+
+# Simulate edit for the selected book.
+edit book="26":
+    @python3 demo.py edit {{quote(book)}}
+
+# Simulate check-images for the selected book.
+check-images book="26":
+    @python3 demo.py check-images {{quote(book)}}
+
+# Simulate render-pdf for the selected book.
+render-pdf book="26":
+    @python3 demo.py render-pdf {{quote(book)}}
+
+# Simulate render-epub for the selected book.
+render-epub book="26":
+    @python3 demo.py render-epub {{quote(book)}}
+
+# Simulate render-web for the selected book.
+render-web book="26":
+    @python3 demo.py render-web {{quote(book)}}
+
+# Simulate validate for the selected book.
+validate book="26":
+    @python3 demo.py validate {{quote(book)}}
+
+# Simulate publish for the selected book.
+publish book="26":
+    @python3 demo.py publish {{quote(book)}}

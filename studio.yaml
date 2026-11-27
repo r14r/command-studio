@@ -245,3 +245,11 @@ recipes:
     parameters:
       port:
         type: number
+
+  demo-workflow-complex:
+    group: Demos
+    icon: play
+    label: Advanced multi-stage workflow
+    parameters:
+      port:
+        type: number

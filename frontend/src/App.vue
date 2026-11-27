@@ -9,6 +9,8 @@ import ExecutionSteps from './components/ExecutionSteps.vue'
 import HistoryView from './views/HistoryView.vue'
 import ExplorerView from './views/ExplorerView.vue'
 const headers={'X-Studio-Request':'1','Content-Type':'application/json'}
+const projectTitle=ref('')
+async function loadProjectTitle(){try{const p=await $fetch<{title:string}>('/api/project');projectTitle.value=p.title;document.title=p.title}catch(e){message.value=String(e)}}
 const commands=ref<Target[]>([]), workflows=ref<Target[]>([])
 async function loadCatalog(){try{[commands.value,workflows.value]=await Promise.all([$fetch<Target[]>('/api/commands'),$fetch<Target[]>('/api/workflows')])}catch(e){message.value=String(e)}}
 const selected=ref<Target|null>(null), values=ref<Record<string,string>>({}), params=ref<Param[]>([]), run=ref<Run|null>(null), history=ref<Run[]>([]), message=ref(''), query=ref(''), loading=ref(false), starting=ref(false), view=ref('commands')
@@ -54,11 +56,11 @@ const filePath=ref('.'),files=ref<{name:string;directory:boolean;path:string}[]>
 async function browse(path='.'){view.value='files';message.value='';try{files.value=await $fetch('/api/files',{query:{path},headers});filePath.value=path;openPath.value='';fileContent.value=''}catch(e){message.value=String(e)}}
 async function openFile(path:string){try{const r=await $fetch<{content:string;revision:string}>('/api/file',{query:{path},headers});openPath.value=path;fileContent.value=r.content;fileRevision.value=r.revision}catch(e){message.value=String(e)}}
 async function saveFile(){try{const r=await $fetch<{revision:string}>('/api/file',{method:'POST',headers,body:{path:openPath.value,revision:fileRevision.value,content:fileContent.value}});fileRevision.value=r.revision;message.value='Saved'}catch(e){message.value=String(e)}}
-onMounted(()=>{void loadCatalog();void loadHistory()});onBeforeUnmount(stopStream)
+onMounted(()=>{void loadProjectTitle();void loadCatalog();void loadHistory()});onBeforeUnmount(stopStream)
 </script>
 <template>
 <UApp><div class="min-h-screen flex flex-col bg-default">
-<header class="flex items-center justify-between border-b border-default px-6 py-4"><h1 class="text-xl font-semibold">Command Studio</h1><div class="flex gap-2"><UButton variant="ghost" @click="view='commands'">Commands</UButton><UButton variant="ghost" @click="view='history';loadHistory()">History</UButton><UButton variant="ghost" @click="browse()">Explorer</UButton><UColorModeButton/></div></header>
+<header class="flex items-center justify-between border-b border-default px-6 py-4"><h1 class="text-xl font-semibold">{{ projectTitle }}</h1><div class="flex gap-2"><UButton variant="ghost" @click="view='commands'">Commands</UButton><UButton variant="ghost" @click="view='history';loadHistory()">History</UButton><UButton variant="ghost" @click="browse()">Explorer</UButton><UColorModeButton/></div></header>
 <div class="grid md:grid-cols-[280px_minmax(0,1fr)] flex-1"><Sidebar v-model:query="query" :items="items" :selected="selected" :busy="busy" @choose="choose"/>
 <main class="min-w-0 p-3 sm:p-4 space-y-3"><UAlert v-if="message" :title="message" color="error"/>
 <template v-if="view==='commands'">

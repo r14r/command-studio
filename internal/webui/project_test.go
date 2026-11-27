@@ -1,0 +1,3 @@
+package webui
+import("encoding/json";"net/http/httptest";"path/filepath";"testing";"github.com/r14r/command-studio/internal/application";"github.com/r14r/command-studio/internal/config")
+func TestProjectTitle(t *testing.T){for _,title:=range []string{"ContentStudio",""}{root:=t.TempDir();s:=&Server{Root:root,Catalog:&application.Catalog{Studio:config.Settings{Title:title}}};h:=s.Handler("");if s.manager.db!=nil{defer s.manager.db.Close()};r:=httptest.NewRequest("GET","/api/project",nil);r.Host="localhost";w:=httptest.NewRecorder();h.ServeHTTP(w,r);var got map[string]string;if e:=json.Unmarshal(w.Body.Bytes(),&got);e!=nil{t.Fatal(e)};want:=title;if want==""{want=filepath.Base(root)};if w.Code!=200||got["title"]!=want{t.Fatal(w.Code,got,want)}}}

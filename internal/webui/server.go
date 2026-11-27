@@ -1,5 +1,5 @@
 package webui
-import("context";"crypto/rand";"encoding/hex";"encoding/json";"fmt";"io";"net";"net/http";"strings";"sync";"time";"github.com/r14r/command-studio/internal/application";"github.com/r14r/command-studio/internal/model";"github.com/r14r/command-studio/internal/resolver")
+import("context";"crypto/rand";"encoding/hex";"encoding/json";"fmt";"io";"net";"net/http";"path/filepath";"strings";"sync";"time";"github.com/r14r/command-studio/internal/application";"github.com/r14r/command-studio/internal/model";"github.com/r14r/command-studio/internal/resolver")
 type Server struct{Root,Justfile string; Catalog *application.Catalog; Recipes []model.Recipe; mu sync.Mutex; busy bool; manager RunManager; providers application.ProviderEngine}
 func jsonOut(w http.ResponseWriter,v any){w.Header().Set("Content-Type","application/json");json.NewEncoder(w).Encode(v)}
 func fail(w http.ResponseWriter,e error,status int){w.Header().Set("Content-Type","application/json");w.WriteHeader(status);jsonOut(w,map[string]string{"error":e.Error()})}
@@ -12,6 +12,7 @@ func(s *Server)resolveValues(ctx context.Context,cmd application.Command,values 
 func(s *Server)Handler(static string)http.Handler{
  s.manager.init(s.Root);s.providers.Root=s.Root;s.providers.Justfile=s.Justfile;s.providers.Catalog=s.Catalog
  mux:=http.NewServeMux()
+ mux.HandleFunc("GET /api/project",func(w http.ResponseWriter,r *http.Request){title:=strings.TrimSpace(s.Catalog.Studio.Title);if title==""{title=filepath.Base(filepath.Clean(s.Root))};jsonOut(w,map[string]string{"title":title})})
  mux.HandleFunc("GET /api/commands",func(w http.ResponseWriter,r *http.Request){jsonOut(w,s.Catalog.List())})
  mux.HandleFunc("GET /api/command",func(w http.ResponseWriter,r *http.Request){cmd,ok:=s.Catalog.Commands[r.URL.Query().Get("id")];if !ok{http.NotFound(w,r);return};cmd,e:=s.resolve(cmd);if e!=nil{fail(w,e,400);return};jsonOut(w,cmd)})
  mux.HandleFunc("GET /api/workflows",func(w http.ResponseWriter,r *http.Request){jsonOut(w,s.Catalog.WorkflowList())})

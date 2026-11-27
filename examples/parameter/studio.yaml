@@ -1,4 +1,36 @@
-version: 2
+version: 3
+groups:
+  Parameters: {}
+patterns:
+  "options-*":
+    hidden: true
+recipes:
+  describe:
+    group: Parameters
+    label: Text and number
+    parameters:
+      title:
+        type: text
+        label: Title
+      count:
+        type: number
+        min: "1"
+        max: "10"
+  select-book:
+    group: Parameters
+    label: Dynamic Just dropdown
+    parameters:
+      book:
+        type: select
+        source: options-books
+  layout:
+    group: Parameters
+    label: Static dropdown
+    parameters:
+      style:
+        type: select
+        options: [modern, advent, compact]
+
 applications:
   python:
     name: Python

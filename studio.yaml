@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=./schemas/studio.schema.json
-version: 1
+version: 3
 studio:
   title: "Command Studio"
   theme: "system"
@@ -221,7 +221,7 @@ recipes:
     group: Documentation
     icon: clipboard-check
     label: ChatGPT configuration prompt
-    description: Print a reusable prompt and the current JSON schema for generating studio.justfile.yaml in another project.
+    description: Print a reusable prompt and the current JSON schema for generating studio.yaml in another project.
 
   check-source-tree:
     group: Development

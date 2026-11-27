@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=../../schemas/studio.schema.json
-version: 1
+version: 3
 groups:
   Options: {}
   Generation: {}

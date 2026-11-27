@@ -1,4 +1,23 @@
-version: 2
+version: 3
+groups:
+  Pipeline: {}
+recipes:
+  prompts:
+    group: Pipeline
+    label: Generate prompts
+  images:
+    group: Pipeline
+    label: Generate images
+  pdf:
+    group: Pipeline
+    label: Render PDF
+  epub:
+    group: Pipeline
+    label: Render EPUB
+  validate:
+    group: Pipeline
+    label: Validate book
+
 parameters:
   book:
     type: select

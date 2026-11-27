@@ -73,3 +73,32 @@ If reinstalling fails or requires a newer macOS, use the dedicated CPU build des
 In administration set the executable to llama-server-cpu (or its absolute path), save and test again. The managed endpoint is allocated automatically; the external endpoint field is ignored.
 
 References: [Homebrew manpage](https://docs.brew.sh/Manpage), [llama.cpp build documentation](https://github.com/ggml-org/llama.cpp/blob/master/docs/build.md).
+
+
+## Alternative: MacPorts on Intel macOS
+
+MacPorts installs llama.cpp and its GGML dependencies under /opt/local, independently of Homebrew. Keep the Homebrew installation until the replacement works.
+
+```bash
+sudo port selfupdate
+port info llama.cpp
+port variants llama.cpp
+sudo port install llama.cpp -metal
+port contents llama.cpp | grep bin/
+/opt/local/bin/llama-server --version
+otool -L /opt/local/bin/llama-server
+```
+
+The -metal variant selection disables Metal support in the requested port; inspect installed GGML variants too with `port installed ggml`. Do not forcibly change a shared dependency used by other ports. Verify runtime compatibility on the actual Monterey host.
+
+In Command Studio administration, use the absolute executable path /opt/local/bin/llama-server, save, and test. Existing models remain in /usr/local/var/command-studio/models. Once verified, optionally unlink the Homebrew formula with `brew unlink llama.cpp` (reversible with `brew link llama.cpp`). Use `type -a llama-server` to inspect PATH resolution.
+
+```bash
+/opt/local/bin/llama-server \
+  --model /usr/local/var/command-studio/models/qwen2.5-0.5b-instruct-q4_k_m.gguf \
+  --host 127.0.0.1 --port 8082 --device none --n-gpu-layers 0 --threads 4 --ctx-size 2048
+```
+
+From another terminal: `curl http://127.0.0.1:8082/health`. Stop the standalone server with Ctrl-C before running a managed test.
+
+See [MacPorts llama.cpp variants and dependencies](https://ports.macports.org/port/llama.cpp/details/) and [MacPorts installation](https://www.macports.org/install.php).

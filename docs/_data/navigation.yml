@@ -24,6 +24,8 @@ docs:
         url: /commands/
       - title: Parameters and providers
         url: /providers/
+      - title: Local AI administration
+        url: /ai/
       - title: Workflows
         url: /workflows/
   - title: Examples

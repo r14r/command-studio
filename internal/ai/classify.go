@@ -21,5 +21,5 @@ func Classify(ctx context.Context,p Provider,rs []model.Recipe,c *config.Config,
 }
 func contains(items []string,s string)bool{for _,v:=range items{if v==s{return true}};return false}
 func Apply(c *config.Config,as []Assignment,accept func(string)bool)[]string{
- var changes []string;for _,a:=range as{m,ok:=c.Recipes[a.ID];if !ok||m.Hidden!=nil&&*m.Hidden{continue};group:=a.Group;if a.Subgroup!=""{group+=" / "+a.Subgroup};change:=fmt.Sprintf("[AI] %s -> %s (%s)",a.ID,group,a.Label);if accept!=nil&&!accept(change){continue};m.Group=&group;m.Label=&a.Label;m.Icon=&a.Icon;c.Recipes[a.ID]=m;if c.Groups==nil{c.Groups=map[string]config.Group{}};if _,ok:=c.Groups[group];!ok{c.Groups[group]=config.Group{}};changes=append(changes,change)};return changes
+ var changes []string;for _,a:=range as{m,ok:=c.Recipes[a.ID];if !ok||m.Hidden!=nil&&*m.Hidden{continue};group:=a.Group;if a.Subgroup!=""{group+=" / "+a.Subgroup};change:=fmt.Sprintf("[AI] %s -> %s (%s)",a.ID,group,a.Label);if accept!=nil&&!accept(change){continue};m.Group=&group;label,icon:=a.Label,a.Icon;m.Label=&label;m.Icon=&icon;c.Recipes[a.ID]=m;if c.Groups==nil{c.Groups=map[string]config.Group{}};if _,ok:=c.Groups[group];!ok{c.Groups[group]=config.Group{}};changes=append(changes,change)};return changes
 }

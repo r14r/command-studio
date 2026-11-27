@@ -22,3 +22,7 @@ command-studio version
 | -h, --help | Help |
 
 Use a single dash for a one-character option and two dashes for a long option. The help command is an alias for --help. Migration, sync and check use the unified configuration. Use each command's --help for its options.
+
+## Local AI
+
+`command-studio admin` starts administration on port 8081. `command-studio ai status`, `ai doctor` and `ai models` inspect installation settings. Use `migrate --ai`, `sync --ai`, `sync --ai --regroup --dry-run` or `sync --no-ai`. See [AI administration]({{ '/ai/' | relative_url }}).

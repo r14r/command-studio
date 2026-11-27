@@ -104,3 +104,7 @@ From another terminal: `curl http://127.0.0.1:8082/health`. Stop the standalone 
 See [MacPorts llama.cpp variants and dependencies](https://ports.macports.org/port/llama.cpp/details/) and [MacPorts installation](https://www.macports.org/install.php).
 
 The administration command opens a new browser window automatically. Use `command-studio admin --no-browser` to suppress this behaviour.
+
+## Future embedded inference
+
+See [Embedded Go inference]({{ '/ai-embedded/' | relative_url }}) for the proposed server-free provider and specialist model roadmap. These features are not implemented in version 0.7.5.

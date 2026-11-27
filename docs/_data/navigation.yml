@@ -26,6 +26,8 @@ docs:
         url: /providers/
       - title: Local AI administration
         url: /ai/
+      - title: Embedded Go inference (proposal)
+        url: /ai-embedded/
       - title: Workflows
         url: /workflows/
   - title: Examples

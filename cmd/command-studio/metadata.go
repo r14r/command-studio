@@ -10,6 +10,7 @@ func migrateSource(data []byte,rs []recipe)([]byte,int){return migration.LegacyA
 func dispatchMigration()bool{
  if len(os.Args)<2{return false}
  if os.Args[1]=="version"||os.Args[1]=="--version"{if len(os.Args)!=2{fmt.Fprintln(os.Stderr,"version: unexpected arguments");os.Exit(2)};fmt.Println(versionString());return true}
+ if os.Args[1]=="admin"||os.Args[1]=="ai"{var err error;if os.Args[1]=="admin"{err=runAdmin(os.Args[2:])}else{err=runAI(os.Args[2:])};if err!=nil{fmt.Fprintln(os.Stderr,err);os.Exit(1)};return true}
  if os.Args[1]=="serve"{if err:=runWeb(os.Args[2:]);err!=nil{fmt.Fprintln(os.Stderr,err);os.Exit(1)};return true}
  if os.Args[1]=="options"{if err:=runOptions(os.Args[2:]);err!=nil{fmt.Fprintln(os.Stderr,"options:",err);os.Exit(1)};return true}
  if os.Args[1]!="migrate"&&os.Args[1]!="sync"&&os.Args[1]!="check"{return false}

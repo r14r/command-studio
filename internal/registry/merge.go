@@ -1,5 +1,5 @@
 package registry
-import("path/filepath";"sort";"github.com/r14r/just-wizard/internal/model";"github.com/r14r/just-wizard/internal/config")
+import("path/filepath";"sort";"github.com/r14r/command-studio/internal/model";"github.com/r14r/command-studio/internal/config")
 func OverlayParam(u model.UIParam,p config.Parameter)model.UIParam{
  for _,v:=range []struct{dst *string;src *string}{{&u.Type,p.Type},{&u.Label,p.Label},{&u.Description,p.Description},{&u.Min,p.Min},{&u.Max,p.Max},{&u.Source,p.Source},{&u.FlagName,p.Flag}}{if v.src!=nil{*v.dst=*v.src}}
  if p.Default!=nil{u.Default=*p.Default;u.HasDefault=true}

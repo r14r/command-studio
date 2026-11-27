@@ -1,5 +1,5 @@
 package webui
-import("context";"crypto/rand";"encoding/hex";"encoding/json";"fmt";"io";"net";"net/http";"strings";"sync";"time";"github.com/r14r/just-wizard/internal/application";"github.com/r14r/just-wizard/internal/model";"github.com/r14r/just-wizard/internal/resolver")
+import("context";"crypto/rand";"encoding/hex";"encoding/json";"fmt";"io";"net";"net/http";"strings";"sync";"time";"github.com/r14r/command-studio/internal/application";"github.com/r14r/command-studio/internal/model";"github.com/r14r/command-studio/internal/resolver")
 type Server struct{Root,Justfile string; Catalog *application.Catalog; Recipes []model.Recipe; mu sync.Mutex; busy bool; manager RunManager; providers application.ProviderEngine}
 func jsonOut(w http.ResponseWriter,v any){w.Header().Set("Content-Type","application/json");json.NewEncoder(w).Encode(v)}
 func fail(w http.ResponseWriter,e error,status int){w.Header().Set("Content-Type","application/json");w.WriteHeader(status);jsonOut(w,map[string]string{"error":e.Error()})}
@@ -27,7 +27,7 @@ func(s *Server)Handler(static string)http.Handler{
  mux.Handle("/",frontendHandler(static))
  return http.HandlerFunc(func(w http.ResponseWriter,r *http.Request){
   host,_,e:=net.SplitHostPort(r.Host);if e!=nil{host=r.Host};if host!="localhost"&&host!="127.0.0.1"&&host!="[::1]"&&host!="::1"{http.Error(w,"local host only",403);return}
-  if (r.Method!="GET"&&r.Method!="HEAD"||r.URL.Path=="/api/command"||r.URL.Path=="/api/file"||r.URL.Path=="/api/files")&&r.Header.Get("X-Wizard-Request")!="1"{http.Error(w,"request header required",403);return}
+  if (r.Method!="GET"&&r.Method!="HEAD"||r.URL.Path=="/api/command"||r.URL.Path=="/api/file"||r.URL.Path=="/api/files")&&r.Header.Get("X-Studio-Request")!="1"{http.Error(w,"request header required",403);return}
   if origin:=r.Header.Get("Origin");origin!=""&&origin!="http://"+r.Host{http.Error(w,"origin denied",403);return}
   w.Header().Set("X-Content-Type-Options","nosniff");mux.ServeHTTP(w,r)
  })
@@ -38,7 +38,7 @@ func(b *limitBuffer)String()string{b.mu.Lock();defer b.mu.Unlock();s:=b.b.String
 var _ io.Writer=(*limitBuffer)(nil)
 func(s *Server)Serve(port int,static string)error{
  if port<1||port>65535{return fmt.Errorf("invalid port")};if e:=validateFrontend(static);e!=nil{return e}
- address:=fmt.Sprintf("127.0.0.1:%d",port);fmt.Println("Just Wizard: http://"+address)
+ address:=fmt.Sprintf("127.0.0.1:%d",port);fmt.Println("Command Studio: http://"+address)
  handler:=s.Handler(static);if s.manager.initErr!=nil{return s.manager.initErr};defer s.manager.db.Close();server:=&http.Server{Addr:address,Handler:handler,ReadHeaderTimeout:5*time.Second};return server.ListenAndServe()
 }
 // reserved for future execution IDs

@@ -4,7 +4,7 @@ test suite="all":
 
 # Print a greeting.
 hello:
-    @echo "Hello from Just Wizard"
+    @echo "Hello from Command Studio"
 
 # Simulate a short build with colored output.
 build:

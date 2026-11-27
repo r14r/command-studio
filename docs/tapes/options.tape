@@ -11,7 +11,7 @@ Sleep 2s
 Type "just -f examples/dynamic/justfile options-engines"
 Enter
 Sleep 2s
-Type "./dist/just-wizard check --root examples/basic"
+Type "./dist/command-studio check --root examples/basic"
 Enter
 Sleep 2s
 Sleep 3s

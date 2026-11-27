@@ -1,13 +1,13 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Just Wizard configuration",
+  "title": "Command Studio configuration",
   "type": "object",
   "additionalProperties": false,
   "properties": {
     "version": {
       "const": 1
     },
-    "wizard": {
+    "studio": {
       "$ref": "#/$defs/settings"
     },
     "groups": {

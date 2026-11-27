@@ -10,7 +10,7 @@ Run just doctor, go mod tidy, just ci and just test-integration. Node and Go rel
 Run the options-* recipe directly. Check stdout, provider format, dependencies and configured IDs. Avoid extraneous logging on provider stdout.
 
 ## Invalid configuration
-Use just-wizard check for the Just sidecar and inspect server startup errors for wizard.yaml. Restart after edits.
+Use command-studio check for the Just sidecar and inspect server startup errors for studio.yaml. Restart after edits.
 
 ## Resume rejected
 Re-enter identical parameter values. Older imported JSON history cannot reliably resume. External program or file changes are not fully fingerprinted.

@@ -9,7 +9,7 @@ import (
 
 const uiIcons = "terminal, package, hammer, flask-conical, clipboard-check, activity, trash-2, download, upload, tag, monitor, list, settings, square, refresh-cw, archive, play"
 
-const optionsHelp = `Just Wizard — supported Justfile UI metadata
+const optionsHelp = `Command Studio — supported Justfile UI metadata
 
 Annotations (place directly above a recipe):
   # @ui group NAME                Sidebar group, overrides native [group('NAME')]
@@ -32,14 +32,14 @@ Parameter attributes:
   max=NUMBER                     Maximum numeric value
 
 Usage:
-  just-wizard options            Show all annotations, attributes and example
-  just-wizard options --example  Print only a sample Justfile
-  just-wizard options --icons    List available icon IDs
-  just-wizard migrate --dry-run  Preview external YAML configuration
-  just-wizard migrate            Create justfile.wizard
-  just-wizard sync               Reconcile external configuration
-  just-wizard sync --interactive Confirm proposed changes
-  just-wizard check              Validate configuration without writing
+  command-studio options            Show all annotations, attributes and example
+  command-studio options --example  Print only a sample Justfile
+  command-studio options --icons    List available icon IDs
+  command-studio migrate --dry-run  Preview external YAML configuration
+  command-studio migrate            Create justfile.studio
+  command-studio sync               Reconcile external configuration
+  command-studio sync --interactive Confirm proposed changes
+  command-studio check              Validate configuration without writing
 `
 
 const optionsExample = `# @ui group Information

@@ -1,5 +1,5 @@
 package webui
-import("net/http";"net/http/httptest";"strings";"testing";"github.com/r14r/just-wizard/internal/application")
+import("net/http";"net/http/httptest";"strings";"testing";"github.com/r14r/command-studio/internal/application")
 func TestLocalAPI(t *testing.T){
  s:=&Server{Catalog:&application.Catalog{Commands:map[string]application.Command{}}}
  h:=s.Handler(t.TempDir())

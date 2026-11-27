@@ -61,29 +61,29 @@ A virtual parameter maps to a flag through a variadic recipe. Provider recipes o
 
 ## Migration and synchronization
 ```bash
-just-wizard migrate --root .
-just-wizard check --root .
-just-wizard sync --root . --dry-run
-just-wizard sync --root . --interactive
-just-wizard sync --root . --prune --strict
+command-studio migrate --root .
+command-studio check --root .
+command-studio sync --root . --dry-run
+command-studio sync --root . --interactive
+command-studio sync --root . --prune --strict
 ```
 Preview inline removal with migrate --remove-inline --dry-run; use --remove-inline on a fresh configuration. A backup is created. An existing canonical file requires --force for migration; prefer sync. Back up both files before destructive operations.
 {% include capture.html file="/assets/terminal/migration.gif" alt="Migration of a temporary legacy example" %}
 
 ## Generate project metadata with ChatGPT
 
-From the Just Wizard repository, run:
+From the Command Studio repository, run:
 
 ```bash
-just prompt-wizard
+just prompt-studio
 ```
 
-Copy the entire output into the ChatGPT conversation or project that has access to the target repository. The prompt instructs ChatGPT to inspect the actual recipes, create or update the canonical `wizard.justfile.yaml` sidecar, derive appropriate parameter controls and validate the configuration. The current version-1 JSON Schema is appended automatically.
+Copy the entire output into the ChatGPT conversation or project that has access to the target repository. The prompt instructs ChatGPT to inspect the actual recipes, create or update the canonical `studio.justfile.yaml` sidecar, derive appropriate parameter controls and validate the configuration. The current version-1 JSON Schema is appended automatically.
 
 On macOS, copy directly to the clipboard:
 
 ```bash
-just prompt-wizard | pbcopy
+just prompt-studio | pbcopy
 ```
 
 The command only prints text; it does not call an AI service or modify the target project.

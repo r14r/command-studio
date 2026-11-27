@@ -10,4 +10,4 @@ From the repository root:
 
 Each recipe builds the embedded application and serves on port 8080 by default. Open http://127.0.0.1:8080; stop with Ctrl-C. An optional port argument permits separate instances, e.g. `just demo-workflow 8081`. Python 3 is required for workflow and parameter demos; no external service or API key is needed. All build operations are simulations.
 
-The existing dynamic, modules, legacy-inline and universal examples remain available via `just web examples/universal`. Just metadata is stored in wizard.justfile.yaml; universal configuration uses wizard.yaml.
+The existing dynamic, modules, legacy-inline and universal examples remain available via `just web examples/universal`. Just metadata is stored in studio.justfile.yaml; universal configuration uses studio.yaml.

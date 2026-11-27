@@ -32,6 +32,6 @@ func debugOutput(label string, b []byte) {
 
 func debugStartup(){
  if !debugEnabled{return}
- if executable,err:=os.Executable();err==nil{debugLog("wizard executable=%q version=%q",executable,versionString())}else{debugLog("wizard executable lookup failed: %v",err)}
+ if executable,err:=os.Executable();err==nil{debugLog("studio executable=%q version=%q",executable,versionString())}else{debugLog("studio executable lookup failed: %v",err)}
  if justPath,err:=exec.LookPath("just");err==nil{debugLog("just executable=%q",justPath)}else{debugLog("just lookup failed: %v",err)}
 }

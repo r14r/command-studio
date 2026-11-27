@@ -5,13 +5,13 @@ Set Width 1240
 Set Height 740
 Set Theme "Catppuccin Mocha"
 Set TypingSpeed 40ms
-Type "./dist/just-wizard version"
+Type "./dist/command-studio version"
 Enter
 Sleep 2s
-Type "./dist/just-wizard options --icons"
+Type "./dist/command-studio options --icons"
 Enter
 Sleep 2s
-Type "./dist/just-wizard serve --help"
+Type "./dist/command-studio serve --help"
 Enter
 Sleep 2s
 Sleep 3s

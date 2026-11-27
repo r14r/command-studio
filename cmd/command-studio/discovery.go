@@ -8,9 +8,9 @@ import (
  "sort"
  "strings"
  "time"
- "github.com/r14r/just-wizard/internal/model"
- "github.com/r14r/just-wizard/internal/justfile"
- "github.com/r14r/just-wizard/internal/executor"
+ "github.com/r14r/command-studio/internal/model"
+ "github.com/r14r/command-studio/internal/justfile"
+ "github.com/r14r/command-studio/internal/executor"
 )
 type parameter = model.Parameter
 type recipe = model.Recipe
@@ -18,7 +18,7 @@ func decodeRecipes(data []byte)([]recipe,error){return justfile.DecodeRecipes(da
 func recipeGroups(rs []recipe)[]string{m:=map[string]bool{};var out []string;for _,r:=range rs{if r.Hidden{continue};if !m[r.Group]{out=append(out,r.Group);m[r.Group]=true}};sort.Strings(out);return out}
 func loadProject(root,file string)(string,string,[]recipe,error){
  dir,jf,rs,err:=loadNativeProject(root,file);if err!=nil{return dir,jf,nil,err}
- cfg,err:=readWizardConfig(configPath(dir,jf));if err!=nil{return dir,jf,nil,err};if cfg!=nil{rs=applyWizardConfig(rs,cfg)}
+ cfg,err:=readStudioConfig(configPath(dir,jf));if err!=nil{return dir,jf,nil,err};if cfg!=nil{rs=applyStudioConfig(rs,cfg)}
  return dir,jf,rs,nil
 }
 func loadNativeProject(root,file string)(string,string,[]recipe,error){
@@ -36,7 +36,7 @@ func loadNativeProject(root,file string)(string,string,[]recipe,error){
 func recipeArgs(r recipe,values []string)([]string,error){return executor.Arguments(r,values)}
 func commandPreview(args []string)string{return executor.Preview(args)}
 func risk(name string)string{return executor.Risk(name)}
-func orderedRecipeGroups(rs []recipe,groups map[string]wizardGroup)[]string{
+func orderedRecipeGroups(rs []recipe,groups map[string]studioGroup)[]string{
  out:=recipeGroups(rs)
  sort.SliceStable(out,func(i,j int)bool{return groups[out[i]].Order<groups[out[j]].Order})
  return out

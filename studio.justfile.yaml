@@ -1,7 +1,7 @@
-# yaml-language-server: $schema=./schemas/wizard.schema.json
+# yaml-language-server: $schema=./schemas/studio.schema.json
 version: 1
-wizard:
-  title: "Just Wizard"
+studio:
+  title: "Command Studio"
   theme: "system"
   execution:
     show_spinner: true
@@ -72,11 +72,11 @@ recipes:
     icon: "clipboard-check"
     label: "Ci desktop"
     description: "Validate the native desktop variant."
-  wizard:
+  studio:
     group: "Application"
     icon: "monitor"
-    label: "Wizard"
-    description: "Launch the embedded web Wizard for a project."
+    label: "Studio"
+    description: "Launch the embedded web Studio for a project."
     parameters:
       root:
         type: "path"
@@ -90,10 +90,10 @@ recipes:
       root:
         type: "path"
         label: "root"
-  wizard-terminal:
+  studio-terminal:
     group: "Application"
     icon: "terminal"
-    label: "Wizard terminal"
+    label: "Studio terminal"
     description: "Compatibility command matching the Adventskalender project."
     parameters:
       root:
@@ -119,16 +119,16 @@ recipes:
     group: "Maintenance"
     icon: "refresh-cw"
     label: "Migrate"
-    description: "Create external Wizard configuration for a project."
+    description: "Create external Studio configuration for a project."
     confirm: true
     parameters:
       root:
         type: "path"
         label: "root"
-  wizard-sync:
+  studio-sync:
     group: "Development"
     icon: "clipboard-check"
-  wizard-check:
+  studio-check:
     group: "Development"
     icon: "clipboard-check"
 
@@ -188,7 +188,7 @@ recipes:
     group: Demos
     icon: play
     label: Basic commands
-    description: Launch the basic demo in a separate Wizard server (use a free port).
+    description: Launch the basic demo in a separate Studio server (use a free port).
     parameters:
       port:
         type: number
@@ -197,7 +197,7 @@ recipes:
     group: Demos
     icon: play
     label: Workflow examples
-    description: Launch the workflow demo in a separate Wizard server (use a free port).
+    description: Launch the workflow demo in a separate Studio server (use a free port).
     parameters:
       port:
         type: number
@@ -206,7 +206,7 @@ recipes:
     group: Demos
     icon: play
     label: Parameter examples
-    description: Launch the parameter demo in a separate Wizard server (use a free port).
+    description: Launch the parameter demo in a separate Studio server (use a free port).
     parameters:
       port:
         type: number
@@ -217,11 +217,11 @@ recipes:
     label: Record VHS tapes (existing build)
     description: Generate terminal recordings without rebuilding the standalone executable.
 
-  prompt-wizard:
+  prompt-studio:
     group: Documentation
     icon: clipboard-check
     label: ChatGPT configuration prompt
-    description: Print a reusable prompt and the current JSON schema for generating wizard.justfile.yaml in another project.
+    description: Print a reusable prompt and the current JSON schema for generating studio.justfile.yaml in another project.
 
   check-source-tree:
     group: Development

@@ -19,7 +19,7 @@ func CommandIcon(name string) string {
   return false
  }
  switch {
- case matches("wizard-terminal", "terminal", "shell", "console", "cli"): return "terminal"
+ case matches("studio-terminal", "terminal", "shell", "console", "cli"): return "terminal"
  case matches("bootstrap", "setup", "init", "deps", "requirements"): return "package"
  case matches("build", "compile", "make"): return "hammer"
  case matches("test", "spec", "pytest"): return "flask-conical"
@@ -29,7 +29,7 @@ func CommandIcon(name string) string {
  case matches("install", "download", "pull", "fetch"): return "download"
  case matches("deploy", "publish", "release", "push", "upload"): return "upload"
  case matches("version", "tag"): return "tag"
- case matches("wizard", "gui", "desktop", "preview", "show", "serve"): return "monitor"
+ case matches("studio", "gui", "desktop", "preview", "show", "serve"): return "monitor"
  case matches("default", "help", "list"): return "list"
  case matches("config", "configure", "settings", "set"): return "settings"
  case matches("stop", "cancel"): return "square"

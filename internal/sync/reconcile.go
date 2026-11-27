@@ -1,5 +1,5 @@
 package sync
-import("sort";"strings";"github.com/r14r/just-wizard/internal/model";"github.com/r14r/just-wizard/internal/config";"github.com/r14r/just-wizard/internal/resolver";"github.com/r14r/just-wizard/internal/executor")
+import("sort";"strings";"github.com/r14r/command-studio/internal/model";"github.com/r14r/command-studio/internal/config";"github.com/r14r/command-studio/internal/resolver";"github.com/r14r/command-studio/internal/executor")
 func ptr[T any](v T)*T{return &v}
 func ExportParam(p model.Parameter)config.Parameter{
  u:=p.UI;m:=config.Parameter{}

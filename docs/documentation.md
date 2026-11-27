@@ -10,7 +10,7 @@ The layout is copied from [github-pages-template](https://github.com/r14r/github
 just docs-build
 just docs-serve
 ```
-Open http://127.0.0.1:4000/just-wizard/.
+Open http://127.0.0.1:4000/command-studio/.
 
 ## Capture actual browser screenshots
 Install Playwright browser dependencies and build the app. The capture script starts isolated servers using example projects copied to temporary directories.

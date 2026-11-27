@@ -23,7 +23,7 @@ applications:
 ```json
 {"commands":[{"name":"build","description":"Build project","args":["build","${params.target}"],"parameters":[{"name":"target","type":"select","options":["dev","prod"]}]}]}
 ```
-The JSON format is Wizard-specific, not a standard feature of these frameworks.
+The JSON format is Studio-specific, not a standard feature of these frameworks.
 
 ## Generic help
 Set discovery: generic to detect command names in conventional Commands sections. Detected entries run subcommand --help rather than guessing arguments.

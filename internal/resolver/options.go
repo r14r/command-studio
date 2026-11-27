@@ -1,5 +1,5 @@
 package resolver
-import("context";"fmt";"os/exec";"regexp";"strings";"time";"github.com/r14r/just-wizard/internal/executor";"github.com/r14r/just-wizard/internal/model")
+import("context";"fmt";"os/exec";"regexp";"strings";"time";"github.com/r14r/command-studio/internal/executor";"github.com/r14r/command-studio/internal/model")
 // Source recipes are deliberately limited to options-* commands. These are
 // regular Just recipes in the current project and should be trusted just as
 // ordinary project commands are. No shell is involved in command execution.

@@ -8,7 +8,7 @@ import CommandForm from './components/CommandForm.vue'
 import ExecutionSteps from './components/ExecutionSteps.vue'
 import HistoryView from './views/HistoryView.vue'
 import ExplorerView from './views/ExplorerView.vue'
-const headers={'X-Wizard-Request':'1','Content-Type':'application/json'}
+const headers={'X-Studio-Request':'1','Content-Type':'application/json'}
 const commands=ref<Target[]>([]), workflows=ref<Target[]>([])
 async function loadCatalog(){try{[commands.value,workflows.value]=await Promise.all([$fetch<Target[]>('/api/commands'),$fetch<Target[]>('/api/workflows')])}catch(e){message.value=String(e)}}
 const selected=ref<Target|null>(null), values=ref<Record<string,string>>({}), params=ref<Param[]>([]), run=ref<Run|null>(null), history=ref<Run[]>([]), message=ref(''), query=ref(''), loading=ref(false), starting=ref(false), view=ref('commands')
@@ -50,7 +50,7 @@ onMounted(()=>{void loadCatalog();void loadHistory()});onBeforeUnmount(stopStrea
 </script>
 <template>
 <UApp><div class="min-h-screen flex flex-col bg-default">
-<header class="flex items-center justify-between border-b border-default px-6 py-4"><h1 class="text-xl font-semibold">Just Wizard</h1><div class="flex gap-2"><UButton variant="ghost" @click="view='commands'">Commands</UButton><UButton variant="ghost" @click="view='history';loadHistory()">History</UButton><UButton variant="ghost" @click="browse()">Explorer</UButton><UColorModeButton/></div></header>
+<header class="flex items-center justify-between border-b border-default px-6 py-4"><h1 class="text-xl font-semibold">Command Studio</h1><div class="flex gap-2"><UButton variant="ghost" @click="view='commands'">Commands</UButton><UButton variant="ghost" @click="view='history';loadHistory()">History</UButton><UButton variant="ghost" @click="browse()">Explorer</UButton><UColorModeButton/></div></header>
 <div class="grid md:grid-cols-[280px_minmax(0,1fr)] flex-1"><Sidebar v-model:query="query" :items="items" :selected="selected" :busy="busy" @choose="choose"/>
 <main class="min-w-0 p-3 sm:p-4 space-y-3"><UAlert v-if="message" :title="message" color="error"/>
 <template v-if="view==='commands'">

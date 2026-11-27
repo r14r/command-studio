@@ -54,7 +54,7 @@ type Settings struct {
 }
 type Config struct {
  Version int `yaml:"version"`
- Wizard Settings `yaml:"wizard,omitempty"`
+ Studio Settings `yaml:"studio,omitempty"`
  Groups map[string]Group `yaml:"groups,omitempty"`
  Defaults Recipe `yaml:"defaults,omitempty"`
  Patterns map[string]Recipe `yaml:"patterns,omitempty"`

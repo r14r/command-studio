@@ -1,9 +1,9 @@
 package registry
-import("sort";"path/filepath";"strconv";"math";"github.com/r14r/just-wizard/internal/config";"github.com/r14r/just-wizard/internal/model";"github.com/r14r/just-wizard/internal/resolver")
+import("sort";"path/filepath";"strconv";"math";"github.com/r14r/command-studio/internal/config";"github.com/r14r/command-studio/internal/model";"github.com/r14r/command-studio/internal/resolver")
 func Validate(c *config.Config,rs []model.Recipe)[]string{
  var issues []string;known:=map[string]bool{};for _,r:=range rs{known[r.Name]=true}
- if c.Wizard.Window.Width<0||c.Wizard.Window.Height<0{issues=append(issues,"window dimensions must be non-negative")}
- switch c.Wizard.Theme{case "","system","light","dark":default:issues=append(issues,"unknown wizard theme "+c.Wizard.Theme)}
+ if c.Studio.Window.Width<0||c.Studio.Window.Height<0{issues=append(issues,"window dimensions must be non-negative")}
+ switch c.Studio.Theme{case "","system","light","dark":default:issues=append(issues,"unknown studio theme "+c.Studio.Theme)}
  for n,g:=range c.Groups{if g.Icon!=""&&!model.ValidIcon(g.Icon){issues=append(issues,"group "+n+": unknown icon "+g.Icon)}}
  for p:=range c.Patterns{if _,e:=filepath.Match(p,"");e!=nil{issues=append(issues,"invalid pattern: "+p)}}
  for _,r:=range Apply(rs,c){

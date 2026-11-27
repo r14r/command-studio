@@ -1,4 +1,4 @@
-# Just Wizard 0.4.4
+# Command Studio 0.4.4
 
 Local Go backend and Vue 3 / Nuxt UI 4 frontend. Only run trusted project configurations. The server binds to loopback and executes commands as the host user.
 
@@ -7,12 +7,12 @@ just ci
 just test-integration
 just build
 just install
-just-wizard --root /path/to/project
+command-studio --root /path/to/project
 ```
 
-Open http://127.0.0.1:8080. Use `just-wizard terminal` for the original terminal interface. The canonical Just sidecar is `wizard.justfile.yaml`; legacy files remain readable. `wizard.yaml` schema v2 supports applications, commands, reusable parameters, providers, imports and workflows. See `examples/universal/wizard.yaml`.
+Open http://127.0.0.1:8080. Use `command-studio terminal` for the original terminal interface. The canonical Just sidecar is `studio.justfile.yaml`; legacy files remain readable. `studio.yaml` schema v2 supports applications, commands, reusable parameters, providers, imports and workflows. See `examples/universal/studio.yaml`.
 
-Run history lives in `.wizard/state/history.sqlite`. Resume requires identical parameters and workflow definition; raw parameters are not stored. Logs may contain sensitive command output. Explorer edits existing UTF-8 files with revision checks and JSON/YAML/XML validation. CLI progress can emit JSONL: `{"type":"progress","current":14,"total":24,"message":"Generating images"}`.
+Run history lives in `.studio/state/history.sqlite`. Resume requires identical parameters and workflow definition; raw parameters are not stored. Logs may contain sensitive command output. Explorer edits existing UTF-8 files with revision checks and JSON/YAML/XML validation. CLI progress can emit JSONL: `{"type":"progress","current":14,"total":24,"message":"Generating images"}`.
 
 Discovery: native Just, explicit commands, structured `--help-json`, generic help-only subcommands, simple OpenAPI GET operations. See docs/ROADMAP.md for limitations.
 
@@ -22,4 +22,4 @@ The Jekyll handbook is under `docs/`, using the `r14r/github-pages-template` lay
 
 ## Standalone build (0.4.4)
 
-`just build` builds Vue 3 + Nuxt UI with Vite and embeds the generated assets into `dist/just-wizard`. No Node, npm or external web directory is required at runtime. `just build-terminal` remains a Go-only development build. `--static` is an optional development override. The UI receives live execution snapshots via SSE.
+`just build` builds Vue 3 + Nuxt UI with Vite and embeds the generated assets into `dist/command-studio`. No Node, npm or external web directory is required at runtime. `just build-terminal` remains a Go-only development build. `--static` is an optional development override. The UI receives live execution snapshots via SSE.

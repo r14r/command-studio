@@ -1,5 +1,5 @@
 package registry
-import("testing";"github.com/r14r/just-wizard/internal/model";"github.com/r14r/just-wizard/internal/config")
+import("testing";"github.com/r14r/command-studio/internal/model";"github.com/r14r/command-studio/internal/config")
 func TestExplicitOverridesPattern(t *testing.T){
  a,b:="pattern","explicit";c:=&config.Config{Patterns:map[string]config.Recipe{"build*":{Label:&a}},Recipes:map[string]config.Recipe{"build":{Label:&b}}}
  rs:=[]model.Recipe{{Name:"build",Group:"Build"}}

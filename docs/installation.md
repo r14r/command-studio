@@ -8,8 +8,8 @@ permalink: /installation/
 Go (module declares 1.23), Just, Node.js and npm compatible with Vite 7, Python 3 for examples. Use versions supported by the host OS. Ruby, Bundler, VHS and Playwright are optional documentation tools.
 
 ```bash
-git clone https://github.com/r14r/just-wizard.git
-cd just-wizard
+git clone https://github.com/r14r/command-studio.git
+cd command-studio
 go version
 just --version
 node --version
@@ -19,15 +19,15 @@ just ci
 just test-integration
 just build
 just install
-just-wizard version
+command-studio version
 ```
 
-The build generates Vite assets and embeds them in dist/just-wizard. Installation copies only the executable to /usr/local/bin. Node.js and npm are build-time requirements, not runtime requirements. The backend runs natively, not in Docker. SQLite uses a pure-Go driver; Fyne is no longer required.
+The build generates Vite assets and embeds them in dist/command-studio. Installation copies only the executable to /usr/local/bin. Node.js and npm are build-time requirements, not runtime requirements. The backend runs natively, not in Docker. SQLite uses a pure-Go driver; Fyne is no longer required.
 
 ## Run without installing
 
 ```bash
-./dist/just-wizard serve --root examples/universal --port 8080
+./dist/command-studio serve --root examples/universal --port 8080
 ```
 Open [http://127.0.0.1:8080](http://127.0.0.1:8080). Ctrl-C stops the server.
 

@@ -1,5 +1,5 @@
 package justfile
-import("encoding/json";"fmt";"sort";"strings";"github.com/r14r/just-wizard/internal/model")
+import("encoding/json";"fmt";"sort";"strings";"github.com/r14r/command-studio/internal/model")
 type rawRecipe struct{
  Doc string `json:"doc"`
  Private bool `json:"private"`

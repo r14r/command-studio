@@ -1,5 +1,5 @@
 package executor
-import("fmt";"strings";"github.com/r14r/just-wizard/internal/model")
+import("fmt";"strings";"github.com/r14r/command-studio/internal/model")
 func Arguments(r model.Recipe,values []string)([]string,error){
  if len(values)!=len(r.Params){return nil,fmt.Errorf("parameter count mismatch")}
  args:=[]string{r.Name};omitted:=false

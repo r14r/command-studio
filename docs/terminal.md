@@ -5,9 +5,9 @@ permalink: /terminal/
 
 ## Terminal interface
 ```bash
-just-wizard terminal --root examples/basic
-just-wizard options --icons
-just-wizard options --example
+command-studio terminal --root examples/basic
+command-studio options --icons
+command-studio options --example
 just -f examples/justfile options-books-by-nr
 ```
 {% include capture.html file="/assets/terminal/version.gif" alt="CLI version and supported icons" %}

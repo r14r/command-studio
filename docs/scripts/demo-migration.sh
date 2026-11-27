@@ -5,11 +5,11 @@ demo="$(mktemp -d)"
 trap 'rm -rf -- "$demo"' EXIT
 cp examples/legacy-inline/justfile "$demo/justfile"
 
-printf '\n$ just-wizard migrate --root DEMO --remove-inline\n'
-./dist/just-wizard migrate --root "$demo" --remove-inline
+printf '\n$ command-studio migrate --root DEMO --remove-inline\n'
+./dist/command-studio migrate --root "$demo" --remove-inline
 sleep 1
-printf '\n$ cat DEMO/wizard.justfile.yaml\n'
-cat "$demo/wizard.justfile.yaml"
+printf '\n$ cat DEMO/studio.justfile.yaml\n'
+cat "$demo/studio.justfile.yaml"
 sleep 1
-printf '\n$ just-wizard check --root DEMO\n'
-./dist/just-wizard check --root "$demo"
+printf '\n$ command-studio check --root DEMO\n'
+./dist/command-studio check --root "$demo"

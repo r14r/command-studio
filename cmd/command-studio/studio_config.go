@@ -2,7 +2,7 @@ package main
 
 import (
  "bufio"
- "github.com/r14r/just-wizard/internal/migration"
+ "github.com/r14r/command-studio/internal/migration"
  "flag"
  "fmt"
  "os"
@@ -10,40 +10,40 @@ import (
  "strings"
 
  "gopkg.in/yaml.v3"
- config "github.com/r14r/just-wizard/internal/config"
- "github.com/r14r/just-wizard/internal/registry"
- syncengine "github.com/r14r/just-wizard/internal/sync"
+ config "github.com/r14r/command-studio/internal/config"
+ "github.com/r14r/command-studio/internal/registry"
+ syncengine "github.com/r14r/command-studio/internal/sync"
 )
 
-var wizardConfigOverride string
+var studioConfigOverride string
 
-type wizardParam = config.Parameter
-type wizardRecipe = config.Recipe
-type wizardGroup = config.Group
-type wizardConfig = config.Config
+type studioParam = config.Parameter
+type studioRecipe = config.Recipe
+type studioGroup = config.Group
+type studioConfig = config.Config
 func ptr[T any](v T)*T{return &v}
 func configPath(root,jf string) string {
- if wizardConfigOverride=="" {return config.ExistingPath(jf)}
- if filepath.IsAbs(wizardConfigOverride){return wizardConfigOverride}
- return filepath.Join(root,wizardConfigOverride)
+ if studioConfigOverride=="" {return config.ExistingPath(jf)}
+ if filepath.IsAbs(studioConfigOverride){return studioConfigOverride}
+ return filepath.Join(root,studioConfigOverride)
 }
-func readWizardConfig(path string)(*wizardConfig,error){return config.Read(path)}
-func overlayParam(u uiParam,p wizardParam)uiParam{return registry.OverlayParam(u,p)}
-func overlayRecipe(r recipe,m wizardRecipe)recipe{return registry.OverlayRecipe(r,m)}
-func applyWizardConfig(rs []recipe,c *wizardConfig)[]recipe{return registry.Apply(rs,c)}
-func exportParam(p parameter)wizardParam{return syncengine.ExportParam(p)}
-func exportRecipe(r recipe)wizardRecipe{return syncengine.ExportRecipe(r)}
-func validVirtual(r recipe,p wizardParam)bool{return syncengine.ValidVirtual(r,p)}
-func reconcileWizard(c *wizardConfig,rs []recipe,prune bool)([]string,[]string){return syncengine.Reconcile(c,rs,prune)}
-func validateWizard(c *wizardConfig,rs []recipe)[]string{return registry.Validate(c,rs)}
-func atomicWizardWrite(path string,data []byte,mode os.FileMode)error{return config.WriteAtomic(path,data,mode)}
-func runWizardConfig(command string,args []string)error{
+func readStudioConfig(path string)(*studioConfig,error){return config.Read(path)}
+func overlayParam(u uiParam,p studioParam)uiParam{return registry.OverlayParam(u,p)}
+func overlayRecipe(r recipe,m studioRecipe)recipe{return registry.OverlayRecipe(r,m)}
+func applyStudioConfig(rs []recipe,c *studioConfig)[]recipe{return registry.Apply(rs,c)}
+func exportParam(p parameter)studioParam{return syncengine.ExportParam(p)}
+func exportRecipe(r recipe)studioRecipe{return syncengine.ExportRecipe(r)}
+func validVirtual(r recipe,p studioParam)bool{return syncengine.ValidVirtual(r,p)}
+func reconcileStudio(c *studioConfig,rs []recipe,prune bool)([]string,[]string){return syncengine.Reconcile(c,rs,prune)}
+func validateStudio(c *studioConfig,rs []recipe)[]string{return registry.Validate(c,rs)}
+func atomicStudioWrite(path string,data []byte,mode os.FileMode)error{return config.WriteAtomic(path,data,mode)}
+func runStudioConfig(command string,args []string)error{
  fs:=flag.NewFlagSet(command,flag.ContinueOnError)
  root:=fs.String("root",".","project directory");file:=fs.String("justfile","","explicit justfile");fs.StringVar(file,"f","","alias for --justfile")
- fs.StringVar(&wizardConfigOverride,"config","","explicit wizard configuration")
+ fs.StringVar(&studioConfigOverride,"config","","explicit studio configuration")
  debug:=fs.Bool("debug",false,"trace discovery");dry:=fs.Bool("dry-run",false,"preview without writing")
  interactive:=fs.Bool("interactive",false,"confirm proposed synchronization before writing");prune:=fs.Bool("prune",false,"remove stale entries");strict:=fs.Bool("strict",false,"fail on unresolved issues")
- force:=fs.Bool("force",false,"replace existing wizard configuration");remove:=fs.Bool("remove-inline",false,"remove migrated annotations");backup:=fs.Bool("backup",false,"back up Justfile before removal")
+ force:=fs.Bool("force",false,"replace existing studio configuration");remove:=fs.Bool("remove-inline",false,"remove migrated annotations");backup:=fs.Bool("backup",false,"back up Justfile before removal")
  if e:=fs.Parse(args);e!=nil{if e==flag.ErrHelp{return nil};return e};if fs.NArg()!=0{return fmt.Errorf("unexpected argument: %s",fs.Arg(0))}
  if *prune&&command!="sync"{return fmt.Errorf("--prune requires sync")}
  if (*remove||*backup||*force)&&command!="migrate"{return fmt.Errorf("migration flags require migrate")}
@@ -51,20 +51,20 @@ func runWizardConfig(command string,args []string)error{
  debugEnabled=*debug
  dir,jf,rs,e:=loadNativeProject(*root,*file);if e!=nil{return e}
  source,e:=migration.Capture(jf);if e!=nil{return e}
- path:=configPath(dir,jf);if command=="migrate"&&wizardConfigOverride==""&&path==jf+".wizard"{path=config.DefaultPath(jf)};if filepath.Clean(path)==filepath.Clean(jf){return fmt.Errorf("configuration cannot be the Justfile")}
+ path:=configPath(dir,jf);if command=="migrate"&&studioConfigOverride==""&&path==jf+".studio"{path=config.DefaultPath(jf)};if filepath.Clean(path)==filepath.Clean(jf){return fmt.Errorf("configuration cannot be the Justfile")}
  if fi,e:=os.Stat(path);e==nil{if ji,e:=os.Stat(jf);e==nil&&os.SameFile(fi,ji){return fmt.Errorf("configuration cannot refer to the Justfile")}}
  if *remove{if fi,e:=os.Lstat(jf);e!=nil{return e}else if fi.Mode()&os.ModeSymlink!=0{return fmt.Errorf("refusing to remove annotations through a symlink")}}
  sidecar,e:=migration.Capture(path);if e!=nil{return e}
- c,e:=readWizardConfig(path);if e!=nil{return e}
- if command=="migrate"&&c==nil&&wizardConfigOverride==""&&path!=jf+".wizard"&&!*force{c,e=readWizardConfig(jf+".wizard");if e!=nil{return e}}
+ c,e:=readStudioConfig(path);if e!=nil{return e}
+ if command=="migrate"&&c==nil&&studioConfigOverride==""&&path!=jf+".studio"&&!*force{c,e=readStudioConfig(jf+".studio");if e!=nil{return e}}
  debugLog("config command=%s path=%q existing=%v",command,path,sidecar.Exists)
  if command=="check"&&c==nil{return fmt.Errorf("missing %s; run migrate",path)}
  if command=="migrate"&&sidecar.Exists&&!*force{return fmt.Errorf("%s exists; use sync or --force",path)}
- if c==nil||*force{c=&wizardConfig{Version:1,Groups:map[string]wizardGroup{},Recipes:map[string]wizardRecipe{}}}
+ if c==nil||*force{c=&studioConfig{Version:1,Groups:map[string]studioGroup{},Recipes:map[string]studioRecipe{}}}
  var accept func(string)bool
  if *interactive&&!*dry{reader:=bufio.NewReader(os.Stdin);accept=func(change string)bool{fmt.Printf("%s [y/N] ",change);answer,e:=reader.ReadString('\n');return e==nil&&strings.EqualFold(strings.TrimSpace(answer),"y")}}
  changes,issues:=syncengine.ReconcileWith(c,rs,*prune&&command!="check",accept)
- semantic:=validateWizard(c,rs);issues=append(issues,semantic...)
+ semantic:=validateStudio(c,rs);issues=append(issues,semantic...)
  debugLog("config reconciliation changes=%d issues=%d",len(changes),len(issues))
  for _,s:=range changes{fmt.Println(s)};for _,s:=range issues{fmt.Println("[WARN]",s)}
  if command=="check"{if len(changes)+len(issues)>0{return fmt.Errorf("configuration is not synchronized or invalid")};fmt.Println("[OK]",path);return nil}

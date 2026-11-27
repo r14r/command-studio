@@ -19,7 +19,7 @@ func TestMigrateSource(t *testing.T){
 func TestRecipeIconInference(t *testing.T){
  cases:=[]struct{r recipe;want string}{
   {recipe{Name:"build-terminal",Group:"Application"},"hammer"},
-  {recipe{Name:"wizard-terminal"},"terminal"},
+  {recipe{Name:"studio-terminal"},"terminal"},
   {recipe{Name:"web::test_api"},"flask-conical"},
   {recipe{Name:"bootstrap"},"package"},
   {recipe{Name:"ci-desktop"},"clipboard-check"},
@@ -28,7 +28,7 @@ func TestRecipeIconInference(t *testing.T){
   {recipe{Name:"install-terminal"},"download"},
   {recipe{Name:"publish"},"upload"},
   {recipe{Name:"version"},"tag"},
-  {recipe{Name:"wizard"},"monitor"},
+  {recipe{Name:"studio"},"monitor"},
   {recipe{Name:"default"},"list"},
   {recipe{Name:"configure"},"settings"},
   {recipe{Name:"stop"},"square"},

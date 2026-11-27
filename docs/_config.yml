@@ -1,12 +1,12 @@
-title: Just Wizard
+title: Command Studio
 description: Local command and workflow studio
 url: "https://r14r.github.io"
-baseurl: "/just-wizard"
+baseurl: "/command-studio"
 project:
-  name: Just Wizard
-  url: "https://r14r.github.io/just-wizard/"
+  name: Command Studio
+  url: "https://r14r.github.io/command-studio/"
 author:
-  name: Just Wizard
+  name: Command Studio
 theme: minimal-mistakes-jekyll
 minimal_mistakes_skin: default
 locale: en

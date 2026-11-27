@@ -1,5 +1,5 @@
 package main
-import("fmt";"os";"github.com/r14r/just-wizard/internal/model";"github.com/r14r/just-wizard/internal/migration";"github.com/r14r/just-wizard/internal/resolver")
+import("fmt";"os";"github.com/r14r/command-studio/internal/model";"github.com/r14r/command-studio/internal/migration";"github.com/r14r/command-studio/internal/resolver")
 type uiParam = model.UIParam
 var validUIFlag=model.ValidUIFlag
 func applyMetadata(rs []recipe,data []byte)[]recipe{return migration.ApplyMetadata(rs,data)}
@@ -13,7 +13,7 @@ func dispatchMigration()bool{
  if os.Args[1]=="serve"{if err:=runWeb(os.Args[2:]);err!=nil{fmt.Fprintln(os.Stderr,err);os.Exit(1)};return true}
  if os.Args[1]=="options"{if err:=runOptions(os.Args[2:]);err!=nil{fmt.Fprintln(os.Stderr,"options:",err);os.Exit(1)};return true}
  if os.Args[1]!="migrate"&&os.Args[1]!="sync"&&os.Args[1]!="check"{return false}
- if err:=runWizardConfig(os.Args[1],os.Args[2:]);err!=nil{fmt.Fprintln(os.Stderr,os.Args[1]+":",err);os.Exit(1)}
+ if err:=runStudioConfig(os.Args[1],os.Args[2:]);err!=nil{fmt.Fprintln(os.Stderr,os.Args[1]+":",err);os.Exit(1)}
  return true
 }
 

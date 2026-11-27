@@ -5,10 +5,10 @@ permalink: /cli/
 
 ## Launcher
 ```bash
-just-wizard --root /path/to/project --port 8080
-just-wizard serve -f examples/justfile --port 8080
-just-wizard terminal --root examples/basic
-just-wizard version
+command-studio --root /path/to/project --port 8080
+command-studio serve -f examples/justfile --port 8080
+command-studio terminal --root examples/basic
+command-studio version
 ```
 
 | Command | Function |

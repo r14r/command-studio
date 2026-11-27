@@ -1,5 +1,5 @@
 package migration
-import("bytes";"context";"fmt";"os";"os/exec";"path/filepath";"time";"github.com/r14r/just-wizard/internal/config";"github.com/r14r/just-wizard/internal/model")
+import("bytes";"context";"fmt";"os";"os/exec";"path/filepath";"time";"github.com/r14r/command-studio/internal/config";"github.com/r14r/command-studio/internal/model")
 type Snapshot struct{ Data []byte; Mode os.FileMode; Exists bool }
 func Capture(path string)(Snapshot,error){
  info,e:=os.Lstat(path);if os.IsNotExist(e){return Snapshot{},nil};if e!=nil{return Snapshot{},e}
@@ -22,7 +22,7 @@ func Save(path string,old Snapshot,data []byte)error{
 }
 func Prepare(root,jf string,old Snapshot,rs []model.Recipe)([]byte,error){
  updated,e:=Strip(old.Data,rs);if e!=nil{return nil,e}
- tmp,e:=os.CreateTemp(filepath.Dir(jf),".wizard-validate-*");if e!=nil{return nil,e};defer os.Remove(tmp.Name())
+ tmp,e:=os.CreateTemp(filepath.Dir(jf),".studio-validate-*");if e!=nil{return nil,e};defer os.Remove(tmp.Name())
  _,e=tmp.Write(updated);ce:=tmp.Close();if e!=nil{return nil,e};if ce!=nil{return nil,ce}
  ctx,cancel:=context.WithTimeout(context.Background(),15*time.Second);defer cancel()
  cmd:=exec.CommandContext(ctx,"just","--justfile",tmp.Name(),"--working-directory",root,"--dump","--dump-format","json");cmd.Dir=root

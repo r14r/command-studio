@@ -1,6 +1,6 @@
-# Just Wizard example: static and dynamic select options.
+# Command Studio example: static and dynamic select options.
 # Run: just --justfile examples/justfile --list
-# UI:  just-wizard --root examples
+# UI:  command-studio --root examples
 
 set shell := ["bash", "-cu"]
 

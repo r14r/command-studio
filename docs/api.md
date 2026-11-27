@@ -25,10 +25,10 @@ Run the universal example before trying:
 curl -s http://127.0.0.1:8080/api/workflows
 curl -s -X POST http://127.0.0.1:8080/api/run \
   -H 'Content-Type: application/json' \
-  -H 'X-Wizard-Request: 1' \
+  -H 'X-Studio-Request: 1' \
   -d '{"id":"complete-book","workflow":true,"confirmed":true,"values":{"book":"26","engine":"local","model":"sdxl"}}'
 ```
-The API returns a run ID; poll /api/run?id=ID. POST requests require the Wizard header. The confirmation boolean remains part of the API contract, although Run no longer displays a dialog.
+The API returns a run ID; poll /api/run?id=ID. POST requests require the Studio header. The confirmation boolean remains part of the API contract, although Run no longer displays a dialog.
 {% include capture.html file="/assets/terminal/api.gif" alt="API workflow execution" %}
 
 ## Live execution stream

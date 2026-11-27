@@ -1,5 +1,5 @@
 package webui
-import("context";"encoding/json";"gopkg.in/yaml.v3";"crypto/sha256";"database/sql";"fmt";"os/exec";"net/http";"net/url";"io";"sort";"strings";"sync";"time";"github.com/r14r/just-wizard/internal/application";"github.com/r14r/just-wizard/internal/executor")
+import("context";"encoding/json";"gopkg.in/yaml.v3";"crypto/sha256";"database/sql";"fmt";"os/exec";"net/http";"net/url";"io";"sort";"strings";"sync";"time";"github.com/r14r/command-studio/internal/application";"github.com/r14r/command-studio/internal/executor")
 type StepResult struct{ID string `json:"id"`;Status string `json:"status"`;Error string `json:"error,omitempty"`;Attempts int `json:"attempts"`;Duration float64 `json:"duration"`;Progress *Progress `json:"progress,omitempty"`}
 type Run struct{ID string `json:"id"`;Target string `json:"target"`;Workflow bool `json:"workflow"`;Status string `json:"status"`;Started time.Time `json:"started"`;Finished *time.Time `json:"finished,omitempty"`;Steps []StepResult `json:"steps"`;Output string `json:"output"`;Error string `json:"error,omitempty"`;Values map[string]string `json:"-"`;Fingerprint string `json:"-"`;Definition string `json:"-"`;cancel context.CancelFunc;log *limitBuffer}
 type RunManager struct{mu sync.Mutex;runs map[string]*Run;active string;root string;db *sql.DB;initErr error; subscribers map[string]map[chan struct{}]struct{}}

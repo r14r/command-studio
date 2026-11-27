@@ -1,5 +1,5 @@
 package migration
-import("fmt";"bytes";"regexp";"sort";"strings";"github.com/r14r/just-wizard/internal/model";"github.com/r14r/just-wizard/internal/resolver";"github.com/r14r/just-wizard/internal/executor")
+import("fmt";"bytes";"regexp";"sort";"strings";"github.com/r14r/command-studio/internal/model";"github.com/r14r/command-studio/internal/resolver";"github.com/r14r/command-studio/internal/executor")
 type uiMetadata struct {
  Group, Label, Description, Icon string
  Confirm bool

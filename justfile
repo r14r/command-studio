@@ -1,4 +1,4 @@
-# Just Wizard – local Go and Nuxt UI application.
+# Command Studio – local Go and Nuxt UI application.
 set shell := ["bash", "-cu"]
 
 default:
@@ -35,7 +35,7 @@ build: build-web
 # Compile the terminal-only application (no frontend build).
 build-terminal: bootstrap
     mkdir -p dist
-    go build -ldflags "-X main.buildVersion=$(cat VERSION)" -o dist/just-wizard-terminal ./cmd/just-wizard
+    go build -ldflags "-X main.buildVersion=$(cat VERSION)" -o dist/command-studio-terminal ./cmd/command-studio
 
 # Run core tests without graphics dependencies.
 test: bootstrap
@@ -47,49 +47,49 @@ test-desktop: test
 # Compatibility alias for full web checks.
 ci-desktop: ci build-web
 
-# Launch the embedded web Wizard for a project.
-wizard root=".": build-web
-    ./dist/just-wizard serve --root {{quote(root)}}
+# Launch the embedded web Studio for a project.
+studio root=".": build-web
+    ./dist/command-studio serve --root {{quote(root)}}
 
 # Launch the original terminal interface.
 terminal root=".": build-terminal
-    ./dist/just-wizard-terminal terminal --root {{quote(root)}}
+    ./dist/command-studio-terminal terminal --root {{quote(root)}}
 
 # Compatibility command matching the Adventskalender project.
-wizard-terminal root=".":
+studio-terminal root=".":
     just terminal {{quote(root)}}
 
 # Install the native executable into /usr/local/bin.
 install: build
     sudo mkdir -p /usr/local/bin
-    sudo install -m 0755 dist/just-wizard /usr/local/bin/just-wizard
-    @echo "Installed: /usr/local/bin/just-wizard"
+    sudo install -m 0755 dist/command-studio /usr/local/bin/command-studio
+    @echo "Installed: /usr/local/bin/command-studio"
 
 # Install the terminal-only executable alongside the desktop application.
 install-terminal: build-terminal
     sudo mkdir -p /usr/local/bin
-    sudo install -m 0755 dist/just-wizard-terminal /usr/local/bin/just-wizard-terminal
-    @echo "Installed: /usr/local/bin/just-wizard-terminal"
+    sudo install -m 0755 dist/command-studio-terminal /usr/local/bin/command-studio-terminal
+    @echo "Installed: /usr/local/bin/command-studio-terminal"
 
 # Remove generated local binaries only.
 clean:
     rm -rf dist internal/webui/public
 
-# Create external Wizard configuration for a project.
+# Create external Studio configuration for a project.
 migrate root=".": build-terminal
-    ./dist/just-wizard-terminal migrate --root {{quote(root)}}
+    ./dist/command-studio-terminal migrate --root {{quote(root)}}
 
-# Synchronize the external Wizard configuration.
-wizard-sync: build-terminal
-    ./dist/just-wizard-terminal sync
+# Synchronize the external Studio configuration.
+studio-sync: build-terminal
+    ./dist/command-studio-terminal sync
 
-# Check the external Wizard configuration.
-wizard-check: build-terminal
-    ./dist/just-wizard-terminal check
+# Check the external Studio configuration.
+studio-check: build-terminal
+    ./dist/command-studio-terminal check
 
 # Run integration tests with a real Just executable.
 test-integration: bootstrap
-    WIZARD_REQUIRE_JUST=1 go test -count=1 -run TestIntegration ./cmd/just-wizard
+    STUDIO_REQUIRE_JUST=1 go test -count=1 -run TestIntegration ./cmd/command-studio
 
 # Build the web frontend and local Go server (no Fyne/CGO).
 build-web: bootstrap
@@ -98,11 +98,11 @@ build-web: bootstrap
     rm -rf internal/webui/public
     mkdir -p internal/webui/public dist
     cp -R frontend/dist/. internal/webui/public/
-    CGO_ENABLED=0 go build -tags embedded_ui -ldflags "-X main.buildVersion=$(cat VERSION)" -o dist/just-wizard ./cmd/just-wizard
+    CGO_ENABLED=0 go build -tags embedded_ui -ldflags "-X main.buildVersion=$(cat VERSION)" -o dist/command-studio ./cmd/command-studio
 
 # Start the local web application.
 web root="." port="8080": build-web
-    ./dist/just-wizard serve --root {{quote(root)}} --port {{port}}
+    ./dist/command-studio serve --root {{quote(root)}} --port {{port}}
 
 # Install Jekyll documentation dependencies.
 docs-bootstrap:
@@ -129,7 +129,7 @@ docs-vhs: build-web
 
 # Record VHS tapes using an already built standalone binary.
 docs-vhs-record:
-    test -x dist/just-wizard
+    test -x dist/command-studio
     mkdir -p docs/assets/terminal
     for tape in docs/tapes/*.tape; do vhs "$tape" || exit 1; done
 
@@ -156,11 +156,11 @@ demo-workflow port="8080":
 demo-parameter port="8080":
     just web examples/parameter {{quote(port)}}
 
-# Print a reusable ChatGPT prompt for generating project-specific Wizard metadata.
-prompt-wizard:
-    @cat prompts/wizard-config.md
+# Print a reusable ChatGPT prompt for generating project-specific Studio metadata.
+prompt-studio:
+    @cat prompts/studio-config.md
     @printf '\n```json\n'
-    @cat schemas/wizard.schema.json
+    @cat schemas/studio.schema.json
     @printf '\n```\n'
 
 # Reject tracked symbolic links with absolute targets before packaging.

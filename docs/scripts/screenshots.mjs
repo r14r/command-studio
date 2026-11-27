@@ -6,7 +6,7 @@ import { resolve } from 'node:path'
 const repo=resolve(import.meta.dirname,'../..')
 const out=resolve(repo,'docs/assets/screenshots')
 await mkdir(out,{recursive:true})
-const temp=await mkdtemp(resolve(tmpdir(),'wizard-docs-'))
+const temp=await mkdtemp(resolve(tmpdir(),'studio-docs-'))
 const browser=await chromium.launch()
 const page=await browser.newPage({viewport:{width:1440,height:1000},colorScheme:'light'})
 const children=[]
@@ -14,7 +14,7 @@ const shot=async name=>page.screenshot({path:resolve(out,name+'.png'),fullPage:t
 async function open(example,port){
  const root=resolve(temp,example)
  await cp(resolve(repo,'examples',example),root,{recursive:true})
- const child=spawn(resolve(repo,'dist/just-wizard'),['serve','--root',root,'--port',String(port)],{stdio:'inherit'})
+ const child=spawn(resolve(repo,'dist/command-studio'),['serve','--root',root,'--port',String(port)],{stdio:'inherit'})
  children.push(child)
  let ready=false
  for(let i=0;i<80;i++){if(child.exitCode!==null)throw Error('server exited');try{if((await fetch('http://127.0.0.1:'+port+'/api/commands')).ok){ready=true;break}}catch{}await new Promise(r=>setTimeout(r,250))}
@@ -43,7 +43,7 @@ try{
  await page.getByText(/complete-book · success/).waitFor()
  await shot('history')
  await page.getByRole('button',{name:'Explorer',exact:true}).click()
- await page.getByRole('button',{name:'wizard.yaml',exact:true}).click()
+ await page.getByRole('button',{name:'studio.yaml',exact:true}).click()
  await page.locator('textarea').waitFor()
  await shot('explorer')
 }finally{await browser.close();for(const child of children)child.kill();await rm(temp,{recursive:true,force:true})}

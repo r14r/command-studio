@@ -1,4 +1,4 @@
-module github.com/r14r/just-wizard
+module github.com/r14r/command-studio
 
 go 1.23
 

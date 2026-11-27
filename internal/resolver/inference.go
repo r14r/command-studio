@@ -1,12 +1,12 @@
 package resolver
-import("strings";"github.com/r14r/just-wizard/internal/model")
+import("strings";"github.com/r14r/command-studio/internal/model")
 func Group(n string)string{
  switch strings.Split(n,"-")[0]{
  case "build","compile","make":return "Build"
  case "test","ci","check","lint","verify","validate","doctor":return "Development"
  case "clean","remove","delete","uninstall","migrate","repair":return "Maintenance"
  case "install","bootstrap","setup","init":return "Setup"
- case "wizard","terminal","run","serve","preview":return "Application"
+ case "studio","terminal","run","serve","preview":return "Application"
  case "package","release","deploy","publish","export":return "Publishing"
  case "default","help","list","version","show":return "Information"
  };return "Other"

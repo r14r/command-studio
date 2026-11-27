@@ -6,7 +6,7 @@ permalink: /book-pipeline/
 ## Runnable demo
 ```bash
 just build-web
-./dist/just-wizard serve --root examples/universal --port 8080
+./dist/command-studio serve --root examples/universal --port 8080
 ```
 Choose Build complete book (demo). Set book 26, engine local and model sdxl. Click Run. The three Python commands simulate prompt generation, images and book building.
 {% include capture.html file="/assets/screenshots/workflow.png" alt="Book pipeline parameters" %}

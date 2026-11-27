@@ -4,4 +4,4 @@ package main
 // building both desktop and terminal binaries through the Justfile.
 var buildVersion = "dev"
 
-func versionString() string { return "just-wizard " + buildVersion }
+func versionString() string { return "command-studio " + buildVersion }

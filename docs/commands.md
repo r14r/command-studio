@@ -20,7 +20,7 @@ commands:
     parameters:
       - name: name
         type: select
-        options: [World, Wizard]
+        options: [World, Studio]
         default: World
 ```
 Arguments are passed as arrays without implicit shell execution. Parameter substitution occupies one whole argument. Optional arguments are not automatically omitted.
@@ -44,7 +44,7 @@ commands:
         type: number
         default: "100"
 ```
-Place these mappings in version-2 wizard.yaml or an imported fragment. Use a project with compose.yaml.
+Place these mappings in version-2 studio.yaml or an imported fragment. Use a project with compose.yaml.
 
 ## IDs
 Just IDs are just:<recipe>; explicit commands use map keys; discovered commands use <application>:<command>. Workflows reference IDs.

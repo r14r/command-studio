@@ -29,3 +29,16 @@ The optional Ollama and OpenAI-compatible providers require numeric loopback end
 AI classifies eligible recipes in batches, with compact inventory context, validates exact IDs, groups, labels and icons, and leaves arguments and parameter definitions intact. New recipes are classified by default; --regroup explicitly allows changing existing metadata. Invalid inference results fall back to rules for automatic AI, while explicit --ai reports an error. Subgroups are represented as Group / Subgroup and rendered as nested navigation. AI is disabled initially.
 
 No fine-tuned model is provided yet. Runtime compatibility and latency must be tested on the target machine. The admin interface uses embedded HTML and requires no separate frontend build.
+
+## Intel macOS startup errors
+
+Managed inference requests CPU-only execution with --device none and --n-gpu-layers 0. Use a recent runtime supporting these options, or build a compatible llama.cpp revision with Metal disabled. A Metal-enabled executable may fail during initialization even without GPU offload.
+
+For a local CPU-only build from a compatible llama.cpp source checkout:
+
+```bash
+cmake -S . -B build-cpu -DCMAKE_BUILD_TYPE=Release -DGGML_METAL=OFF -DGGML_NATIVE=ON -DBUILD_SHARED_LIBS=OFF -DCMAKE_OSX_DEPLOYMENT_TARGET=12.0
+cmake --build build-cpu --target llama-server -j 4
+```
+
+Set the absolute path to build-cpu/bin/llama-server in administration. This is a build recipe, not a guarantee that every upstream revision supports macOS 12. Startup failures now report bounded runtime output with the generated API key redacted.

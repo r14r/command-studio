@@ -3,6 +3,8 @@ import("context";"fmt";"os/exec";"regexp";"strings";"time";"github.com/r14r/comm
 // Source recipes are deliberately limited to options-* commands. These are
 // regular Just recipes in the current project and should be trusted just as
 // ordinary project commands are. No shell is involved in command execution.
+const DefaultSourceTimeout = 30*time.Second
+
 var SourceNamePattern=regexp.MustCompile(`^options-[a-z0-9][a-z0-9-]*$`)
 
 func Resolve(r model.Recipe,root,justfile string,all []model.Recipe,log func(string,...any),output func(string,[]byte))(model.Recipe,error){
@@ -32,17 +34,21 @@ func Resolve(r model.Recipe,root,justfile string,all []model.Recipe,log func(str
 func RunSource(root,justfile,source string,log func(string,...any),output func(string,[]byte))([]string,error){
  if log==nil{log=func(string,...any){}};if output==nil{output=func(string,[]byte){}}
  if !SourceNamePattern.MatchString(source){return nil,fmt.Errorf("invalid selector source %q",source)}
- ctx,cancel:=context.WithTimeout(context.Background(),8*time.Second)
+ return runSourceWithTimeout(root,justfile,source,log,output,DefaultSourceTimeout)
+}
+
+func runSourceWithTimeout(root,justfile,source string,log func(string,...any),output func(string,[]byte),timeout time.Duration)([]string,error){
+ ctx,cancel:=context.WithTimeout(context.Background(),timeout)
  defer cancel()
  // Do not use --quiet: Just suppresses recipe stdout as well as command echoes.
  // Source recipes need stdout to provide one selectable value per line.
  command:=executor.Command(ctx,root,justfile,source)
  command.Dir=root
- log("selector command=just --justfile %q --working-directory %q -- %s cwd=%q timeout=8s",justfile,root,source,root)
+ log("selector command=just --justfile %q --working-directory %q -- %s cwd=%q timeout=%s",justfile,root,source,root,timeout)
  out,err:=command.Output()
  log("selector exit source=%q err=%v stdoutBytes=%d",source,err,len(out))
  output("selector stdout",out)
- if ctx.Err()!=nil{return nil,fmt.Errorf("selector %s timed out: %w",source,ctx.Err())}
+ if ctx.Err()!=nil{return nil,fmt.Errorf("selector %s timed out after %s: %w (run the options recipe directly to diagnose)",source,timeout,ctx.Err())}
  if err!=nil{
   if e,ok:=err.(*exec.ExitError);ok{output("selector stderr",e.Stderr);return nil,fmt.Errorf("selector %s failed: %w: %s",source,err,strings.TrimSpace(string(e.Stderr)))}
   return nil,fmt.Errorf("selector %s failed: %w",source,err)

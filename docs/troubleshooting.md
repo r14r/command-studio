@@ -10,7 +10,7 @@ Run just doctor, go mod tidy, just ci and just test-integration. Node and Go rel
 Run the options-* recipe directly. Check stdout, provider format, dependencies and configured IDs. Avoid extraneous logging on provider stdout.
 
 ## Invalid configuration
-Use command-studio check for the Just sidecar and inspect server startup errors for studio.yaml. Restart after edits.
+Use command-studio check for the unified configuration and inspect server startup errors for studio.yaml. Restart after edits.
 
 ## Resume rejected
 Re-enter identical parameter values. Older imported JSON history cannot reliably resume. External program or file changes are not fully fingerprinted.
@@ -21,3 +21,22 @@ Bind only to loopback; never expose this backend publicly. Run only trusted proj
 ## llama-server aborts before loading a model
 
 If dyld reports a missing libggml.0.dylib, repair Homebrew linkage or build an independent CPU runtime. See [AI administration]({{ '/ai/' | relative_url }}) for diagnostics and recovery commands.
+
+## Dynamic selector timeout
+
+On slower machines, concurrent Go package tests can delay launching even a small shell fixture. The default selector and command-provider timeout is now 30 seconds instead of 8. This does not retry or rerun a recipe automatically. Timeout errors include the selector name and deadline. To distinguish transient load from a broken provider, run:
+
+```bash
+go test ./src/cmd/command-studio -run '^TestDynamicSourceExecution$' -count=1 -v
+go test -p 1 ./...
+just ci
+```
+
+For a real project's selector, inspect stdout and runtime:
+
+```bash
+time just options-books-by-nr
+command-studio --debug --no-browser
+```
+
+Selectors must finish promptly and print one choice per line. The timeout remains bounded; long-running selectors should be optimized rather than used as generation jobs. On Unix, command-provider cancellation terminates the local process group. The original CI log establishes a timeout, not its underlying cause.

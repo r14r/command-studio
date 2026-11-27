@@ -53,3 +53,5 @@ JSON choices can be strings or objects:
 ```
 TTL is in seconds, 0 disables caching. Provider execution is bounded. Keep providers read-only and trusted.
 {% include capture.html file="/assets/screenshots/dependent-dropdown.png" alt="Model choices based on engine" %}
+
+Command providers and native Just selectors have a 30-second execution deadline. They should be read-only and return promptly; generation belongs in commands or workflows.

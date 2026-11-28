@@ -15,17 +15,20 @@ func(s *Server) process(ctx context.Context,item application.Command,values map[
  if item.Recipe!=nil{vs:=[]string{};for _,p:=range item.Recipe.Params{v,ok:=values[p.Name];if !ok{v=p.Initial()};vs=append(vs,v)};args,e:=executor.Arguments(*item.Recipe,vs);if e!=nil{return nil,e};return executor.Command(ctx,s.Root,s.Justfile,args...),nil}
  args,e:=s.Catalog.Arguments(item,values);if e!=nil{return nil,e};return executor.Process(ctx,s.Root,args[0],args[1:]...),nil
 }
-func(s *Server) start(target string,workflow bool,values map[string]string,confirmed bool,resume string)(string,error){
+func(s *Server) start(target string,workflow bool,values map[string]string,confirmed bool,resume string)(string,error){return s.startContext(context.Background(),target,workflow,values,confirmed,resume,nil)}
+func(s *Server) startContext(parent context.Context,target string,workflow bool,values map[string]string,confirmed bool,resume string,live io.Writer)(string,error){
+ if values==nil{values=map[string]string{}}
+ if e:=parent.Err();e!=nil{return "",e}
  if !confirmed{return "",fmt.Errorf("confirmation required")}
  var steps []application.Step;var layers [][]application.Step
- if workflow{w,ok:=s.Catalog.Workflows[target];if !ok{return "",fmt.Errorf("unknown workflow")};ps,e:=s.providers.Resolve(context.Background(),w.Parameters,values);if e!=nil{return "",e};for _,p:=range ps{v,ok:=values[p.Name];if !ok{v=p.Default;values[p.Name]=v};if p.Required&&v==""{return "",fmt.Errorf("%s is required",p.Name)};if p.Type=="select"&&v!=""{valid:=false;for _,o:=range p.Options{if o==v{valid=true}};if !valid{return "",fmt.Errorf("%s: invalid choice",p.Name)}}};steps=w.Steps;layers,e=application.Layers(w);if e!=nil{return "",e}
+ if workflow{w,ok:=s.Catalog.Workflows[target];if !ok{return "",fmt.Errorf("unknown workflow")};ps,e:=s.providers.Resolve(parent,w.Parameters,values);if e!=nil{return "",e};for _,p:=range ps{v,ok:=values[p.Name];if !ok{v=p.Default;values[p.Name]=v};if p.Required&&v==""{return "",fmt.Errorf("%s is required",p.Name)};if p.Type=="select"&&v!=""{valid:=false;for _,o:=range p.Options{if o==v{valid=true}};if !valid{return "",fmt.Errorf("%s: invalid choice",p.Name)}}};steps=w.Steps;layers,e=application.Layers(w);if e!=nil{return "",e}
  }else{if _,ok:=s.Catalog.Commands[target];!ok{return "",fmt.Errorf("unknown command")};steps=[]application.Step{{ID:"command",Command:target}};layers=[][]application.Step{steps}}
  m:=&s.manager;m.mu.Lock();defer m.mu.Unlock();if m.active!=""{return "",fmt.Errorf("another run is active")}
  if m.initErr!=nil{return "",m.initErr}
  definitionData,_:=yaml.Marshal(s.Catalog);definition:=fingerprint(string(definitionData));valueHash:=fingerprint(values)
  done:=map[string]bool{};if resume!=""{old,ok:=m.runs[resume];if !ok||old.Target!=target||!old.Workflow||old.Status=="running"||old.Status=="success"{return "",fmt.Errorf("invalid resume run")};if old.Fingerprint==""||old.Fingerprint!=valueHash||old.Definition!=definition{return "",fmt.Errorf("resume requires identical parameters and workflow definition")};for _,st:=range old.Steps{if st.Status=="success"||st.Status=="skipped"{done[st.ID]=true}}}
- ctx,cancel:=context.WithTimeout(context.Background(),2*time.Hour);id:=NewID();if id==""{cancel();return "",fmt.Errorf("cannot allocate run ID")}
- r:=&Run{ID:id,Target:target,Workflow:workflow,Status:"running",Started:time.Now(),Values:values,Fingerprint:valueHash,Definition:definition,cancel:cancel,log:&limitBuffer{limit:1024*1024}}
+ ctx,cancel:=context.WithTimeout(parent,2*time.Hour);id:=NewID();if id==""{cancel();return "",fmt.Errorf("cannot allocate run ID")}
+ r:=&Run{ID:id,Target:target,Workflow:workflow,Status:"running",Started:time.Now(),Values:values,Fingerprint:valueHash,Definition:definition,cancel:cancel,log:&limitBuffer{limit:1024*1024,live:live}}
  r.log.notify=func(){m.mu.Lock();defer m.mu.Unlock();m.notifyLocked(id)}
  for _,st:=range steps{status:="pending";if done[st.ID]{status="success"};r.Steps=append(r.Steps,StepResult{ID:st.ID,Status:status})};m.runs[id]=r;m.active=id;if e:=m.persist(r);e!=nil{delete(m.runs,id);m.active="";cancel();return "",e}
  go s.execute(ctx,r,layers,done)

@@ -33,3 +33,5 @@ Command Studio opens a separate browser window automatically. Use `--no-browser`
 Set `studio.title` in the project configuration to customize the web header and browser tab. Migration and sync fill missing titles from the project directory. Restart after changing the title.
 
 Both the project and admin launchers explicitly create a new Chromium window on macOS using AppleScript, with a CLI fallback. The admin Workflows view creates workflows for the selected project.
+
+Use `command-studio --list` and `command-studio --run <slug>` for headless execution. Project selection uses `--root` in the default CLI.

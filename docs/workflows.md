@@ -86,3 +86,7 @@ Open Workflows and load the project. The editor lists existing workflows and cre
 5. Save. The server validates command IDs, providers and dependencies, rejects stale revisions, and atomically updates the YAML mappings. Restart the project UI to load the new workflow.
 
 The initial editor creates workflows only; it does not edit/delete existing workflows or create new Just recipes. Dynamic providers are defined in studio.yaml, not inserted into the Justfile. Only zero-argument options-* recipes can be selected as dynamic sources; existing parameter definitions can reference other configured providers.
+
+## Run from the CLI
+
+Use `command-studio --root examples/workflow-complex --list` and `command-studio --root examples/workflow-complex --run workflow:complete-production --param book=26 --param publish=false`. The same workflow engine is used without a browser.

@@ -6,7 +6,7 @@ permalink: /cli/
 ```bash
 command-studio help
 command-studio serve --help
-command-studio -r /path/to/project -p 8080
+command-studio --root /path/to/project -p 8080
 command-studio serve -f examples/justfile
 command-studio terminal -r examples/basic
 command-studio version
@@ -17,7 +17,7 @@ command-studio version
 | -c, --config | Configuration path (default studio.yaml) |
 | -f, --file, --justfile | Justfile path |
 | -p, --port | Local web port (8080) |
-| -r, --root | Project directory (.) |
+| --root | Project directory (.) |
 | -s, --static | External frontend assets |
 | --no-browser | Disable automatic browser window (serve and admin) |
 | -h, --help | Help |
@@ -35,7 +35,7 @@ Starting command-studio or command-studio admin automatically opens a new browse
 ```bash
 command-studio
 command-studio admin
-command-studio -r examples/basic -p 9090
+command-studio --root examples/basic -p 9090
 command-studio serve --no-browser
 command-studio admin --no-browser
 ```
@@ -53,3 +53,18 @@ command-studio admin --no-browser
 ```
 
 Admin uses the current directory unless --root is supplied. The Workflows view edits that project's studio.yaml. AI settings remain installation-wide. Both project UI and admin request a new browser window after binding; macOS Chromium browsers use AppleScript to explicitly create a window, with a new-window CLI fallback. macOS may request Automation permission.
+
+## Headless command and workflow execution
+
+```bash
+command-studio -l
+command-studio --list
+command-studio -r 3
+command-studio --run build
+command-studio --run just:build
+command-studio --run workflow:complete-production --root examples/workflow-complex -P book=26 -P publish=false
+```
+
+The list includes deterministic one-based numbers, qualified slugs and descriptions. Commands are sorted by group and ID, then workflows by ID. Numbers may change after configuration edits. Use qualified slugs for automation or when a bare name is ambiguous.
+
+The short option -r now means --run in the default/serve CLI. Use --root for project selection. Subcommands such as admin, migrate and sync retain their own -r root alias. Repeat --param or -P with name=value pairs. Explicit CLI execution is treated as confirmation; no interactive prompt or browser is opened. Existing execution logic handles workflow layers, retries, conditions, providers, logs and history. Ctrl-C cancels execution. Failed runs exit nonzero. Commands and workflows are trusted local configuration.

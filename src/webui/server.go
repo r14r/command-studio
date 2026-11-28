@@ -33,8 +33,8 @@ func(s *Server)Handler(static string)http.Handler{
   w.Header().Set("X-Content-Type-Options","nosniff");mux.ServeHTTP(w,r)
  })
 }
-type limitBuffer struct{mu sync.Mutex;b strings.Builder;limit int;truncated bool;notify func()}
-func(b *limitBuffer)Write(p []byte)(int,error){b.mu.Lock();n:=len(p);left:=b.limit-b.b.Len();changed:=left>0&&n>0||!b.truncated&&left<n;if left<n{b.truncated=true;if left<0{left=0};p=p[:left]};b.b.Write(p);b.mu.Unlock();if changed&&b.notify!=nil{b.notify()};return n,nil}
+type limitBuffer struct{mu sync.Mutex;b strings.Builder;limit int;truncated bool;notify func();live io.Writer}
+func(b *limitBuffer)Write(p []byte)(int,error){b.mu.Lock();n:=len(p);if b.live!=nil{_,_=b.live.Write(p)};left:=b.limit-b.b.Len();changed:=left>0&&n>0||!b.truncated&&left<n;if left<n{b.truncated=true;if left<0{left=0};p=p[:left]};b.b.Write(p);b.mu.Unlock();if changed&&b.notify!=nil{b.notify()};return n,nil}
 func(b *limitBuffer)String()string{b.mu.Lock();defer b.mu.Unlock();s:=b.b.String();if b.truncated{s+="\n[output truncated]"};return s}
 var _ io.Writer=(*limitBuffer)(nil)
 func(s *Server)Serve(port int,static string,openBrowser ...bool)error{

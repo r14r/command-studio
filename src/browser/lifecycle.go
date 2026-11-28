@@ -79,11 +79,14 @@ func watchWindow(ctx context.Context,probe func(context.Context)(bool,error),int
 // deliberately does not install a window watcher.
 func ServeWindow(server *http.Server,listener net.Listener,open bool,beforeStop func())error{
  ctx,cancel:=context.WithCancel(context.Background());defer cancel()
+ // Cancel in-flight request contexts as soon as the tracked window closes.
+ server.BaseContext=func(net.Listener)context.Context{return ctx}
  if open{go func(){
   e:=TrackWindow(ctx,"http://"+listener.Addr().String())
   if ctx.Err()!=nil{return}
   if e!=nil{fmt.Println("Browser:",e);return}
   fmt.Println("Browser window closed. Stopping Command Studio...")
+  cancel()
   if beforeStop!=nil{beforeStop()}
   shutdown,stop:=context.WithTimeout(context.Background(),5*time.Second);defer stop()
   if e:=server.Shutdown(shutdown);e!=nil{_ = server.Close()}

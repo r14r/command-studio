@@ -58,3 +58,12 @@ func(s *Server) runHTTP(ctx context.Context,item application.Command,values map[
  var body io.Reader;if item.HTTP.Body&&effective["body"]!=""{if !json.Valid([]byte(effective["body"])){return fmt.Errorf("invalid JSON request body")};body=strings.NewReader(effective["body"]);headers.Set("Content-Type","application/json")}
  req,e:=http.NewRequestWithContext(ctx,item.HTTP.Method,u.String(),body);if e!=nil{return e};req.Header=headers;client:=&http.Client{Timeout:30*time.Second,CheckRedirect:func(*http.Request,[]*http.Request)error{return http.ErrUseLastResponse}};resp,e:=client.Do(req);if e!=nil{return e};defer resp.Body.Close();fmt.Fprintln(out,resp.Status);_,e=io.Copy(out,io.LimitReader(resp.Body,1024*1024));if e!=nil{return e};if resp.StatusCode>=300{return fmt.Errorf("HTTP %s",resp.Status)};return nil
 }
+
+
+// Cancel the owned active run and wait for its terminal state and history write.
+func(m *RunManager)cancelAndWait(){
+ m.mu.Lock();id:=m.active;if r:=m.runs[id];r!=nil&&r.cancel!=nil{r.cancel()};m.mu.Unlock()
+ deadline:=time.NewTimer(10*time.Second);defer deadline.Stop()
+ tick:=time.NewTicker(50*time.Millisecond);defer tick.Stop()
+ for{m.mu.Lock();active:=m.active!="";m.mu.Unlock();if !active{return};select{case <-deadline.C:return;case <-tick.C:}}
+}

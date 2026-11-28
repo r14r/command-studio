@@ -110,3 +110,5 @@ The administration command opens a new browser window automatically. Use `comman
 See [Embedded Go inference]({{ '/ai-embedded/' | relative_url }}) for the proposed server-free provider and specialist model roadmap. Version 0.7.6 provides an experimental opt-in embedded provider. Training remains planned.
 
 Administration now also includes a project-scoped Workflows view. See [Workflows]({{ '/workflows/' | relative_url }}). The AI settings remain global.
+
+Closing the tracked macOS Chromium administration window cancels an active model download and stops the admin server. Other browsers and headless sessions retain manual Ctrl-C shutdown.

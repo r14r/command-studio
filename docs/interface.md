@@ -39,3 +39,7 @@ Set `studio.title` in the project configuration to customize the web header and 
 Both the project and admin launchers explicitly create a new Chromium window on macOS using AppleScript, with a CLI fallback. The admin Workflows view creates workflows for the selected project.
 
 Use `command-studio --list` and `command-studio --run <slug>` for headless execution. Project selection uses `--root` in the default CLI.
+
+## Closing the application
+
+On macOS Chrome, Chromium, Edge and Brave, closing the specific window launched by Command Studio cancels active owned runs and stops the server. Reloading the page does not stop it. Other browser windows are unaffected. If automation is unavailable or a different browser is used, stop with Ctrl-C. Use `--no-browser` for an independent server lifecycle.

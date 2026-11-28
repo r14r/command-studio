@@ -40,7 +40,7 @@ var _ io.Writer=(*limitBuffer)(nil)
 func(s *Server)Serve(port int,static string,openBrowser ...bool)error{
  if port<1||port>65535{return fmt.Errorf("invalid port")};if e:=validateFrontend(static);e!=nil{return e}
  address:=fmt.Sprintf("127.0.0.1:%d",port);fmt.Println("Command Studio: http://"+address)
- handler:=s.Handler(static);if s.manager.initErr!=nil{return s.manager.initErr};defer s.manager.db.Close();server:=&http.Server{Addr:address,Handler:handler,ReadHeaderTimeout:5*time.Second};listener,e:=net.Listen("tcp",address);if e!=nil{return e};defer listener.Close();if len(openBrowser)>0&&openBrowser[0]{go func(){if e:=browser.OpenWindow("http://"+address);e!=nil{fmt.Println("Browser:",e)}}()};return server.Serve(listener)
+ handler:=s.Handler(static);if s.manager.initErr!=nil{return s.manager.initErr};defer s.manager.db.Close();server:=&http.Server{Addr:address,Handler:handler,ReadHeaderTimeout:5*time.Second};listener,e:=net.Listen("tcp",address);if e!=nil{return e};defer listener.Close();return browser.ServeWindow(server,listener,len(openBrowser)>0&&openBrowser[0],s.manager.cancelAndWait)
 }
 // reserved for future execution IDs
 func NewID()string{b:=make([]byte,16);if _,e:=rand.Read(b);e!=nil{return ""};return hex.EncodeToString(b)}

@@ -40,7 +40,7 @@ command-studio serve --no-browser
 command-studio admin --no-browser
 ```
 
-Headless and SSH sessions can use --no-browser. If a browser cannot be launched, the server remains running and prints its URL. Browser window handling ultimately depends on the installed browser. Closing the browser does not stop the server; use Ctrl-C in the terminal.
+Headless and SSH sessions can use --no-browser. If a browser cannot be launched, the server remains running and prints its URL. Browser window handling ultimately depends on the installed browser. On macOS Chromium browsers, closing the window opened by Command Studio stops the server. Unsupported browsers or unavailable automation retain manual Ctrl-C shutdown.
 
 `command-studio ai test` performs a model load and structured inference smoke test and prints timings. The optional embedded provider is built with `just install-ai` (Go 1.27+).
 
@@ -68,3 +68,16 @@ command-studio --run workflow:complete-production --root examples/workflow-compl
 The list includes deterministic one-based numbers, qualified slugs and descriptions. Commands are sorted by group and ID, then workflows by ID. Numbers may change after configuration edits. Use qualified slugs for automation or when a bare name is ambiguous.
 
 The short option -r now means --run in the default/serve CLI. Use --root for project selection. Subcommands such as admin, migrate and sync retain their own -r root alias. Repeat --param or -P with name=value pairs. Explicit CLI execution is treated as confirmation; no interactive prompt or browser is opened. Existing execution logic handles workflow layers, retries, conditions, providers, logs and history. Ctrl-C cancels execution. Failed runs exit nonzero. Commands and workflows are trusted local configuration.
+
+## Browser window lifecycle
+
+Both `command-studio` and `command-studio admin` track the exact window ID when launched through AppleScript on macOS (Chrome, Chromium, Edge or Brave). Closing that window triggers shutdown after two consecutive one-second checks; refreshing or navigating does not count as closure. Other browser windows are not monitored or closed. Active owned workflows and model downloads are cancelled before shutdown. Detached processes and external services are not guaranteed to stop.
+
+```bash
+command-studio
+command-studio admin
+command-studio --no-browser
+command-studio admin --no-browser
+```
+
+Allow macOS Automation access when prompted. If window tracking is unavailable, the application prints a warning and continues running until Ctrl-C. Headless mode never tracks a window. Linux, Windows, Safari and Firefox retain manual shutdown in this version. No heartbeat timeout is used to infer closure.

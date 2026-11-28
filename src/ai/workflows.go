@@ -93,7 +93,7 @@ func appendWorkflow(data []byte,c *application.Catalog,rs []model.Recipe,req wor
   cmd,ok:=c.Commands[st.Command];if !ok{return nil,fmt.Errorf("unknown command %s",st.Command)}
   if !workflowID.MatchString(st.ID){return nil,fmt.Errorf("invalid step ID")}
   if st.When!=""{p,ok:=known[st.When];if !ok||p.Type!="checkbox"{return nil,fmt.Errorf("condition must reference checkbox")}}
-  allowed:=map[string]bool{};for _,p:=range cmd.Parameters{allowed[p.Name]=true}
+  allowed:=map[string]bool{};for _,p:=range cmd.Parameters{allowed[p.Name]=true;if p.Required&&p.Default==""{_,mapped:=st.Values[p.Name];_,shared:=known[p.Name];if !mapped&&!shared{return nil,fmt.Errorf("step %s requires parameter %s; add a workflow parameter or mapping",st.ID,p.Name)}}}
   for k,v:=range st.Values{if !allowed[k]{return nil,fmt.Errorf("unknown command parameter %s",k)};if strings.HasPrefix(v,"${params.")&&strings.HasSuffix(v,"}"){name:=strings.TrimSuffix(strings.TrimPrefix(v,"${params."),"}");if _,ok:=known[name];!ok{return nil,fmt.Errorf("unknown workflow parameter %s",name)}}}
   when:="";if st.When!=""{when="${params."+st.When+"}"}
   w.Steps=append(w.Steps,application.Step{ID:st.ID,Command:st.Command,DependsOn:st.DependsOn,Retry:st.Retry,When:when,Values:st.Values})

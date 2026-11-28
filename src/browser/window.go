@@ -2,6 +2,8 @@ package browser
 
 import (
  "fmt"
+ "context"
+ "time"
  "os"
  "os/exec"
  "runtime"
@@ -20,8 +22,8 @@ func OpenWindow(address string) error {
   path,e:=exec.LookPath(candidate[0]);if e!=nil{continue}
   args:=append(append([]string(nil),candidate[1:]...),address)
   cmd:=exec.Command(path,args...)
-  if candidate[0]=="osascript"{if e=cmd.Run();e==nil{return nil};continue}
-  if e=cmd.Start();e==nil{go func(){_ = cmd.Wait()}();return nil}
+  if candidate[0]=="osascript"{ctx,cancel:=context.WithTimeout(context.Background(),20*time.Second);out,err:=exec.CommandContext(ctx,path,args...).CombinedOutput();cancel();if err==nil{return nil};fmt.Fprintf(os.Stderr,"Browser automation: %v %s\n",err,out);continue}
+  if e=cmd.Start();e==nil{done:=make(chan error,1);go func(){done<-cmd.Wait()}();select{case err:=<-done:if err==nil{return nil};fmt.Fprintln(os.Stderr,"Browser launch:",err);case <-time.After(800*time.Millisecond):return nil}}
  }
  return fmt.Errorf("no supported browser found; open the printed URL manually")
 }
@@ -32,7 +34,7 @@ func candidates(platform string)[][]string{
   for _,app:=range []string{"Google Chrome","Chromium","Microsoft Edge","Brave Browser","Firefox"}{
    if _,e:=os.Stat("/Applications/"+app+".app");e!=nil{home,_:=os.UserHomeDir();if _,e=os.Stat(home+"/Applications/"+app+".app");e!=nil{continue}}
    flag:="--new-window";if app=="Firefox"{flag="-new-window"}
-   root:="/Applications/";if _,e:=os.Stat(root+app+".app");e!=nil{home,_:=os.UserHomeDir();root=home+"/Applications/"};binary:=app;if app=="Firefox"{binary="firefox"};out=append(out,[]string{root+app+".app/Contents/MacOS/"+binary,flag})
+   root:="/Applications/";if _,e:=os.Stat(root+app+".app");e!=nil{home,_:=os.UserHomeDir();root=home+"/Applications/"};binary:=app;if app=="Firefox"{binary="firefox"};if app!="Firefox"{out=append(out,[]string{"osascript","-e",macChromiumScript(app),"--"})};out=append(out,[]string{root+app+".app/Contents/MacOS/"+binary,flag})
   }
   // Safari supports explicit new windows via AppleScript; do not use open URL.
   out=append(out,[]string{"osascript","-e",safariScript,"--"})
@@ -54,3 +56,11 @@ const safariScript = `on run argv
   activate
  end tell
 end run`
+
+func macChromiumScript(app string)string{return `on run argv
+ tell application "`+app+`"
+  set newWindow to make new window
+  set URL of active tab of newWindow to item 1 of argv
+  activate
+ end tell
+end run`}

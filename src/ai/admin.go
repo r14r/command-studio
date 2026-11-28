@@ -1,15 +1,16 @@
 package ai
-import("github.com/r14r/command-studio/src/browser";"context";"embed";"encoding/json";"fmt";"net";"net/http";"os";"strings";"sync";"time")
+import("github.com/r14r/command-studio/src/model";"github.com/r14r/command-studio/src/browser";"context";"embed";"encoding/json";"fmt";"net";"net/http";"os";"strings";"sync";"time")
 //go:embed admin.html
 var adminAssets embed.FS
 type DownloadState struct{ID string `json:"id"`;Status string `json:"status"`;Error string `json:"error,omitempty"`;Bytes int64 `json:"bytes"`;Total int64 `json:"total"`}
-type Admin struct{Dir string;mu sync.Mutex;download DownloadState;cancel context.CancelFunc}
+type Admin struct{Dir string;ProjectRoot string;Discover func()(string,[]model.Recipe,error);workflowMu sync.Mutex;mu sync.Mutex;download DownloadState;cancel context.CancelFunc}
 func(a *Admin)Handler()http.Handler{
  mux:=http.NewServeMux()
  reply:=func(w http.ResponseWriter,v any){w.Header().Set("Content-Type","application/json");json.NewEncoder(w).Encode(v)}
  fail:=func(w http.ResponseWriter,e error){w.WriteHeader(400);reply(w,map[string]string{"error":e.Error()})}
  decode:=func(w http.ResponseWriter,r *http.Request,v any)error{d:=json.NewDecoder(http.MaxBytesReader(w,r.Body,65536));d.DisallowUnknownFields();return d.Decode(v)}
  mux.HandleFunc("GET /",func(w http.ResponseWriter,r *http.Request){if r.URL.Path!="/"{http.NotFound(w,r);return};b,_:=adminAssets.ReadFile("admin.html");w.Header().Set("Content-Type","text/html; charset=utf-8");w.Write(b)})
+ a.registerWorkflows(mux)
  mux.HandleFunc("GET /api/settings",func(w http.ResponseWriter,r *http.Request){s,e:=Load(a.Dir);if e!=nil{fail(w,e);return};reply(w,map[string]any{"settings":s,"directory":a.Dir,"embedded_available":EmbeddedAvailable()})})
  mux.HandleFunc("POST /api/settings",func(w http.ResponseWriter,r *http.Request){var s Settings;if e:=decode(w,r,&s);e!=nil{fail(w,e);return};if e:=Save(a.Dir,s);e!=nil{fail(w,e);return};reply(w,s)})
  mux.HandleFunc("GET /api/models",func(w http.ResponseWriter,r *http.Request){reply(w,Models(a.Dir))})

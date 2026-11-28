@@ -6,6 +6,7 @@ import type { Target, Param, Run } from './types'
 import Sidebar from './components/Sidebar.vue'
 import CommandForm from './components/CommandForm.vue'
 import ExecutionSteps from './components/ExecutionSteps.vue'
+import WorkflowGraph from './components/WorkflowGraph.vue'
 import HistoryView from './views/HistoryView.vue'
 import ExplorerView from './views/ExplorerView.vue'
 const headers={'X-Studio-Request':'1','Content-Type':'application/json'}
@@ -78,6 +79,7 @@ onMounted(()=>{void loadProjectTitle();void loadCatalog();void loadHistory()});o
     </div>
   </template>
   <div class="min-w-0 space-y-3">
+    <WorkflowGraph :selected="selected" :run="run"/>
     <ExecutionSteps :selected="selected" :run="run"/>
     <AnsiOutput :output="run?.output || ''" :running="busy"/>
     <p v-if="run?.error" class="text-sm text-error break-words">{{ run.error }}</p>

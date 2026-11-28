@@ -90,3 +90,13 @@ The initial editor creates workflows only; it does not edit/delete existing work
 ## Run from the CLI
 
 Use `command-studio --root examples/workflow-complex --list` and `command-studio --root examples/workflow-complex --run workflow:complete-production --param book=26 --param publish=false`. The same workflow engine is used without a browser.
+
+## Live dependency diagram
+
+Select a workflow to preview its horizontal dependency graph below Execution. Start the workflow to see pending, running, success, failed, cancelled, skipped and blocked task states, with progress and duration. Tasks in the same execution layer occupy the same column. The existing SSE stream updates the graph and detailed step rows together. Long graphs scroll horizontally. History displays the current workflow definition when it still exists; historical topology is not separately persisted.
+
+![Horizontal workflow with parallel tasks]({{ '/assets/images/workflow-execution-horizontal.svg' | relative_url }})
+
+```bash
+just demo-workflow-complex
+```

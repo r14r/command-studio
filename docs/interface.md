@@ -9,7 +9,11 @@ Search the hierarchical Nuxt UI Tree sidebar. Expand or collapse groups using th
 {% include capture.html file="/assets/screenshots/dependent-dropdown.png" alt="Dependent model selector" %}
 
 ## Execution
-Run starts immediately. A spinner appears next to the button. A single Execution card contains the status, workflow steps (when applicable) and ANSI-formatted output; single commands do not display a redundant command step. Each workflow step displays its icon, label, progress count, message, progress bar, status and duration on a single compact row. Long labels and messages are truncated with their full text available on hover. Cancel requests cancellation and shows Cancelling until the backend reports a terminal state. On macOS and Linux, local command process groups are terminated together; detached processes and external services are not stopped automatically. The status and live output arrive through Server-Sent Events. Reconnection restores the latest cumulative snapshot.
+Run starts immediately. A spinner appears next to the button. A single Execution card contains the status, workflow steps (when applicable) and ANSI-formatted output; single commands do not display a redundant command step. A horizontal dependency diagram appears directly below the Execution header, above the detailed step rows and log. It uses live task statuses, progress counts and durations. Parallel tasks share a column; arrows show explicit dependencies. Large graphs scroll horizontally without shrinking the task cards. Single commands omit the graph.
+
+![Horizontal workflow execution diagram (illustrative)]({{ '/assets/images/workflow-execution-horizontal.svg' | relative_url }})
+
+Each workflow step displays its icon, label, progress count, message, progress bar, status and duration on a single compact row. Long labels and messages are truncated with their full text available on hover. Cancel requests cancellation and shows Cancelling until the backend reports a terminal state. On macOS and Linux, local command process groups are terminated together; detached processes and external services are not stopped automatically. The status and live output arrive through Server-Sent Events. Reconnection restores the latest cumulative snapshot.
 {% include capture.html file="/assets/screenshots/completed.png" alt="Execution status and logs" %}
 
 ## History

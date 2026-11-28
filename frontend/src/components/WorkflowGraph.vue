@@ -4,7 +4,7 @@ import type { Target, Run } from '../types'
 import { workflowLayout } from '../utils/workflow-layout.mjs'
 
 const props = defineProps<{ selected: Target | null; run: Run | null }>()
-const marker = 'workflow-arrow-' + useId()
+const marker = 'workflow-arrow-' + useId().replace(/[^a-zA-Z0-9_-]/g, '-')
 const graph = computed(() => {
   if (!props.selected?.steps?.length) return null
   try { return workflowLayout(props.selected.steps, props.selected.parallel) }

@@ -15,7 +15,7 @@ export function workflowLayout(steps, parallel = false) {
     layer.forEach(s => done.add(s.id))
   }
   const nodeWidth = 154, nodeHeight = 78, gapX = 46, gapY = 18, pad = 12
-  const rows = Math.max(1, ...layers.map(l => l.length))
+  const rows = layers.reduce((max, layer) => Math.max(max, layer.length), 1)
   const height = 2 * pad + rows * nodeHeight + (rows - 1) * gapY
   const width = 2 * pad + Math.max(1, layers.length) * nodeWidth + Math.max(0, layers.length - 1) * gapX
   const nodes = layers.flatMap((layer, col) => layer.map((step, row) => ({

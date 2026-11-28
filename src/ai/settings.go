@@ -30,7 +30,8 @@ func LocalURL(raw string)error{
  switch u.Hostname(){case "127.0.0.1","::1":return nil};return fmt.Errorf("use a numeric loopback address (127.0.0.1 or ::1)")
 }
 func (s Settings) Validate()error{
- switch s.Provider{case "llamacpp":if s.Runtime==""||filepath.Base(s.Model)!=s.Model||!strings.HasSuffix(s.Model,".gguf"){return fmt.Errorf("select a GGUF filename and llama-server executable")}
+ switch s.Provider{case "embedded":if filepath.Base(s.Model)!=s.Model||!strings.HasSuffix(s.Model,".gguf"){return fmt.Errorf("select a GGUF filename")}
+ case "llamacpp":if s.Runtime==""||filepath.Base(s.Model)!=s.Model||!strings.HasSuffix(s.Model,".gguf"){return fmt.Errorf("select a GGUF filename and llama-server executable")}
  case "ollama","openai-compatible":if e:=LocalURL(s.Endpoint);e!=nil{return e};if strings.TrimSpace(s.Model)==""{return fmt.Errorf("model required")}
  case "rules":default:return fmt.Errorf("unknown provider")}
  if s.Threads<1||s.Threads>128||s.ContextSize<1024||s.ContextSize>32768||s.MaxTokens<128||s.MaxTokens>=s.ContextSize||s.Timeout<5||s.Timeout>1800{return fmt.Errorf("invalid inference limits")}

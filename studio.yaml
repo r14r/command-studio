@@ -253,3 +253,16 @@ recipes:
     parameters:
       port:
         type: number
+
+  build-ai:
+    group: Build
+    label: Build embedded AI
+    icon: hammer
+  install-ai:
+    group: Setup
+    label: Install embedded AI
+    icon: download
+  test-ai:
+    group: Development
+    label: Test embedded AI
+    icon: flask-conical

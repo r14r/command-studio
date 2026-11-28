@@ -18,3 +18,6 @@ frontend/.output/
 /.studio/
 
 /.wizard/
+
+/.embedded.mod
+/.embedded.sum

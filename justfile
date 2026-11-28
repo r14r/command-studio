@@ -187,3 +187,20 @@ demo-workflow-mixed port="8080":
 # Launch advanced multi-stage parallel workflow example.
 demo-workflow-complex port="8080":
     just web examples/workflow-complex {{quote(port)}}
+
+# Build the experimental pure-Go LLM variant (Go 1.27+).
+build-ai: build-web
+    cp go.mod .embedded.mod
+    cp go.sum .embedded.sum
+    GOTOOLCHAIN=local go get -modfile=.embedded.mod github.com/townsendmerino/goinfer/decoder@v0.25.0 github.com/townsendmerino/goinfer/tokenizer@v0.25.0 github.com/townsendmerino/goinfer/chat@v0.25.0 github.com/townsendmerino/goinfer/constrain@v0.25.0
+    CGO_ENABLED=0 GOTOOLCHAIN=local go build -modfile=.embedded.mod -tags embedded_ui,embedded_llm -ldflags "-X main.buildVersion=$(cat VERSION)" -o dist/command-studio ./src/cmd/command-studio
+
+# Install the experimental pure-Go LLM variant.
+install-ai: build-ai
+    sudo install -d -m 0755 /usr/local/bin
+    sudo install -m 0755 dist/command-studio /usr/local/bin/command-studio
+    sudo install -d -m 0700 -o "$(id -un)" /usr/local/var/command-studio /usr/local/var/command-studio/models /usr/local/var/command-studio/runtimes
+
+# Check and test the experimental embedded provider.
+test-ai: build-ai
+    CGO_ENABLED=0 GOTOOLCHAIN=local go test -modfile=.embedded.mod -tags embedded_llm ./src/ai

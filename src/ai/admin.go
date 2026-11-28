@@ -10,7 +10,7 @@ func(a *Admin)Handler()http.Handler{
  fail:=func(w http.ResponseWriter,e error){w.WriteHeader(400);reply(w,map[string]string{"error":e.Error()})}
  decode:=func(w http.ResponseWriter,r *http.Request,v any)error{d:=json.NewDecoder(http.MaxBytesReader(w,r.Body,65536));d.DisallowUnknownFields();return d.Decode(v)}
  mux.HandleFunc("GET /",func(w http.ResponseWriter,r *http.Request){if r.URL.Path!="/"{http.NotFound(w,r);return};b,_:=adminAssets.ReadFile("admin.html");w.Header().Set("Content-Type","text/html; charset=utf-8");w.Write(b)})
- mux.HandleFunc("GET /api/settings",func(w http.ResponseWriter,r *http.Request){s,e:=Load(a.Dir);if e!=nil{fail(w,e);return};reply(w,map[string]any{"settings":s,"directory":a.Dir})})
+ mux.HandleFunc("GET /api/settings",func(w http.ResponseWriter,r *http.Request){s,e:=Load(a.Dir);if e!=nil{fail(w,e);return};reply(w,map[string]any{"settings":s,"directory":a.Dir,"embedded_available":EmbeddedAvailable()})})
  mux.HandleFunc("POST /api/settings",func(w http.ResponseWriter,r *http.Request){var s Settings;if e:=decode(w,r,&s);e!=nil{fail(w,e);return};if e:=Save(a.Dir,s);e!=nil{fail(w,e);return};reply(w,s)})
  mux.HandleFunc("GET /api/models",func(w http.ResponseWriter,r *http.Request){reply(w,Models(a.Dir))})
  mux.HandleFunc("GET /api/download",func(w http.ResponseWriter,r *http.Request){a.mu.Lock();defer a.mu.Unlock();reply(w,a.download)})

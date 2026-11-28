@@ -18,6 +18,9 @@ command-studio version
 | -f, --file, --justfile | Justfile path |
 | -p, --port | Local web port (8080) |
 | --root | Project directory (.) |
+| -l, --list | List commands and workflows |
+| --filter command or workflow | Restrict list to the selected type |
+| -r, --run | Execute a numbered target or slug |
 | -s, --static | External frontend assets |
 | --no-browser | Disable automatic browser window (serve and admin) |
 | -h, --help | Help |
@@ -59,13 +62,15 @@ Admin uses the current directory unless --root is supplied. The Workflows view e
 ```bash
 command-studio -l
 command-studio --list
+command-studio --list --filter command
+command-studio --list --filter workflow
 command-studio -r 3
 command-studio --run build
 command-studio --run just:build
 command-studio --run workflow:complete-production --root examples/workflow-complex -P book=26 -P publish=false
 ```
 
-The list includes deterministic one-based numbers, qualified slugs and descriptions. Commands are sorted by group and ID, then workflows by ID. Numbers may change after configuration edits. Use qualified slugs for automation or when a bare name is ambiguous.
+The list includes deterministic one-based numbers, a TYPE column (command or workflow), qualified slugs and descriptions. Filtering requires --list and preserves the original numbers, so --run NUMBER selects the same target as in the unfiltered list. Unsupported filters return an error. Commands are sorted by group and ID, then workflows by ID. Numbers may change after configuration edits. Use qualified slugs for automation or when a bare name is ambiguous.
 
 The short option -r now means --run in the default/serve CLI. Use --root for project selection. Subcommands such as admin, migrate and sync retain their own -r root alias. Repeat --param or -P with name=value pairs. Explicit CLI execution is treated as confirmation; no interactive prompt or browser is opened. Existing execution logic handles workflow layers, retries, conditions, providers, logs and history. Ctrl-C cancels execution. Failed runs exit nonzero. Commands and workflows are trusted local configuration.
 

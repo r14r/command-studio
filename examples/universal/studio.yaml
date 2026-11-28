@@ -1,4 +1,6 @@
 version: 3
+studio:
+  title: "Universal commands"
 applications:
   python:
     name: Python

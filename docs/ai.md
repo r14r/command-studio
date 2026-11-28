@@ -107,4 +107,4 @@ The administration command opens a new browser window automatically. Use `comman
 
 ## Future embedded inference
 
-See [Embedded Go inference]({{ '/ai-embedded/' | relative_url }}) for the proposed server-free provider and specialist model roadmap. These features are not implemented in version 0.7.5.
+See [Embedded Go inference]({{ '/ai-embedded/' | relative_url }}) for the proposed server-free provider and specialist model roadmap. Version 0.7.6 provides an experimental opt-in embedded provider. Training remains planned.

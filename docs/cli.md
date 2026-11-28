@@ -41,3 +41,5 @@ command-studio admin --no-browser
 ```
 
 Headless and SSH sessions can use --no-browser. If a browser cannot be launched, the server remains running and prints its URL. Browser window handling ultimately depends on the installed browser. Closing the browser does not stop the server; use Ctrl-C in the terminal.
+
+`command-studio ai test` performs a model load and structured inference smoke test and prints timings. The optional embedded provider is built with `just install-ai` (Go 1.27+).

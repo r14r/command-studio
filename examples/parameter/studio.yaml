@@ -1,4 +1,6 @@
 version: 3
+studio:
+  title: "Parameter examples"
 groups:
   Parameters: {}
 patterns:

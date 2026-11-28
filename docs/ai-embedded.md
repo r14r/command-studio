@@ -5,7 +5,7 @@ permalink: /ai-embedded/
 
 ## Status and proposed architecture (2026-11-27)
 
-Version 0.7.5 supports managed llama.cpp, Ollama and OpenAI-compatible inference, but does not yet include a native inference engine or trained specialist model. This page is a design proposal, not an available feature.
+Version 0.7.6 adds an experimental in-process Go provider using goinfer v0.25.0. It is an opt-in build, not a verified production runtime. No specialist model has been trained.
 
 | Candidate | Approach | Model format |
 |---|---|---|
@@ -32,6 +32,31 @@ The proposed embedded provider implements the existing Generate(context.Context,
 
 Suggested acceptance: CGO_ENABLED=0 on darwin/amd64, no inference subprocess or shared GGML library, offline after download, no invented command IDs, valid structured output or explicit fallback, no changes to executable arguments, and preservation of existing manually configured metadata. Target 90% reviewed group accuracy and 80% subgroup accuracy; these are goals, not measurements.
 
-Proposed commands (not implemented): command-studio ai benchmark, command-studio ai train, command-studio ai test. Existing commands remain command-studio admin, ai doctor, migrate --ai and sync --ai.
+Implemented smoke test: command-studio ai test. Benchmark and training commands remain proposals. Existing commands remain command-studio admin, ai doctor, migrate --ai and sync --ai.
 
 The preferred design is goinfer as an in-process provider, subject to compatibility testing. A translated go-llama engine is a fallback candidate. Model weights need not be embedded in the binary.
+
+## Experimental build and first test
+
+goinfer v0.25.0 requires Go 1.27 or newer. The ordinary core build retains its existing Go requirement. The optional build uses generated .embedded.mod and .embedded.sum files, keeping the core module unchanged.
+
+```bash
+go version
+just ci
+just test-ai
+just install-ai
+command-studio admin
+```
+
+Select Embedded Go LLM (experimental), select the existing Qwen2.5 0.5B GGUF model, save and test. The embedded engine uses the CPU and its own thread scheduling. Runtime and endpoint fields are irrelevant. The first model load can create a .giw sidecar in the models directory and take longer than subsequent loads.
+
+```bash
+command-studio ai doctor
+command-studio ai test
+command-studio migrate --ai --dry-run
+command-studio sync --ai --regroup --dry-run
+```
+
+The implementation renders the model's chat template, constrains generation to an assignments JSON schema and validates the output before reconciliation. Generation has a context deadline and output token budget. Model loading is synchronous and the upstream load API has no context argument, so the generation timeout does not bound loading time. The core build reports an explicit error if embedded inference is selected. Reinstall with just install-ai after an ordinary install if needed.
+
+The adapter uses the pinned upstream example API from [goinfer v0.25.0](https://github.com/townsendmerino/goinfer/tree/v0.25.0/apps/examples/structured). Full build, model inference, performance and Intel Monterey compatibility remain to be verified locally. Quant int4 can transcode the existing GGUF; quality needs evaluation.

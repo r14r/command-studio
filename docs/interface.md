@@ -27,3 +27,7 @@ Live output and historical logs render ANSI SGR colors (including 256-color and 
 ## Launch behaviour
 
 Command Studio opens a separate browser window automatically. Use `--no-browser` to start only the local server. See [CLI reference]({{ '/cli/' | relative_url }}).
+
+## Project title
+
+Set `studio.title` in the project configuration to customize the web header and browser tab. Migration and sync fill missing titles from the project directory. Restart after changing the title.

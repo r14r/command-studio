@@ -69,3 +69,20 @@ The first three steps are sequential. Writing and illustration run concurrently,
 ```
 
 The scheduler uses layer barriers rather than launching a successor immediately when its own prerequisites finish. Illustration allows one retry. All tasks emit progress events. The entire example is in examples/workflow-complex/studio.yaml.
+
+## Create workflows in administration
+
+```bash
+command-studio admin --root examples/workflow-complex
+command-studio admin -r /path/to/project -f justfile
+```
+
+Open Workflows and load the project. The editor lists existing workflows and creates new ones without modifying the Justfile. A project must already have studio.yaml (run migrate if necessary).
+
+1. Enter a unique workflow ID and label.
+2. Add workflow parameters: text, number, path, checkbox, select or password. Select fields can use comma-separated static choices, a zero-argument options-* Just recipe, or an existing top-level parameter definition.
+3. Add command steps from discovered Just recipes or registered commands. Same-name workflow values are forwarded automatically; explicit mappings use literal values or a complete `${params.name}` placeholder.
+4. For parallel execution, enable the dependency graph and enter comma-separated step IDs. Retry accepts 0–5 additional attempts. Conditions refer to checkbox names.
+5. Save. The server validates command IDs, providers and dependencies, rejects stale revisions, and atomically updates the YAML mappings. Restart the project UI to load the new workflow.
+
+The initial editor creates workflows only; it does not edit/delete existing workflows or create new Just recipes. Dynamic providers are defined in studio.yaml, not inserted into the Justfile. Only zero-argument options-* recipes can be selected as dynamic sources; existing parameter definitions can reference other configured providers.

@@ -43,3 +43,13 @@ command-studio admin --no-browser
 Headless and SSH sessions can use --no-browser. If a browser cannot be launched, the server remains running and prints its URL. Browser window handling ultimately depends on the installed browser. Closing the browser does not stop the server; use Ctrl-C in the terminal.
 
 `command-studio ai test` performs a model load and structured inference smoke test and prints timings. The optional embedded provider is built with `just install-ai` (Go 1.27+).
+
+## Project administration and browser windows
+
+```bash
+command-studio admin -r /path/to/project
+command-studio admin -r examples/workflow-complex -f justfile
+command-studio admin --no-browser
+```
+
+Admin uses the current directory unless --root is supplied. The Workflows view edits that project's studio.yaml. AI settings remain installation-wide. Both project UI and admin request a new browser window after binding; macOS Chromium browsers use AppleScript to explicitly create a window, with a new-window CLI fallback. macOS may request Automation permission.

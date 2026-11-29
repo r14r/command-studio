@@ -3,7 +3,7 @@ import("github.com/r14r/command-studio/src/model";"github.com/r14r/command-studi
 //go:embed admin.html
 var adminAssets embed.FS
 type DownloadState struct{ID string `json:"id"`;Status string `json:"status"`;Error string `json:"error,omitempty"`;Bytes int64 `json:"bytes"`;Total int64 `json:"total"`}
-type Admin struct{Dir string;ProjectRoot string;Discover func()(string,[]model.Recipe,error);workflowMu sync.Mutex;testMu sync.Mutex;mu sync.Mutex;download DownloadState;cancel context.CancelFunc}
+type Admin struct{Dir string;ProjectRoot string;Discover func()(string,[]model.Recipe,error);catalogMu sync.Mutex;workflowMu sync.Mutex;testMu sync.Mutex;mu sync.Mutex;download DownloadState;cancel context.CancelFunc}
 func(a *Admin)Handler()http.Handler{
  mux:=http.NewServeMux()
  reply:=func(w http.ResponseWriter,v any){w.Header().Set("Content-Type","application/json");json.NewEncoder(w).Encode(v)}
@@ -12,6 +12,7 @@ func(a *Admin)Handler()http.Handler{
  mux.HandleFunc("GET /",func(w http.ResponseWriter,r *http.Request){if r.URL.Path=="/"&&webui.HasFrontend(){webui.Frontend().ServeHTTP(w,r);return};if r.URL.Path!="/"{http.NotFound(w,r);return};b,_:=adminAssets.ReadFile("admin.html");w.Header().Set("Content-Type","text/html; charset=utf-8");w.Write(b)})
  mux.Handle("GET /assets/",webui.Frontend())
  mux.HandleFunc("GET /api/admin-mode",func(w http.ResponseWriter,r *http.Request){reply(w,map[string]bool{"admin":true})})
+ a.registerCatalog(mux)
  a.registerWorkflows(mux)
  a.registerEditor(mux)
  a.registerExecution(mux)

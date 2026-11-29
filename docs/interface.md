@@ -57,3 +57,7 @@ Workflow nodes are numbered by declaration order, matching the detailed step lis
 ### Diagram display mode
 
 The selector in the upper-right corner of the workflow diagram switches between **Kompakt** (numbered circles and expanding running cards) and **Details** (all steps displayed as full cards with labels, status, duration and progress when available). The selection is saved in browser local storage and applies to subsequent workflow views. Switching modes does not restart or interrupt execution. Both modes use the same live events and stable step numbers.
+
+### Sidebar toggle
+
+Click the hamburger icon to the left of the project title to collapse or expand the command sidebar. The main panel uses the released width. The selected command, search query, expanded tree groups and active execution remain intact because the sidebar stays mounted. The sidebar is expanded by default on page load. The toggle is keyboard accessible and announces its expanded state.

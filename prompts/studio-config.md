@@ -17,6 +17,19 @@ Create or update the file `studio.yaml` next to the project's default justfile. 
 9. Keep existing execution recipes unchanged unless a narrowly scoped provider or argument-forwarding change is genuinely necessary. Explain such changes. Do not expose secrets in defaults, option sources, logs or examples.
 10. Workflows spanning independent commands belong in the workflows mapping of the same studio.yaml. Do not create workflows unless requested.
 
+## Semantic navigation ordering (creation and synchronization)
+
+Determine the natural order of groups and items from the project's actual purpose, documentation, recipe descriptions, dependencies and expected frequency of use. Optimize the sidebar for everyday users, not for the software development lifecycle.
+
+- Put daily working tasks and primary application operations first. Follow with related workflows, data processing, imports/exports, reporting and other operational activities as appropriate.
+- Put occasional administration, configuration, setup and maintenance after routine operations.
+- Put technical development, testing, application builds, packaging, releases and deployment toward the end. Deployment should normally be last.
+- Distinguish application operations such as building a book or generating a PDF from building or deploying the software itself. Classify by purpose, not by command name alone.
+- Within each group, arrange items in their natural usage sequence, with common primary actions before optional, diagnostic or destructive actions. Use names as the deterministic fallback when semantic ordering is unclear.
+- Where the authoritative schema supports an integer `position` field, assign it to groups and items, starting at 10 and normally increasing by 10. Group positions are global; item positions are relative to their group. Where only the legacy group `order` field is supported, use that field for groups instead. Never emit unsupported keys.
+- When synchronizing, preserve existing explicit positions (including zero) and legacy group ordering; fill missing positions and insert new items into available gaps where possible. If no gap exists, preserve existing positions and use a deterministic available position rather than silently renumbering manually configured items.
+- Ordering is presentation metadata only; never change command dependencies, arguments or workflow step execution order to achieve sidebar ordering.
+
 ## Example structure (illustrative; adapt to real recipes)
 
 ```yaml

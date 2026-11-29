@@ -137,3 +137,7 @@ Use `command-studio ai models --details` to inspect actual model paths, includin
 ## Configuration test dialog
 
 In `command-studio admin`, save the settings and click Test saved configuration. A modal streams the actual stages: load saved settings, validate configuration, check model/provider, initialize provider, run inference, validate the empty assignments JSON, release provider, and overall result. Each completed stage shows duration and diagnostic details. Rules-only mode skips model inference. Cancel test aborts the HTTP request and requests cancellation of inference; synchronous embedded model loading may not stop immediately. Close is enabled when the client finishes. Only one configuration test per admin process is allowed. No settings are changed by testing.
+
+## Nuxt UI administration
+
+Installed web builds use a shared Nuxt UI frontend with a navigation tree: AI / Configuration, Models; Workflow / Overview and individual workflows. Terminal-only builds retain the legacy administration page. Workflow editing supports registered commands and new executables with argument arrays, parameter mappings, dependencies and retry/condition settings. Save before testing. Test executes real commands with supplied values and streams terminal output; cancellation requests termination through the existing execution engine. Imported workflows are read-only. Deleting a workflow preserves registered applications and commands. Existing CLI commands can be selected again instead of duplicating their definitions.

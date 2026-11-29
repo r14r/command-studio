@@ -20,7 +20,7 @@ type Settings struct {
  MaxTokens int `json:"max_tokens"`
  Timeout int `json:"timeout_seconds"`
 }
-func Defaults() Settings {provider:="llamacpp";if EmbeddedAvailable(){provider="embedded"};return Settings{Provider:provider,Model:"qwen2.5-1.5b-instruct-q4_k_m.gguf",Runtime:"llama-server",Endpoint:"http://127.0.0.1:11434",Threads:4,ContextSize:4096,MaxTokens:2048,Timeout:180}}
+func Defaults() Settings {provider:="rules";if EmbeddedAvailable(){provider="embedded"};return Settings{Provider:provider,Model:"qwen2.5-1.5b-instruct-q4_k_m.gguf",Endpoint:"http://127.0.0.1:11434",Threads:4,ContextSize:4096,MaxTokens:2048,Timeout:180}}
 func DataDir()(string,error){
  exe,e:=os.Executable();if e!=nil{return "",e};exe,e=filepath.EvalSymlinks(exe);if e!=nil{return "",e}
  return filepath.Clean(filepath.Join(filepath.Dir(exe),"..","var","command-studio")),nil
@@ -31,11 +31,10 @@ func LocalURL(raw string)error{
 }
 func (s Settings) Validate()error{
  switch s.Provider{case "embedded":if filepath.Base(s.Model)!=s.Model||!strings.HasSuffix(s.Model,".gguf"){return fmt.Errorf("select a GGUF filename")}
- case "llamacpp":if s.Runtime==""||filepath.Base(s.Model)!=s.Model||!strings.HasSuffix(s.Model,".gguf"){return fmt.Errorf("select a GGUF filename and llama-server executable")}
  case "ollama","openai-compatible":if e:=LocalURL(s.Endpoint);e!=nil{return e};if strings.TrimSpace(s.Model)==""{return fmt.Errorf("model required")}
  case "rules":default:return fmt.Errorf("unknown provider")}
  if s.Threads<1||s.Threads>128||s.ContextSize<1024||s.ContextSize>32768||s.MaxTokens<128||s.MaxTokens>=s.ContextSize||s.Timeout<5||s.Timeout>1800{return fmt.Errorf("invalid inference limits")}
  return nil
 }
-func Load(dir string)(Settings,error){s:=Defaults();b,e:=os.ReadFile(filepath.Join(dir,"settings.json"));if os.IsNotExist(e){return s,nil};if e!=nil{return s,e};if e=json.Unmarshal(b,&s);e!=nil{return s,e};return s,s.Validate()}
+func Load(dir string)(Settings,error){s:=Defaults();b,e:=os.ReadFile(filepath.Join(dir,"settings.json"));if os.IsNotExist(e){return s,nil};if e!=nil{return s,e};if e=json.Unmarshal(b,&s);e!=nil{return s,e};if s.Provider=="llamacpp"{s.Provider="embedded";s.Runtime=""};return s,s.Validate()}
 func Save(dir string,s Settings)error{if e:=s.Validate();e!=nil{return e};if e:=os.MkdirAll(dir,0700);e!=nil{return e};b,e:=json.MarshalIndent(s,"","  ");if e!=nil{return e};f,e:=os.CreateTemp(dir,".settings-");if e!=nil{return e};defer os.Remove(f.Name());_,e=f.Write(b);ce:=f.Close();if e!=nil{return e};if ce!=nil{return ce};return os.Rename(f.Name(),filepath.Join(dir,"settings.json"))}

@@ -47,17 +47,17 @@ func loadCatalog(dir string)(Catalog,error){
  if os.IsNotExist(e){
   s,e:=Load(dir);if e!=nil{return c,e}
   p:=ProviderProfile{ID:"default",Name:s.Provider,Kind:s.Provider,Runtime:s.Runtime,Endpoint:s.Endpoint,Threads:s.Threads,ContextSize:s.ContextSize,MaxTokens:s.MaxTokens,Timeout:s.Timeout}
-  c.Providers=[]ProviderProfile{p};c.Models=[]ModelProfile{}
+  if p.Kind=="embedded"{p.Name="HuggingFace LLM"};c.Providers=[]ProviderProfile{p};c.Models=[]ModelProfile{}
   if s.Provider!="rules"{c.Models=append(c.Models,ModelProfile{ID:"default-model",Name:s.Model,Provider:p.ID,Model:s.Model});c.Providers[0].DefaultModel="default-model"}
   return c,nil
  }
- if e!=nil{return c,e};e=json.Unmarshal(b,&c);return c,e
+ if e!=nil{return c,e};e=json.Unmarshal(b,&c);if e==nil{for i:=range c.Providers{p:=&c.Providers[i];if p.Kind=="llamacpp"{p.Kind="embedded";p.Runtime=""};if p.Kind=="embedded"&&(p.Name=="embedded"||p.Name=="llamacpp"||p.Name=="Embedded Go LLM"){p.Name="HuggingFace LLM"}}};return c,e
 }
 func (c Catalog) validate()error{
  ids:=map[string]bool{}
  for _,p:=range c.Providers{
   if !safeName(p.ID,120)||!safeName(p.Name,120)||ids[p.ID]{return fmt.Errorf("invalid or duplicate provider ID/name")};ids[p.ID]=true
-  sample:="model";if p.Kind=="embedded"||p.Kind=="llamacpp"{sample="model.gguf"}
+  sample:="model";if p.Kind=="embedded"{sample="model.gguf"}
   if e:=p.settings(sample,false).Validate();e!=nil{return fmt.Errorf("%s: %w",p.Name,e)}
  }
  ids=map[string]bool{}
@@ -87,7 +87,7 @@ func (c Catalog) resolve(provider,model string,enabled bool)(Settings,error){
 func discoverModels(ctx context.Context,dir string,p ProviderProfile)([]string,error){
  result:=map[string]bool{}
  switch p.Kind{
- case "embedded","llamacpp":
+ case "embedded":
   for _,m:=range Models(dir){if m.Installed{result[m.File]=true}}
   root,e:=ModelDir();if e!=nil{return nil,e}
   for _,folder:=range []string{root,filepath.Join(dir,"models"),filepath.Join(filepath.Dir(root),"huggingface","gguf")}{

@@ -24,7 +24,7 @@ The proposed embedded provider implements the existing Generate(context.Context,
 ## Implementation plan
 
 1. Build an isolated CPU-only proof of concept with pinned Go module dependencies.
-2. Run Qwen 0.5B and 1.5B against the same reviewed metadata fixtures as llama.cpp. Measure startup, prompt/decode throughput, peak RSS, valid JSON and classification accuracy.
+2. Run Qwen 0.5B and 1.5B against the same reviewed metadata fixtures. Measure startup, prompt/decode throughput, peak RSS, valid JSON and classification accuracy.
 3. Integrate the provider with bounded context/output, cancellation, strict assignment validation and deterministic fallback. Preserve manually configured metadata by default.
 4. Add admin provider selection, diagnostics, model compatibility and benchmark controls.
 5. Evaluate a pure-Go trained n-gram classifier for known categories, using an LLM for uncertain or novel categories.
@@ -48,7 +48,7 @@ just install-ai
 command-studio admin
 ```
 
-Select Embedded Go LLM (experimental), select the existing Qwen2.5 0.5B GGUF model, save and test. The embedded engine uses the CPU and its own thread scheduling. Runtime and endpoint fields are irrelevant. The first model load can create a .giw sidecar in the models directory and take longer than subsequent loads.
+Select HuggingFace LLM, select the existing Qwen2.5 0.5B GGUF model, save and test. The embedded engine uses the CPU and its own thread scheduling. Runtime and endpoint fields are irrelevant. The first model load can create a .giw sidecar in the models directory and take longer than subsequent loads.
 
 ```bash
 command-studio ai doctor

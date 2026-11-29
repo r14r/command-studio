@@ -63,7 +63,7 @@ studio-terminal root=".":
 install: build
     sudo mkdir -p /usr/local/bin
     sudo install -m 0755 dist/command-studio /usr/local/bin/command-studio
-    sudo install -d -m 0700 -o "$(id -un)" /usr/local/var/command-studio /usr/local/var/command-studio/models /usr/local/var/command-studio/runtimes
+    sudo install -d -m 0700 -o "$(id -un)" /usr/local/var/command-studio
     @echo "Installed: /usr/local/bin/command-studio"
 
 # Install the terminal-only executable alongside the desktop application.
@@ -199,7 +199,7 @@ build-ai: build-web
 install-ai: build-ai
     sudo install -d -m 0755 /usr/local/bin
     sudo install -m 0755 dist/command-studio /usr/local/bin/command-studio
-    sudo install -d -m 0700 -o "$(id -un)" /usr/local/var/command-studio /usr/local/var/command-studio/models /usr/local/var/command-studio/runtimes
+    sudo install -d -m 0700 -o "$(id -un)" /usr/local/var/command-studio
 
 # Check and test the experimental embedded provider.
 test-ai: build-ai

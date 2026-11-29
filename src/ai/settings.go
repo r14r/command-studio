@@ -20,7 +20,7 @@ type Settings struct {
  MaxTokens int `json:"max_tokens"`
  Timeout int `json:"timeout_seconds"`
 }
-func Defaults() Settings {return Settings{Provider:"llamacpp",Model:"qwen2.5-1.5b-instruct-q4_k_m.gguf",Runtime:"llama-server",Endpoint:"http://127.0.0.1:11434",Threads:4,ContextSize:4096,MaxTokens:2048,Timeout:180}}
+func Defaults() Settings {provider:="llamacpp";if EmbeddedAvailable(){provider="embedded"};return Settings{Provider:provider,Model:"qwen2.5-1.5b-instruct-q4_k_m.gguf",Runtime:"llama-server",Endpoint:"http://127.0.0.1:11434",Threads:4,ContextSize:4096,MaxTokens:2048,Timeout:180}}
 func DataDir()(string,error){
  exe,e:=os.Executable();if e!=nil{return "",e};exe,e=filepath.EvalSymlinks(exe);if e!=nil{return "",e}
  return filepath.Clean(filepath.Join(filepath.Dir(exe),"..","var","command-studio")),nil

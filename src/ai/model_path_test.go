@@ -1,6 +1,7 @@
 package ai
 
 import (
+ "context"
  "os"
  "path/filepath"
  "testing"
@@ -49,4 +50,21 @@ func TestModelDirectoryPrecedence(t *testing.T){
  if p,e:=ModelDir();e!=nil||p!=filepath.Join(root,"gguf"){t.Fatal(p,e)}
  t.Setenv("DIR_MODELS_ROOT","relative")
  if _,e:=ModelDir();e==nil{t.Fatal("relative root accepted")}
+}
+
+func TestDownloadReusesPreviouslyInstalledGGUF(t *testing.T) {
+ home:=t.TempDir()
+ t.Setenv("HOME",home)
+ t.Setenv("USERPROFILE",home)
+ t.Setenv("DIR_MODELS_ROOT",filepath.Join(home,"shared","models"))
+ t.Setenv("DIR_MODELS_GGUF","")
+ t.Setenv("COMMAND_STUDIO_MODELS_DIR","")
+ data:=t.TempDir()
+ legacy:=filepath.Join(home,"shared","models","huggingface","gguf")
+ if e:=os.MkdirAll(legacy,0700);e!=nil{t.Fatal(e)}
+ filename:="qwen2.5-0.5b-instruct-q4_k_m.gguf"
+ if e:=os.WriteFile(filepath.Join(legacy,filename),[]byte("existing GGUF weights"),0600);e!=nil{t.Fatal(e)}
+ if e:=Download(context.Background(),data,"qwen2.5-0.5b",nil);e!=nil{t.Fatalf("existing weights should not initiate network download: %v",e)}
+ canonical:=filepath.Join(home,"shared","models","gguf",filename)
+ if _,e:=os.Stat(canonical);!os.IsNotExist(e){t.Fatalf("duplicate canonical weights created: %v",e)}
 }

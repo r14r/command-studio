@@ -130,3 +130,7 @@ Standalone GGUF files are distinct from the Hugging Face Hub content-addressed c
 To reuse legacy models without copying them, use the built-in fallback. To migrate manually, first stop inference, then copy individual model files without overwriting existing shared weights, verify their checksums, and only then remove the originals if desired.
 
 Use `command-studio ai models --details` to inspect actual model paths, including legacy fallback. `command-studio ai doctor` distinguishes the compiled embedded engine from the saved active provider. Select Embedded Go LLM in admin and save if llama-server is no longer installed.
+
+## Configuration test dialog
+
+In `command-studio admin`, save the settings and click Test saved configuration. A modal streams the actual stages: load saved settings, validate configuration, check model/provider, initialize provider, run inference, validate the empty assignments JSON, release provider, and overall result. Each completed stage shows duration and diagnostic details. Rules-only mode skips model inference. Cancel test aborts the HTTP request and requests cancellation of inference; synchronous embedded model loading may not stop immediately. Close is enabled when the client finishes. Only one configuration test per admin process is allowed. No settings are changed by testing.

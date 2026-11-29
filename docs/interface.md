@@ -61,3 +61,11 @@ The selector in the upper-right corner of the workflow diagram switches between 
 ### Sidebar toggle
 
 Click the hamburger icon to the left of the project title to collapse or expand the command sidebar. The main panel uses the released width. The selected command, search query, expanded tree groups and active execution remain intact because the sidebar stays mounted. The sidebar is expanded by default on page load. The toggle is keyboard accessible and announces its expanded state.
+
+## Profile menu and parameter layouts
+
+Profile in the upper-right contains Commands, History, Explorer, Admin, Theme, Layout and Display. Admin starts a separate local administration process for the current project; its default port is 8081 and a port conflict is reported in the terminal. Layout and Display are independent browser-local preferences. Header is the default and is used for individual commands. Column displays each workflow parameter once above the earliest consuming dependency layer, accounting for explicit mappings and conditional steps; unused parameters are placed above the first layer. Start places a shared input card before the graph. All parameters must be supplied before Run, not interactively during execution. Display switches between Details and Kompakt; the existing diagram selector stays synchronized.
+
+The `file` parameter type supports one file via picker or drag/drop (32 MiB maximum). Uploaded files are stored in private, unique `.studio-upload-*` directories within the project and passed as project-relative paths; files remain available for reruns and are not deleted automatically. Remove unneeded upload directories manually after execution. No external upload service is used. A `path` parameter remains a text field for existing paths.
+
+Design references: [Node-RED configuration nodes](https://nodered.org/docs/user-guide/editor/workspace/nodes), [n8n Form Trigger](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.formtrigger/), and [progressive disclosure](https://www.nngroup.com/articles/progressive-disclosure/). Header minimizes layout complexity, Column makes task association explicit, and Start makes initial inputs visible in the graph.

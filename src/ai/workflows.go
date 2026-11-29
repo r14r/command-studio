@@ -82,7 +82,7 @@ func appendWorkflow(data []byte,c *application.Catalog,rs []model.Recipe,req wor
  for _,p:=range req.Parameters{
   if p.Ref!=""{if _,ok:=c.Parameters[p.Ref];!ok{return nil,fmt.Errorf("unknown parameter reference %s",p.Ref)};w.Parameters=append(w.Parameters,application.Parameter{Ref:p.Ref});continue}
   if !workflowID.MatchString(p.Name){return nil,fmt.Errorf("invalid parameter name %q",p.Name)}
-  switch p.Type{case "text","number","path","checkbox","select","password":default:return nil,fmt.Errorf("invalid parameter type")}
+  switch p.Type{case "text","number","path","file","checkbox","select","password":default:return nil,fmt.Errorf("invalid parameter type")}
   param:=application.Parameter{Name:p.Name,Label:p.Label,Type:p.Type,Default:p.Default,Required:p.Required,Options:p.Options}
   if p.Source!=""{if p.Type!="select"||len(p.Options)>0||!allowedSources[p.Source]{return nil,fmt.Errorf("invalid options source for %s",p.Name)};id:="workflow-"+req.ID+"-"+p.Name;if _,ok:=c.Providers[id];ok{return nil,fmt.Errorf("provider %s exists",id)};provider:=application.Provider{Type:"command",Application:"just",Args:[]string{p.Source},Format:"lines"};created[id]=provider;c.Providers[id]=provider;param.Provider=id}
   if p.Type=="select"&&p.Source==""&&len(p.Options)==0{return nil,fmt.Errorf("select %s needs options",p.Name)}

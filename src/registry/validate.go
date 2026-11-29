@@ -9,7 +9,7 @@ func Validate(c *config.Config,rs []model.Recipe)[]string{
  for _,r:=range Apply(rs,c){
   if r.Icon!=""&&!model.ValidIcon(r.Icon){issues=append(issues,r.Name+": unknown icon "+r.Icon)}
   for _,p:=range r.Params{u:=p.UI;prefix:=r.Name+"."+p.Name+": "
-   switch u.Type{case "","text","password","number","path","select","checkbox":default:issues=append(issues,prefix+"unknown type "+u.Type)}
+   switch u.Type{case "","text","password","number","path","file","select","checkbox":default:issues=append(issues,prefix+"unknown type "+u.Type)}
    if u.Source!=""&&(!known[u.Source]||!resolver.SourceNamePattern.MatchString(u.Source)||u.Source==r.Name||len(u.Options)>0){issues=append(issues,prefix+"invalid source "+u.Source)}
    for _,b:=range []string{u.Min,u.Max}{if b!=""{v,e:=strconv.ParseFloat(b,64);if e!=nil||math.IsNaN(v)||math.IsInf(v,0){issues=append(issues,prefix+"invalid bound "+b)}}}
    if u.Min!=""&&u.Max!=""{a,_:=strconv.ParseFloat(u.Min,64);b,_:=strconv.ParseFloat(u.Max,64);if a>b{issues=append(issues,prefix+"min exceeds max")}}

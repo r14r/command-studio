@@ -119,3 +119,5 @@ Run `command-studio --root examples --list --filter workflow` to inspect the ava
 The live diagram now uses compact numbered circles and expands only running tasks. Hover or focus a node to inspect its details; completed tasks collapse to status icons. Step numbers remain stable throughout execution and match the detailed list.
 
 Use the diagram's upper-right **Kompakt / Details** selector to switch between numbered circles and full task cards at any time, including during execution.
+
+The Profile menu supports Header, Column and Start parameter layouts. All values are collected before execution. The unified showcase includes `source-pipeline` with a file picker/drop zone and local file inspection; use `just demo` and select File input pipeline.

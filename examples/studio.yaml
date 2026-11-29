@@ -382,7 +382,26 @@ commands:
     group: Pipeline
     label: Generate report
     args: ["-c", "print('Report generated')"]
+  inspect-source:
+    application: python
+    group: Parameters
+    label: Inspect source file
+    args: ["-c", "import pathlib,sys; print(pathlib.Path(sys.argv[1]).stat().st_size, 'bytes')", "${params.source}"]
+    parameters:
+      - name: source
+        type: file
+        required: true
 workflows:
+  source-pipeline:
+    label: File input pipeline
+    description: Upload a local file and inspect its size before creating a report.
+    parameters:
+      - name: source
+        type: file
+        required: true
+    steps:
+      - {id: inspect, command: inspect-source}
+      - {id: report, command: report}
   complete-book:
     label: Build complete book (demo)
     description: Simulated book pipeline; no actual image or PDF generation.

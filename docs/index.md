@@ -3,7 +3,7 @@ title: "Overview"
 permalink: /
 ---
 
-**Command Studio 0.7.20** is a local browser-based command and workflow studio. It discovers Just recipes and combines them with direct CLI commands, reusable parameters, dynamic dropdowns and multi-step workflows.
+**Command Studio 0.7.21** is a local browser-based command and workflow studio. It discovers Just recipes and combines them with direct CLI commands, reusable parameters, dynamic dropdowns and multi-step workflows.
 
 | Feature | Example |
 |---|---|
@@ -18,4 +18,4 @@ permalink: /
 
 Start with [Installation]({{ '/installation/' | relative_url }}) or [Quickstart]({{ '/quickstart/' | relative_url }}). GitHub Pages serves this documentation, not the local execution backend. Release verification is still required.
 
-Launch the unified showcase with `just demo` to explore all six workflows and shared command examples.
+Launch the unified showcase with `just demo` to explore all example workflows and shared command examples.

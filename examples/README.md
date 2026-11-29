@@ -16,6 +16,7 @@ command-studio --root examples --run workflow:complete-production -P book=26
 | parallel-book | Prompts, images, parallel PDF/EPUB, join |
 | sequential | Mixed Just and Python report |
 | parallel | Mixed parallel rendering and report |
+| source-pipeline | Local file input and report |
 | complete-production | Twelve tasks, multiple branches, three-way rendering, optional publishing |
 
 Individual commands demonstrate text, numeric, path, checkbox, static, dynamic and dependent selectors, ANSI colors, failures, aliases and modules. Python 3 and Just are needed. All operations are local simulations.

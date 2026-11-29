@@ -82,6 +82,7 @@
             "password",
             "number",
             "path",
+            "file",
             "select",
             "checkbox"
           ]
@@ -306,6 +307,7 @@
             "password",
             "number",
             "path",
+            "file",
             "select",
             "checkbox"
           ]

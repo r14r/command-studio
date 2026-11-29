@@ -57,3 +57,12 @@ test('details mode keeps full cards regardless of running state',()=>{
  assert.ok(compact.width<idle.width)
  assert.deepEqual(compact.nodes.map(n=>n.number),idle.nodes.map(n=>n.number))
 })
+
+test('parameter columns reserve space at first consuming task',()=>{
+ const steps=[{id:'a'},{id:'b',depends_on:['a']},{id:'c',depends_on:['b']}]
+ const g=workflowLayout(steps,false,new Set(),'compact',[['b','c'],[]])
+ assert.equal(g.columns[0].width,192)
+ assert.equal(g.columns[1].width,192)
+ assert.equal(g.columns[2].width,34)
+ assert.equal(g.nodes[1].x,g.columns[1].x+(192-34)/2)
+})

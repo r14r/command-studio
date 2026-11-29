@@ -24,9 +24,9 @@ function chooseFile(p:Param,event:Event){const el=event.target as HTMLInputEleme
  <div :class="stacked?'grid gap-3':'flex flex-wrap gap-x-4 gap-y-3 items-start'">
   <template v-for="p in params" :key="p.name">
    <div :class="stacked?'min-w-0':'min-w-0 w-48 max-w-full'">
-    <UCheckbox v-if="p.type==='checkbox'" :model-value="values[p.name]==='true'" :label="p.label||p.name" :description="p.description||undefined" :disabled="busy||loading" size="sm" @update:model-value="v=>update(p.name,v===true,true)"/>
+    <UCheckbox v-if="p.type==='checkbox'" :model-value="values[p.name]==='true'" :label="p.label||p.name" :description="p.description||undefined" :disabled="busy||loading||!!uploading" size="sm" @update:model-value="v=>update(p.name,v===true,true)"/>
     <UFormField v-else :label="p.label||p.name" :description="p.description||undefined" :required="p.required" size="sm">
-     <USelect v-if="p.type==='select'||p.provider||p.options?.length" :model-value="values[p.name]" :items="choices(p)" class="w-full" size="sm" :disabled="busy||loading" @update:model-value="v=>update(p.name,v,true)"/>
+     <USelect v-if="p.type==='select'||p.provider||p.options?.length" :model-value="values[p.name]" :items="choices(p)" class="w-full" size="sm" :disabled="busy||loading||!!uploading" @update:model-value="v=>update(p.name,v,true)"/>
      <template v-else>
       <UInput :model-value="values[p.name]" :type="p.type==='password'?'password':p.type==='number'?'number':'text'" size="sm" class="w-full" :disabled="busy||!!uploading" @update:model-value="v=>update(p.name,v)" @change="emit('refresh')"/>
       <label v-if="p.type==='file'" class="mt-1 flex items-center justify-center gap-1 rounded border border-dashed border-default p-2 text-xs text-muted cursor-pointer" @dragover.prevent @drop.prevent="upload(p,$event.dataTransfer?.files[0])">

@@ -17,7 +17,7 @@ const layout=ref<'header'|'column'|'start'>('header'), display=ref<'compact'|'de
 try{const l=localStorage.getItem('studio.parameterLayout');if(l==='column'||l==='start')layout.value=l;if(localStorage.getItem('studio.workflowGraphMode')==='details')display.value='details'}catch{}
 watch(layout,v=>{try{localStorage.setItem('studio.parameterLayout',v)}catch{}})
 watch(display,v=>{try{localStorage.setItem('studio.workflowGraphMode',v)}catch{}})
-async function navigate(target:string){if(target==='admin'){try{await $fetch('/api/admin',{method:'POST',headers,body:{}})}catch(e){message.value=String(e)};return}if(target==='files'){await browse();return}view.value=target;if(target==='history')await loadHistory()}
+async function navigate(target:string){if(uploading.value)return;if(target==='admin'){try{await $fetch('/api/admin',{method:'POST',headers,body:{}})}catch(e){message.value=String(e)};return}if(target==='files'){await browse();return}view.value=target;if(target==='history')await loadHistory()}
 function toggleSidebar(){sidebarOpen.value=!sidebarOpen.value}
 async function loadProjectTitle(){try{const p=await $fetch<{title:string}>('/api/project');projectTitle.value=p.title;document.title=p.title}catch(e){message.value=String(e)}}
 const commands=ref<Target[]>([]), workflows=ref<Target[]>([])
@@ -53,7 +53,7 @@ function watchRun(id:string){
  }
 }
 async function execute(resume=false){if(!selected.value||busy.value||loading.value||uploading.value)return;const previousID=resume?run.value?.id:'';starting.value=true;message.value='';run.value=null;try{const result=await $fetch<{id:string}>('/api/run',{method:'POST',headers,body:{id:selected.value.id,workflow:!!selected.value.steps,values:values.value,confirmed:true,resume:previousID}});watchRun(result.id)}catch(e){message.value=String(e)}finally{if(!stream)starting.value=false}}
-async function restore(r:Run){if(busy.value)return;const target=[...commands.value,...workflows.value].find(x=>x.id===r.target&&!!x.steps===r.workflow);if(!target){message.value='Target no longer available';return}await choose(target);run.value=r;if(r.status==='running')watchRun(r.id)}
+async function restore(r:Run){if(busy.value||uploading.value)return;const target=[...commands.value,...workflows.value].find(x=>x.id===r.target&&!!x.steps===r.workflow);if(!target){message.value='Target no longer available';return}await choose(target);run.value=r;if(r.status==='running')watchRun(r.id)}
 async function cancel(){
  const id=activeRunID.value||run.value?.id
  if(!id||cancelling.value)return
@@ -70,7 +70,7 @@ onMounted(()=>{void loadProjectTitle();void loadCatalog();void loadHistory()});o
 </script>
 <template>
 <UApp><div class="min-h-screen flex flex-col bg-default">
-<header class="flex items-center justify-between border-b border-default px-6 py-4"><div class="flex min-w-0 items-center gap-3"><UButton icon="i-lucide-menu" color="neutral" variant="ghost" :aria-label="sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'" :aria-expanded="sidebarOpen" aria-controls="command-sidebar" :title="sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'" data-testid="sidebar-toggle" @click="toggleSidebar"/><h1 class="truncate text-xl font-semibold">{{ projectTitle }}</h1></div><ProfileMenu v-model:layout="layout" v-model:display="display" @navigate="navigate"/></header>
+<header class="flex items-center justify-between border-b border-default px-6 py-4"><div class="flex min-w-0 items-center gap-3"><UButton icon="i-lucide-menu" color="neutral" variant="ghost" :aria-label="sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'" :aria-expanded="sidebarOpen" aria-controls="command-sidebar" :title="sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'" data-testid="sidebar-toggle" @click="toggleSidebar"/><h1 class="truncate text-xl font-semibold">{{ projectTitle }}</h1></div><ProfileMenu :uploading="uploading" v-model:layout="layout" v-model:display="display" @navigate="navigate"/></header>
 <div class="grid min-w-0 flex-1" :class="sidebarOpen ? 'md:grid-cols-[280px_minmax(0,1fr)]' : 'grid-cols-[minmax(0,1fr)]'"><Sidebar v-show="sidebarOpen" id="command-sidebar" v-model:query="query" :items="items" :selected="selected" :busy="busy||uploading" @choose="choose"/>
 <main class="min-w-0 p-3 sm:p-4 space-y-3"><UAlert v-if="message" :title="message" color="error"/>
 <template v-if="view==='commands'">

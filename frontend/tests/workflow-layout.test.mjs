@@ -45,3 +45,15 @@ test('numbers follow declaration order even when topology reorders steps',()=>{
  const g=workflowLayout([{id:'join',depends_on:['root']},{id:'root'}],true)
  assert.deepEqual(g.nodes.map(n=>n.number),[2,1])
 })
+
+test('details mode keeps full cards regardless of running state',()=>{
+ const steps=[{id:'a'},{id:'b',depends_on:['a']},{id:'c',depends_on:['a']},{id:'d',depends_on:['b','c']}]
+ const idle=workflowLayout(steps,true,new Set(),'details')
+ const active=workflowLayout(steps,true,new Set(['b','c']),'details')
+ assert.ok(idle.nodes.every(n=>n.width===154&&n.height===78))
+ assert.deepEqual(active,idle)
+ assert.equal(idle.edges.length,4)
+ const compact=workflowLayout(steps,true)
+ assert.ok(compact.width<idle.width)
+ assert.deepEqual(compact.nodes.map(n=>n.number),idle.nodes.map(n=>n.number))
+})

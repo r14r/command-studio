@@ -1,5 +1,5 @@
 // Match the backend's layer-barrier scheduler. Number by declaration order.
-export function workflowLayout(steps, parallel = false, running = new Set()) {
+export function workflowLayout(steps, parallel = false, running = new Set(), mode = 'compact') {
   const ids = new Set(steps.map(s => s.id))
   if (ids.size !== steps.length) throw new Error('Duplicate workflow step')
   const entries = steps.map((step, i) => ({
@@ -14,9 +14,11 @@ export function workflowLayout(steps, parallel = false, running = new Set()) {
     layers.push(layer)
     layer.forEach(s => done.add(s.id))
   }
-  const gapX = 28, gapY = 12, pad = 12
+  const detailed = mode === 'details'
+  const gapX = detailed ? 46 : 28, gapY = detailed ? 18 : 12, pad = 12
   const sized = layers.map(layer => layer.map(s => ({
-    ...s, width: running.has(s.id) ? 160 : 34, height: running.has(s.id) ? 68 : 34
+    ...s, width: detailed ? 154 : running.has(s.id) ? 160 : 34,
+    height: detailed ? 78 : running.has(s.id) ? 68 : 34
   })))
   const columns = sized.map(layer => ({
     width: Math.max(...layer.map(n => n.width)),

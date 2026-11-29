@@ -117,3 +117,5 @@ All six runnable pipelines now share one project (`examples/justfile` and `examp
 Run `command-studio --root examples --list --filter workflow` to inspect the available workflows. All stages simulate work locally; no paid services, deployment or publishing occurs.
 
 The live diagram now uses compact numbered circles and expands only running tasks. Hover or focus a node to inspect its details; completed tasks collapse to status icons. Step numbers remain stable throughout execution and match the detailed list.
+
+Use the diagram's upper-right **Kompakt / Details** selector to switch between numbered circles and full task cards at any time, including during execution.

@@ -51,3 +51,5 @@ Normal browser-window opening and closing are silent. Browser launch and trackin
 ## Compact workflow diagram
 
 Workflow nodes are numbered by declaration order, matching the detailed step list. Pending steps are 34px circles showing their number; finished steps show status icons. Hover or keyboard focus opens a detail popover with number, label, command, status, duration, attempts, dependencies, progress and errors. Running steps expand to 160×68px cards with a spinner, status and progress bar (indeterminate when no total is reported). Parallel running steps expand independently; the graph recalculates spacing and arrows to prevent node overlap. On completion a running card collapses and its open popover closes automatically. The terminal log and detailed rows remain unchanged except for leading numbers.
+
+![Compact numbered workflow diagram]({{ '/assets/images/workflow-compact.svg' | relative_url }})

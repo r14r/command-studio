@@ -1,9 +1,9 @@
-// Match the backend's layer-barrier scheduler. Preserve declaration order.
-export function workflowLayout(steps, parallel = false) {
+// Match the backend's layer-barrier scheduler. Number by declaration order.
+export function workflowLayout(steps, parallel = false, running = new Set()) {
   const ids = new Set(steps.map(s => s.id))
   if (ids.size !== steps.length) throw new Error('Duplicate workflow step')
   const entries = steps.map((step, i) => ({
-    ...step,
+    ...step, number: i + 1,
     depends_on: step.depends_on?.length ? [...new Set(step.depends_on)] :
       !parallel && i > 0 ? [steps[i - 1].id] : []
   }))
@@ -14,26 +14,33 @@ export function workflowLayout(steps, parallel = false) {
     layers.push(layer)
     layer.forEach(s => done.add(s.id))
   }
-  const nodeWidth = 154, nodeHeight = 78, gapX = 46, gapY = 18, pad = 12
-  const rows = layers.reduce((max, layer) => Math.max(max, layer.length), 1)
-  const height = 2 * pad + rows * nodeHeight + (rows - 1) * gapY
-  const width = 2 * pad + Math.max(1, layers.length) * nodeWidth + Math.max(0, layers.length - 1) * gapX
-  const nodes = layers.flatMap((layer, col) => layer.map((step, row) => ({
-    ...step, x: pad + col * (nodeWidth + gapX),
-    y: (height - (layer.length * nodeHeight + (layer.length - 1) * gapY)) / 2 + row * (nodeHeight + gapY),
-    width: nodeWidth, height: nodeHeight
+  const gapX = 28, gapY = 12, pad = 12
+  const sized = layers.map(layer => layer.map(s => ({
+    ...s, width: running.has(s.id) ? 160 : 34, height: running.has(s.id) ? 68 : 34
   })))
-  const byID = new Map(nodes.map(n => [n.id, n]))
-  const edges = nodes.flatMap(n => n.depends_on.map(id => {
-    const from = byID.get(id)
-    const x = from.x + nodeWidth, y = from.y + nodeHeight / 2
-    const endX = n.x - 3, endY = n.y + nodeHeight / 2
-    // Route long dependencies above the intervening columns, not through cards.
-    const long = n.x - x > gapX + 1
-    const mid = x + gapX / 2
-    return { from: id, to: n.id, path: long ?
-      `M${x} ${y} H${mid} V4 H${endX-gapX/2} V${endY} H${endX}` :
-      `M${x} ${y} H${mid} V${endY} H${endX}` }
+  const columns = sized.map(layer => ({
+    width: Math.max(...layer.map(n => n.width)),
+    height: layer.reduce((sum,n) => sum+n.height,0)+gapY*(layer.length-1)
   }))
-  return { nodes, edges, width, height }
+  const height = 2*pad+Math.max(34,...columns.map(c=>c.height))
+  const width = 2*pad+columns.reduce((sum,c)=>sum+c.width,0)+gapX*Math.max(0,columns.length-1)
+  let left=pad
+  const nodes=sized.flatMap((layer,col)=>{
+    const column=columns[col];let top=(height-column.height)/2
+    const placed=layer.map(n=>{
+      const node={...n,column:col,x:left+(column.width-n.width)/2,y:top}
+      top+=n.height+gapY;return node
+    })
+    left+=column.width+gapX;return placed
+  })
+  const byID=new Map(nodes.map(n=>[n.id,n]))
+  const edges=nodes.flatMap(n=>n.depends_on.map(id=>{
+    const from=byID.get(id), x=from.x+from.width,y=from.y+from.height/2
+    const endX=n.x-3,endY=n.y+n.height/2
+    const mid=x+gapX/2, long=n.column-from.column>1
+    return {from:id,to:n.id,path:long?
+      `M${x} ${y} H${mid} V4 H${endX-gapX/2} V${endY} H${endX}`:
+      `M${x} ${y} H${(x+endX)/2} V${endY} H${endX}`}
+  }))
+  return {nodes,edges,width,height}
 }

@@ -9,8 +9,9 @@ const steps = computed(() => {
   const planned = props.selected?.steps || []
   return (props.run?.steps || planned.map(step => ({
     id: step.id, status: 'pending', attempts: 0, duration: 0
-  }))).map(step => ({
+  }))).map((step,index) => ({
     ...step,
+    number: planned.some(item=>item.id===step.id)?planned.findIndex(item=>item.id===step.id)+1:index+1,
     label: planned.find(item => item.id === step.id)?.label || step.id
   }))
 })
@@ -39,7 +40,7 @@ function tone(status: string) {
       class="flex min-w-0 items-center gap-2 rounded-md border border-default px-3 py-2"
     >
       <UIcon :name="icon(step.status)" :class="['size-4 shrink-0', tone(step.status)]" aria-hidden="true"/>
-      <span class="min-w-0 flex-[1_1_25%] truncate text-sm font-medium" :title="step.label">{{ step.label }}</span>
+      <span class="min-w-0 flex-[1_1_25%] truncate text-sm font-medium" :title="step.label">{{ step.number }}. {{ step.label }}</span>
       <template v-if="'progress' in step && step.progress">
         <span class="shrink-0 whitespace-nowrap text-xs tabular-nums text-muted">{{ step.progress.current }} / {{ step.progress.total }}</span>
         <span v-if="step.progress.message" class="min-w-0 flex-[0_1_25%] truncate text-xs text-muted" :title="step.progress.message">{{ step.progress.message }}</span>

@@ -25,3 +25,23 @@ test('invalid graphs rejected',()=>{
  assert.throws(()=>workflowLayout([{id:'a',depends_on:['b']}],true))
  assert.throws(()=>workflowLayout([{id:'a',depends_on:['b']},{id:'b',depends_on:['a']}],true))
 })
+
+test('compact nodes expand only while running, including parallel tasks',()=>{
+ const steps=[{id:'a'},{id:'b',depends_on:['a']},{id:'c',depends_on:['a']},{id:'d',depends_on:['b','c']}]
+ const idle=workflowLayout(steps,true)
+ assert.ok(idle.nodes.every(n=>n.width===34&&n.height===34))
+ assert.ok(idle.width<300)
+ const active=workflowLayout(steps,true,new Set(['b','c']))
+ const [a,b,c,d]=active.nodes
+ assert.equal(a.width,34);assert.equal(d.width,34)
+ assert.equal(b.width,160);assert.equal(c.width,160)
+ assert.ok(b.y+b.height<c.y)
+ assert.ok(a.x+a.width<b.x&&b.x+b.width<d.x)
+ assert.equal(active.edges.length,4)
+ assert.deepEqual(active.nodes.map(n=>n.number),idle.nodes.map(n=>n.number))
+ assert.equal(workflowLayout(steps,true).width,idle.width)
+})
+test('numbers follow declaration order even when topology reorders steps',()=>{
+ const g=workflowLayout([{id:'join',depends_on:['root']},{id:'root'}],true)
+ assert.deepEqual(g.nodes.map(n=>n.number),[2,1])
+})

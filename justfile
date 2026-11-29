@@ -147,15 +147,15 @@ test-frontend:
 
 # Launch basic command and colored output examples.
 demo-basic port="8080":
-    just web examples/basic {{quote(port)}}
+    just web examples {{quote(port)}}
 
 # Launch sequential and parallel workflow examples.
 demo-workflow port="8080":
-    just web examples/workflow {{quote(port)}}
+    just web examples {{quote(port)}}
 
 # Launch static and dynamic parameter examples.
 demo-parameter port="8080":
-    just web examples/parameter {{quote(port)}}
+    just web examples {{quote(port)}}
 
 # Print a reusable ChatGPT prompt for generating project-specific Studio metadata.
 prompt-studio:
@@ -182,11 +182,11 @@ ai-models:
 
 # Launch mixed sequential and parallel command workflows.
 demo-workflow-mixed port="8080":
-    just web examples/workflow-mixed {{quote(port)}}
+    just web examples {{quote(port)}}
 
 # Launch advanced multi-stage parallel workflow example.
 demo-workflow-complex port="8080":
-    just web examples/workflow-complex {{quote(port)}}
+    just web examples {{quote(port)}}
 
 # Build the experimental pure-Go LLM variant (Go 1.27+).
 build-ai: build-web
@@ -204,3 +204,7 @@ install-ai: build-ai
 # Check and test the experimental embedded provider.
 test-ai: build-ai
     CGO_ENABLED=0 GOTOOLCHAIN=local go test -modfile=.embedded.mod -tags embedded_llm ./src/ai
+
+# Launch all examples in one showcase project.
+demo port="8080":
+    just web examples {{quote(port)}}

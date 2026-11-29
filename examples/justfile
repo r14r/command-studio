@@ -4,6 +4,10 @@
 
 set shell := ["bash", "-cu"]
 
+mod tools "tools.just"
+
+alias verify := test
+
 default:
     @just --list
 
@@ -33,3 +37,124 @@ test suite="all":
 
 deploy environment="development":
     @echo "Deploying to {{environment}}"
+
+# Print a greeting.
+hello:
+    @echo "Hello from Command Studio"
+
+# Simulate a short build with colored output.
+build:
+    @printf '\033[90mPreparing build...\033[0m\n'
+    @sleep 1
+    @printf '\033[32;1m[OK] Build completed\033[0m\n'
+
+# Demonstrate a failing command.
+fail:
+    @printf '\033[31;1m[ERR] Demo failure\033[0m\n' >&2
+    @exit 1
+
+# Demonstrate text and number inputs.
+[positional-arguments]
+describe title="Example" count="3":
+    @printf 'Title: %s\nCount: %s\n' "$1" "$2"
+
+# Supply dynamic book IDs.
+options-books:
+    @printf '%s\n' 1 26 42
+
+# Choose a book from a Just provider.
+[positional-arguments]
+select-book book="26":
+    @printf 'Book: %s\n' "$1"
+
+# Choose a static layout.
+[positional-arguments]
+layout style="modern":
+    @printf 'Layout: %s\n' "$1"
+
+[positional-arguments]
+generate book *options:
+    @echo "$1 ${@:2}"
+
+# Simulate prompts for the selected book.
+[positional-arguments]
+prompts book="26":
+    @python3 demo.py stage prompts "$1"
+
+# Simulate images for the selected book.
+[positional-arguments]
+images book="26":
+    @python3 demo.py stage images "$1"
+
+# Simulate prepare for the selected book.
+[positional-arguments]
+prepare book="26":
+    @python3 demo.py stage prepare "$1"
+
+# Simulate research for the selected book.
+[positional-arguments]
+research book="26":
+    @python3 demo.py stage research "$1"
+
+# Simulate outline for the selected book.
+[positional-arguments]
+outline book="26":
+    @python3 demo.py stage outline "$1"
+
+# Simulate write for the selected book.
+[positional-arguments]
+write book="26":
+    @python3 demo.py stage write "$1"
+
+# Simulate illustrate for the selected book.
+[positional-arguments]
+illustrate book="26":
+    @python3 demo.py stage illustrate "$1"
+
+# Simulate edit for the selected book.
+[positional-arguments]
+edit book="26":
+    @python3 demo.py stage edit "$1"
+
+# Simulate check-images for the selected book.
+[positional-arguments]
+check-images book="26":
+    @python3 demo.py stage check-images "$1"
+
+# Simulate render-pdf for the selected book.
+[positional-arguments]
+render-pdf book="26":
+    @python3 demo.py stage render-pdf "$1"
+
+# Simulate render-epub for the selected book.
+[positional-arguments]
+render-epub book="26":
+    @python3 demo.py stage render-epub "$1"
+
+# Simulate render-web for the selected book.
+[positional-arguments]
+render-web book="26":
+    @python3 demo.py stage render-web "$1"
+
+# Simulate validate for the selected book.
+[positional-arguments]
+validate book="26":
+    @python3 demo.py stage validate "$1"
+
+# Simulate publish for the selected book.
+[positional-arguments]
+publish book="26":
+    @python3 demo.py stage publish "$1"
+
+# Simulate finish for the selected book.
+[positional-arguments]
+finish book="26":
+    @python3 demo.py stage finish "$1"
+
+# Render PDF (short recipe alias).
+pdf book="26":
+    @python3 demo.py stage render-pdf {{quote(book)}}
+
+# Render EPUB (short recipe alias).
+epub book="26":
+    @python3 demo.py stage render-epub {{quote(book)}}

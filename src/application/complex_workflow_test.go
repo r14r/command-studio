@@ -1,8 +1,8 @@
 package application
 import("testing";"path/filepath";"reflect";"github.com/r14r/command-studio/src/model")
 func TestComplexWorkflowLayers(t *testing.T){
- c,e:=Load(filepath.Join("..","..","examples","workflow-complex"));if e!=nil{t.Fatal(e)}
- names:=[]string{"prepare","research","outline","write","illustrate","edit","check-images","render-pdf","render-epub","render-web","validate","publish"}
+ c,e:=Load(filepath.Join("..","..","examples"));if e!=nil{t.Fatal(e)}
+ names:=[]string{"prepare","research","outline","write","illustrate","edit","check-images","render-pdf","render-epub","render-web","validate","publish","prompts","images","pdf","epub","finish"}
  for _,n:=range names{c.AddRecipes([]model.Recipe{{Name:n}})}
  if e=c.PrepareWorkflows();e!=nil{t.Fatal(e)}
  layers,e:=Layers(c.Workflows["complete-production"]);if e!=nil{t.Fatal(e)}

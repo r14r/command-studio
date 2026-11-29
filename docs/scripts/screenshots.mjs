@@ -13,7 +13,7 @@ const children=[]
 const shot=async name=>page.screenshot({path:resolve(out,name+'.png'),fullPage:true})
 async function open(example,port){
  const root=resolve(temp,example)
- await cp(resolve(repo,'examples',example),root,{recursive:true})
+ await cp(resolve(repo,'examples'),root,{recursive:true})
  const child=spawn(resolve(repo,'dist/command-studio'),['serve','--no-browser','--root',root,'--port',String(port)],{stdio:'inherit'})
  children.push(child)
  let ready=false
@@ -27,7 +27,7 @@ try{
  await page.getByRole('combobox').first().waitFor()
  await shot('just-command')
  await open('universal',18082)
- await page.getByRole('treeitem',{name:'Generate images',exact:true}).click()
+ await page.getByRole('treeitem',{name:'Generate images',exact:true}).last().click()
  await page.getByRole('combobox').first().waitFor()
  await shot('command')
  await page.getByRole('treeitem',{name:'Build complete book (demo)',exact:true}).click()

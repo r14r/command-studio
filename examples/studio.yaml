@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=../schemas/studio.schema.json
 version: 3
 studio:
-  title: "Command Studio examples"
+  title: "Command Studio – Showcase"
   theme: "system"
   window:
     width: 1260
@@ -23,6 +23,11 @@ groups:
   Images: {}
   Development: {}
   Publishing: {}
+  Parameters: {}
+  Generation: {}
+  Tools: {}
+  Pipeline: {}
+  Universal: {}
 patterns:
   "options-*":
     hidden: true
@@ -111,3 +116,352 @@ recipes:
         options: ["development","staging","production"]
         default: "development"
         label: "Environment"
+
+  hello:
+    group: Development
+    label: Hello
+    description: Print a greeting without parameters.
+  build:
+    group: Development
+    label: Build demo
+    description: Simulate a build with ANSI colors.
+  fail:
+    group: Development
+    label: Failure demo
+    description: Return a nonzero exit code for testing error display.
+
+  options-books:
+    group: Parameters
+    hidden: true
+  describe:
+    group: Parameters
+    label: Text and number
+    parameters:
+      title:
+        type: text
+        label: Title
+      count:
+        type: number
+        min: "1"
+        max: "10"
+  select-book:
+    group: Parameters
+    label: Dynamic Just dropdown
+    parameters:
+      book:
+        type: select
+        source: options-books
+  layout:
+    group: Parameters
+    label: Static dropdown
+    parameters:
+      style:
+        type: select
+        options: [modern, advent, compact]
+
+  verify:
+    group: Development
+  tools::check:
+    group: Tools
+  generate:
+    group: Generation
+    parameters:
+      book:
+        type: number
+        min: "1"
+      options:
+        type: text
+      engine:
+        type: select
+        source: options-engines
+        flag: --engine
+  prompts:
+    group: Pipeline
+    label: Prompts
+    parameters:
+      book:
+        type: text
+  images:
+    group: Pipeline
+    label: Images
+    parameters:
+      book:
+        type: text
+  prepare:
+    group: Pipeline
+    label: Prepare
+    parameters:
+      book:
+        type: text
+  research:
+    group: Pipeline
+    label: Research
+    parameters:
+      book:
+        type: text
+  outline:
+    group: Pipeline
+    label: Outline
+    parameters:
+      book:
+        type: text
+  write:
+    group: Pipeline
+    label: Write
+    parameters:
+      book:
+        type: text
+  illustrate:
+    group: Pipeline
+    label: Illustrate
+    parameters:
+      book:
+        type: text
+  edit:
+    group: Pipeline
+    label: Edit
+    parameters:
+      book:
+        type: text
+  check-images:
+    group: Pipeline
+    label: Check Images
+    parameters:
+      book:
+        type: text
+  render-pdf:
+    group: Pipeline
+    label: Render Pdf
+    parameters:
+      book:
+        type: text
+  render-epub:
+    group: Pipeline
+    label: Render Epub
+    parameters:
+      book:
+        type: text
+  render-web:
+    group: Pipeline
+    label: Render Web
+    parameters:
+      book:
+        type: text
+  validate:
+    group: Pipeline
+    label: Validate
+    parameters:
+      book:
+        type: text
+  publish:
+    group: Pipeline
+    label: Publish
+    parameters:
+      book:
+        type: text
+  finish:
+    group: Pipeline
+    label: Finish
+    parameters:
+      book:
+        type: text
+  pdf:
+    group: Pipeline
+    label: Pdf
+    parameters:
+      book:
+        type: text
+  epub:
+    group: Pipeline
+    label: Epub
+    parameters:
+      book:
+        type: text
+
+applications:
+  python:
+    name: Python
+    executable: [python3]
+parameters:
+  book:
+    label: Book
+    type: select
+    provider: books
+    default: "26"
+    required: true
+  validate:
+    type: checkbox
+    default: "true"
+    label: Validate results
+  publish:
+    type: checkbox
+    default: "false"
+    label: Simulate publishing
+  engine:
+    label: Engine
+    type: select
+    options: [local, remote]
+    default: local
+  model:
+    label: Model
+    type: select
+    provider: models
+    depends_on: [engine]
+    required: true
+  format:
+    type: select
+    provider: formats
+    default: pdf
+  verbose:
+    type: checkbox
+    default: "false"
+providers:
+  books:
+    type: command
+    application: just
+    args: [options-books-by-nr]
+    format: lines
+  models:
+    type: command
+    application: python
+    args: [demo.py, models, "${params.engine}"]
+    format: json
+    depends_on: [engine]
+    ttl: 30
+  formats:
+    type: file
+    path: formats.json
+    format: json
+commands:
+  configure:
+    application: python
+    group: Parameters
+    label: Dependent dropdowns and checkbox
+    description: Choose an engine, then a matching model and output format.
+    args: [demo.py, configure, "${params.engine}", "${params.model}", "${params.format}", "${params.verbose}"]
+    parameters: [{ref: engine}, {ref: model}, {ref: format}, {ref: verbose}]
+  path-demo:
+    application: python
+    group: Parameters
+    label: Path input
+    args: [demo.py, path, "${params.path}"]
+    parameters:
+      - name: path
+        type: path
+        default: ./output
+
+
+  prompts:
+    application: python
+    group: Universal
+    label: Generate prompts
+    args: ["-c", "import sys; print('Prompts for',sys.argv[1])", "${params.book}"]
+    parameters: [{ref: book}]
+  images:
+    application: python
+    group: Universal
+    label: Generate images
+    args: ["-c", "import sys; print('Images for', *sys.argv[1:])", "${params.book}", "${params.engine}", "${params.model}"]
+    parameters: [{ref: book}, {ref: engine}, {ref: model}]
+  build:
+    application: python
+    group: Universal
+    label: Build book
+    args: ["-c", "import sys; print('Book built',sys.argv[1])", "${params.book}"]
+    parameters: [{ref: book}]
+  report:
+    application: python
+    group: Pipeline
+    label: Generate report
+    args: ["-c", "print('Report generated')"]
+workflows:
+  complete-book:
+    label: Build complete book (demo)
+    description: Simulated book pipeline; no actual image or PDF generation.
+    parameters: [{ref: book}, {ref: engine}, {ref: model}]
+    steps:
+      - {id: prompts, command: prompts}
+      - {id: images, command: images, retry: 1}
+      - {id: book, command: build}
+
+  sequential-book:
+    label: Sequential book pipeline
+    description: Simulate prompts, images, PDF and validation.
+    parameters: [{ref: book}, {ref: validate}]
+    steps:
+      - {id: prompts, label: Generate prompts, command: "just:prompts"}
+      - {id: images, label: Generate images, command: "just:images", retry: 1}
+      - {id: pdf, label: Render PDF, command: "just:pdf"}
+      - {id: validate, label: Validate book, command: "just:validate", when: "${params.validate}"}
+  parallel-book:
+    label: Parallel PDF and EPUB pipeline
+    description: Render PDF and EPUB concurrently after image generation.
+    parallel: true
+    parameters: [{ref: book}]
+    steps:
+      - {id: prompts, label: Generate prompts, command: "just:prompts"}
+      - {id: images, label: Generate images, command: "just:images", depends_on: [prompts]}
+      - {id: pdf, label: Render PDF, command: "just:pdf", depends_on: [images]}
+      - {id: epub, label: Render EPUB, command: "just:epub", depends_on: [images]}
+      - {id: validate, label: Validate book, command: "just:validate", depends_on: [pdf, epub]}
+
+  sequential:
+    label: Sequential mixed commands
+    steps:
+      - {id: prepare, command: "just:prepare"}
+      - {id: pdf, command: "just:render-pdf"}
+      - {id: report, command: report}
+      - {id: finish, command: "just:finish"}
+  parallel:
+    label: Parallel rendering and join
+    parallel: true
+    steps:
+      - {id: prepare, command: "just:prepare"}
+      - {id: pdf, command: "just:render-pdf", depends_on: [prepare]}
+      - {id: epub, command: "just:render-epub", depends_on: [prepare]}
+      - {id: report, command: report, depends_on: [pdf, epub]}
+      - {id: finish, command: "just:finish", depends_on: [report]}
+
+  complete-production:
+    label: Complete production pipeline
+    description: Linear preparation, parallel content generation, parallel rendering, validation and optional simulated publication.
+    parallel: true
+    parameters: [{ref: book}, {ref: publish}]
+    steps:
+      - id: prepare
+        command: "just:prepare"
+      - id: research
+        command: "just:research"
+        depends_on: [prepare]
+      - id: outline
+        command: "just:outline"
+        depends_on: [research]
+      - id: write
+        command: "just:write"
+        depends_on: [outline]
+      - id: illustrate
+        command: "just:illustrate"
+        depends_on: [outline]
+        retry: 1
+      - id: edit
+        command: "just:edit"
+        depends_on: [write]
+      - id: check-images
+        command: "just:check-images"
+        depends_on: [illustrate]
+      - id: render-pdf
+        command: "just:render-pdf"
+        depends_on: [edit, check-images]
+      - id: render-epub
+        command: "just:render-epub"
+        depends_on: [edit, check-images]
+      - id: render-web
+        command: "just:render-web"
+        depends_on: [edit, check-images]
+      - id: validate
+        command: "just:validate"
+        depends_on: [render-pdf, render-epub, render-web]
+      - id: publish
+        command: "just:publish"
+        depends_on: [validate]
+        when: "${params.publish}"

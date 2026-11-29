@@ -58,7 +58,7 @@ func LoadFile(root,path string)(*Catalog,error){
   if _,ok:=c.Applications[cmd.Application];!ok{return nil,fmt.Errorf("unknown application for %s",id)}
   cmd.ID=id;if cmd.Label==""{cmd.Label=id};if cmd.Group==""{cmd.Group="Commands"}
   cmd.Parameters,e=c.Expand(cmd.Parameters);if e!=nil{return nil,fmt.Errorf("%s: %w",id,e)}
-  seen:=map[string]bool{};for _,p:=range cmd.Parameters{if p.Name==""||seen[p.Name]{return nil,fmt.Errorf("invalid parameter in %s",id)};seen[p.Name]=true;switch p.Type{case "","text","password","number","path","select","checkbox":default:return nil,fmt.Errorf("invalid type in %s",id)}}
+  seen:=map[string]bool{};for _,p:=range cmd.Parameters{if p.Name==""||seen[p.Name]{return nil,fmt.Errorf("invalid parameter in %s",id)};seen[p.Name]=true;switch p.Type{case "","text","password","number","path","file","select","checkbox":default:return nil,fmt.Errorf("invalid type in %s",id)}}
   c.Commands[id]=cmd
  }
  if e=c.Discover(root);e!=nil{return nil,e}

@@ -19,7 +19,7 @@ First evaluate goinfer with both existing Qwen2.5 Instruct Q4_K_M files. Verify 
 
 ![Embedded inference architecture]({{ '/assets/images/ai-embedded.svg' | relative_url }})
 
-The proposed embedded provider implements the existing Generate(context.Context, string) and Close() interface. No inference HTTP server, native GGML library, CGO or Python runtime should be required. Keep external providers optional. Existing models remain in /usr/local/var/command-studio/models. The admin interface should hide irrelevant endpoint/runtime settings for embedded inference.
+The proposed embedded provider implements the existing Generate(context.Context, string) and Close() interface. No inference HTTP server, native GGML library, CGO or Python runtime should be required. Keep external providers optional. Existing models remain in $HOME/shared/models/huggingface/gguf (legacy installation models remain supported). The admin interface should hide irrelevant endpoint/runtime settings for embedded inference.
 
 ## Implementation plan
 
@@ -60,3 +60,5 @@ command-studio sync --ai --regroup --dry-run
 The implementation renders the model's chat template, constrains generation to an assignments JSON schema and validates the output before reconciliation. Generation has a context deadline and output token budget. Model loading is synchronous and the upstream load API has no context argument, so the generation timeout does not bound loading time. The core build reports an explicit error if embedded inference is selected. Reinstall with just install-ai after an ordinary install if needed.
 
 The adapter uses the pinned upstream example API from [goinfer v0.25.0](https://github.com/townsendmerino/goinfer/tree/v0.25.0/apps/examples/structured). Full build, model inference, performance and Intel Monterey compatibility remain to be verified locally. Quant int4 can transcode the existing GGUF; quality needs evaluation.
+
+Version 0.7.13 fixes the goinfer v0.25.0 chat template pointer type: chat.Detect returns *chat.Template. The embedded build must be verified with just test-ai, not only the ordinary just ci.

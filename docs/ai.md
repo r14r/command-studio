@@ -12,7 +12,7 @@ just install
 command-studio admin
 ```
 
-Open http://127.0.0.1:8081. Download a Qwen GGUF model, select it, save settings, and test the saved configuration. Enable AI for automatic use during migration and synchronization. Models are downloaded to /usr/local/var/command-studio/models when installed in /usr/local/bin. The directory is derived from the executable path, not the current project. Global preferences live in settings.json there, separate from the project catalog.
+Open http://127.0.0.1:8081. Download a Qwen GGUF model, select it, save settings, and test the saved configuration. Enable AI for automatic use during migration and synchronization. New model downloads use $HOME/shared/models/huggingface/gguf. Previously downloaded files in the installation data directory's models subfolder remain readable as a fallback. Global preferences live in settings.json there, separate from the project catalog.
 
 ```bash
 command-studio ai status
@@ -112,3 +112,19 @@ See [Embedded Go inference]({{ '/ai-embedded/' | relative_url }}) for the propos
 Administration now also includes a project-scoped Workflows view. See [Workflows]({{ '/workflows/' | relative_url }}). The AI settings remain global.
 
 Closing the tracked macOS Chromium administration window cancels an active model download and stops the admin server. Other browsers and headless sessions retain manual Ctrl-C shutdown.
+
+## Shared model storage (0.7.13)
+
+The default GGUF directory is $HOME/shared/models/huggingface/gguf. Set COMMAND_STUDIO_MODELS_DIR to an absolute path to override it. The admin interface and ai doctor show this directory. New downloads create it automatically. Managed and embedded providers look there first, then in the legacy models directory. No existing model is moved or deleted automatically.
+
+For Python applications sharing Hugging Face's native cache, add these environment variables to the shell configuration or project .envrc:
+
+```bash
+export HF_HOME="$HOME/shared/models/huggingface"
+export HF_HUB_CACHE="$HF_HOME/hub"
+mkdir -p "$HF_HUB_CACHE" "$HF_HOME/gguf"
+```
+
+Standalone GGUF files are distinct from the Hugging Face Hub content-addressed cache; setting HF_HOME does not automatically import GGUF files into hub snapshots. Stable Diffusion through Diffusers can use the shared HF cache; standalone checkpoint files can live under $HOME/shared/models/stable-diffusion/checkpoints. Other applications must be configured independently. Settings and runtime executables remain under the existing Command Studio data directory.
+
+To reuse legacy models without copying them, use the built-in fallback. To migrate manually, first stop inference, then copy individual model files without overwriting existing shared weights, verify their checksums, and only then remove the originals if desired.

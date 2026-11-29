@@ -3,7 +3,7 @@ import("context";"fmt";"strings";"sync";"net";"net/http";"os";"os/exec";"path/fi
 func startManaged(ctx context.Context,dir string,s Settings)(Provider,error){
  runtime:=s.Runtime;if !filepath.IsAbs(runtime){if local:=filepath.Join(dir,"runtimes",runtime);filepath.Base(runtime)==runtime{if info,e:=os.Stat(local);e==nil&&info.Mode().IsRegular(){runtime=local}}}
  bin,e:=exec.LookPath(runtime);if e!=nil{return nil,fmt.Errorf("llama-server not installed: %w",e)}
- model:=filepath.Join(dir,"models",s.Model);if info,e:=os.Stat(model);e!=nil||!info.Mode().IsRegular(){return nil,fmt.Errorf("download model first: %s",model)}
+ model,e:=ModelPath(dir,s.Model);if e!=nil{return nil,e};if info,e:=os.Stat(model);e!=nil||!info.Mode().IsRegular(){return nil,fmt.Errorf("download model first: %s",model)}
  l,e:=net.Listen("tcp","127.0.0.1:0");if e!=nil{return nil,e};port:=strconv.Itoa(l.Addr().(*net.TCPAddr).Port);l.Close()
  var secret [24]byte;if _,e=rand.Read(secret[:]);e!=nil{return nil,e};key:=hex.EncodeToString(secret[:]);child,cancel:=context.WithCancel(ctx);cmd:=executor.Process(child,dir,bin,"--model",model,"--host","127.0.0.1","--port",port,"--ctx-size",strconv.Itoa(s.ContextSize),"--threads",strconv.Itoa(s.Threads),"--n-gpu-layers","0","--device","none","--alias",s.Model,"--api-key",key)
  logs:=&runtimeLog{secret:key};cmd.Stdout=logs;cmd.Stderr=logs

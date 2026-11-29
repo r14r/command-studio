@@ -44,3 +44,7 @@ Selectors must finish promptly and print one choice per line. The timeout remain
 ## Admin server compile error (0.7.11)
 
 If go vet reports `cannot use s (variable of struct type http.Server) as *http.Server value in argument to browser.ServeWindow`, update to 0.7.12. The admin server now passes its address (`&s`) to the browser lifecycle manager. Run `just ci` before reinstalling.
+
+## Embedded build: chat.Template pointer
+
+If `just build-ai` reports `cannot use tmpl (variable of type *chat.Template) as chat.Template value in struct literal`, update to 0.7.13. The embedded provider now stores `*chat.Template` as returned by the pinned goinfer API. Verify with `just test-ai` and `just install-ai`.

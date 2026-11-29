@@ -7,7 +7,6 @@ import (
  "encoding/json"
  "fmt"
  "os"
- "path/filepath"
  "sync"
  "time"
 
@@ -23,12 +22,12 @@ type embeddedProvider struct{
  mu sync.Mutex
  model *decoder.Model
  tokenizer *tokenizer.Tokenizer
- template chat.Template
+ template *chat.Template
  settings Settings
 }
 func openEmbedded(ctx context.Context,dir string,s Settings)(Provider,error){
  if e:=ctx.Err();e!=nil{return nil,e}
- path:=filepath.Join(dir,"models",s.Model)
+ path,e:=ModelPath(dir,s.Model);if e!=nil{return nil,e}
  info,e:=os.Stat(path);if e!=nil{return nil,e};if !info.Mode().IsRegular(){return nil,fmt.Errorf("model must be a regular file")}
  tok,e:=tokenizer.LoadGGUF(path);if e!=nil{return nil,fmt.Errorf("tokenizer: %w",e)}
  if reason:=tok.PreTokenizerDecline();reason!=""{return nil,fmt.Errorf("unsupported tokenizer: %s",reason)}

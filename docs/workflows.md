@@ -125,3 +125,7 @@ The Profile menu supports Header, Column and Start parameter layouts. All values
 ## Administration editor
 
 Open `cs admin --root examples`, select Workflow / Overview or a workflow in the tree. Create, edit, reorder and delete workflow steps; select a Just recipe or a registered command, or enter a new executable with one argument per line. Use full-argument placeholders such as `${params.book}` and Add / map parameter to expose step inputs. Save and then choose Test saved workflow. This is a real execution, with live terminal output, not a dry run. Imported workflows are read-only; deleting a workflow keeps its command definitions. Reload the project UI to see saved changes.
+
+## Run from the workflow editor
+
+Every saved workflow in Admin includes an Execution card above the editor, with the same graph, numbered step rows, typed parameter inputs, Layout (Header/Column/Start) and Display (Details/Kompakt) controls as the project UI. Run executes the saved definition and streams real run snapshots, including progress, status, duration and output. Cancellation is request-scoped. Save edits before running. Only one workflow operation can execute in the admin process at a time; the project UI is a separate process. Uploads use the same local project storage and limits as the project UI.

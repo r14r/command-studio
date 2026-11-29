@@ -92,3 +92,5 @@ Allow macOS Automation access when prompted. If window tracking is unavailable, 
 `command-studio ai models --details` prints each catalog model's resolved path, shared or legacy storage, repository and installed size. For absent models it prints the intended shared download path. The default listing stays compact. `command-studio ai doctor` also shows the configured provider and whether AI is enabled. A compiled embedded engine does not automatically change saved provider settings; select Embedded Go LLM in admin and save to avoid needing llama-server.
 
 Launch all runnable demos with `just demo` or `command-studio --root examples`. Use `--list --filter workflow` to select one of six workflows.
+
+Installation creates only /usr/local/var/command-studio. GGUF downloads use DIR_MODELS_GGUF (default $HOME/shared/models/gguf); legacy model and runtime directories are not removed.

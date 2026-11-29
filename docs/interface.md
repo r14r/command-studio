@@ -71,3 +71,5 @@ The `file` parameter type supports one file via picker or drag/drop (32 MiB maxi
 Design references: [Node-RED configuration nodes](https://nodered.org/docs/user-guide/editor/workspace/nodes), [n8n Form Trigger](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.formtrigger/), and [progressive disclosure](https://www.nngroup.com/articles/progressive-disclosure/). Header minimizes layout complexity, Column makes task association explicit, and Start makes initial inputs visible in the graph.
 
 The Execution diagram includes a Layout dropdown immediately left of Display. Both are synchronized with the Profile menu and share the same persisted preferences. Layout changes are disabled during file uploads.
+
+Admin AI Configuration uses a Name / Value table. Admin workflow pages show the Execution panel above the editor, including Layout and Display, with typed inputs and live results. AI Models provides a Prompt modal with stage progress and output.

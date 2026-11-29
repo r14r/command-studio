@@ -27,3 +27,5 @@ func(s *Server)upload(w http.ResponseWriter,r *http.Request){
  rel,e:=filepath.Rel(root,path);if e!=nil{fail(w,e,500);return}
  keep=true;jsonOut(w,map[string]string{"path":filepath.ToSlash(rel)})
 }
+
+func(s *Server)Upload(w http.ResponseWriter,r *http.Request){s.upload(w,r)}

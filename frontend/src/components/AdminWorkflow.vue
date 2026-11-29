@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import {ref,computed,onBeforeUnmount} from 'vue'
+import AdminExecution from './AdminExecution.vue'
+const executing=ref(false)
 const props=defineProps<{project:any;id:string}>()
 const emit=defineEmits<{saved:[id:string]}>()
 const existing=props.project.workflows[props.id]
@@ -25,9 +27,10 @@ async function runTest(){busy.value=true;log.value='';controller=new AbortContro
 onBeforeUnmount(()=>controller?.abort())
 </script>
 <template>
-<UCard><template #header><div class="flex flex-wrap justify-between gap-2"><h2 class="font-semibold">{{existing?'Edit workflow':'Create workflow'}}</h2><div class="flex gap-2"><UButton v-if="existing" variant="outline" :disabled="busy" @click="prepareTest">Test saved workflow</UButton><UButton :disabled="busy||!editable" @click="persist('save')">Save</UButton><UButton v-if="existing&&editable" color="error" variant="outline" :disabled="busy" @click="confirmDelete=true">Delete</UButton></div></div></template>
+<div class="space-y-4"><AdminExecution v-if="existing" :id="props.id" :revision="project.revision" :disabled="busy" @busy="executing=$event"/>
+<UCard><template #header><div class="flex flex-wrap justify-between gap-2"><h2 class="font-semibold">{{existing?'Edit workflow':'Create workflow'}}</h2><div class="flex gap-2"><UButton v-if="existing" variant="outline" :disabled="busy||executing" @click="prepareTest">Test saved workflow</UButton><UButton :disabled="busy||executing||!editable" @click="persist('save')">Save</UButton><UButton v-if="existing&&editable" color="error" variant="outline" :disabled="busy||executing" @click="confirmDelete=true">Delete</UButton></div></div></template>
 <UAlert v-if="message" :title="message" color="error"/><p v-if="!editable" class="text-muted">Imported workflow — read only.</p>
-<fieldset :disabled="busy||!editable" class="space-y-4">
+<fieldset :disabled="busy||executing||!editable" class="space-y-4">
 <div class="grid sm:grid-cols-2 gap-3"><UFormField label="ID"><UInput v-model="id" :disabled="!!existing"/></UFormField><UFormField label="Title"><UInput v-model="wf.label"/></UFormField><UFormField label="Description"><UInput v-model="wf.description"/></UFormField><UFormField label="Group"><UInput v-model="wf.group"/></UFormField><UCheckbox v-model="wf.parallel" label="Parallel dependency graph"/></div>
 <div class="flex justify-between"><h3 class="font-medium">Workflow parameters</h3><UButton size="sm" variant="outline" @click="addParameter(wf.parameters)">Add parameter</UButton></div>
 <div v-for="(p,i) in wf.parameters" :key="i" class="border border-default rounded p-3 grid sm:grid-cols-3 gap-2">
@@ -42,4 +45,4 @@ onBeforeUnmount(()=>controller?.abort())
 </UCard></fieldset>
 <UModal v-model:open="confirmDelete" title="Delete workflow?"><template #body>Delete {{id}} from studio.yaml? Registered commands are retained.</template><template #footer><UButton variant="outline" @click="confirmDelete=false">Cancel</UButton><UButton color="error" @click="persist('delete')">Delete</UButton></template></UModal>
 <UModal v-model:open="testOpen" title="Test saved workflow" :dismissible="!busy"><template #body><p class="text-sm mb-3">This runs real commands, not a simulation. Unsaved edits are not included.</p><UFormField v-for="p in testParams" :key="p.name" :label="p.label||p.name"><UInput v-model="values[p.name]" :type="p.type==='password'?'password':'text'" :disabled="busy"/></UFormField><pre class="whitespace-pre-wrap text-xs bg-elevated p-3 max-h-80 overflow-auto">{{log}}</pre></template><template #footer><UButton v-if="busy" @click="controller?.abort()">Cancel run</UButton><UButton v-else @click="runTest">Run test</UButton><UButton variant="outline" :disabled="busy" @click="testOpen=false">Close</UButton></template></UModal>
-</UCard></template>
+</UCard></div></template>

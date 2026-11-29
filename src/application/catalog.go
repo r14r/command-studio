@@ -9,7 +9,7 @@ type Parameter struct{
  Default string `yaml:"default" json:"default"`
  Required bool `yaml:"required" json:"required"`
  Options []string `yaml:"options" json:"options"`
- Ref string `yaml:"ref" json:"-"`
+ Ref string `yaml:"ref" json:"ref,omitempty"`
  Provider string `yaml:"provider" json:"provider"`
  DependsOn []string `yaml:"depends_on" json:"depends_on"`
  Choices []Choice `yaml:"-" json:"choices,omitempty"`

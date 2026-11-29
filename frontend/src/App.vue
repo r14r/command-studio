@@ -88,7 +88,7 @@ onMounted(()=>{void loadProjectTitle();void loadCatalog();void loadHistory()});o
     </div>
   </template>
   <div class="min-w-0 space-y-3">
-    <WorkflowGraph v-model:mode="display" v-model:values="values" :layout="parameterLayout" :params="params" :busy="busy||uploading" :loading="loading" :selected="selected" :run="run" @refresh="refreshParams" @uploading="uploading=$event"/>
+    <WorkflowGraph v-model:mode="display" v-model:values="values" v-model:layout="layout" :upload-in-progress="uploading" :params="params" :busy="busy||uploading" :loading="loading" :selected="selected" :run="run" @refresh="refreshParams" @uploading="uploading=$event"/>
     <ExecutionSteps :selected="selected" :run="run"/>
     <AnsiOutput :output="run?.output || ''" :running="busy"/>
     <p v-if="run?.error" class="text-sm text-error break-words">{{ run.error }}</p>

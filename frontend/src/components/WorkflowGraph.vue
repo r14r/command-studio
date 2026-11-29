@@ -4,10 +4,11 @@ import ParameterFields from './ParameterFields.vue'
 import type { Target, Run, Param } from '../types'
 import { workflowLayout } from '../utils/workflow-layout.mjs'
 
-const props = defineProps<{ selected: Target | null; run: Run | null; layout:'header'|'column'|'start'; params:Param[]; busy:boolean; loading:boolean }>()
+const props = defineProps<{ selected: Target | null; run: Run | null; uploadInProgress:boolean; params:Param[]; busy:boolean; loading:boolean }>()
 const marker = 'workflow-arrow-' + useId().replace(/[^a-zA-Z0-9_-]/g, '-')
 const results = computed(() => new Map((props.run?.steps || []).map(s => [s.id, s])))
 const running = computed(() => new Set((props.run?.steps || []).filter(s=>s.status==='running').map(s=>s.id)))
+const layout=defineModel<'header'|'column'|'start'>('layout',{required:true})
 const mode=defineModel<'compact'|'details'>('mode',{required:true})
 const values=defineModel<Record<string,string>>('values',{required:true})
 const emit=defineEmits<{refresh:[];uploading:[active:boolean]}>()
@@ -18,11 +19,11 @@ const parameterGroups=computed(()=>{
 })
 const graph = computed(() => {
   if (!props.selected?.steps?.length) return null
-  try { return workflowLayout(props.selected.steps, props.selected.parallel, running.value, mode.value, props.layout==='column'?parameterGroups.value.map(group=>group.ids):[]) }
+  try { return workflowLayout(props.selected.steps, props.selected.parallel, running.value, mode.value, layout.value==='column'?parameterGroups.value.map(group=>group.ids):[]) }
   catch { return null }
 })
 const columnGroups=computed(()=>{
- if(props.layout!=='column'||!graph.value)return []
+ if(layout.value!=='column'||!graph.value)return []
  const groups=new Map<number,Param[]>()
  for(const {param,ids} of parameterGroups.value){
   const cols=graph.value.nodes.filter(n=>ids.includes(n.id)).map(n=>n.column)
@@ -54,11 +55,13 @@ function duration(id: string) { const s=results.value.get(id); return s && s.dur
 
 <template>
   <div v-if="graph" class="min-w-0 rounded-md border border-default bg-default" data-testid="workflow-graph" aria-label="Workflow dependency diagram">
-    <div class="flex justify-end px-3 pt-2">
+    <div class="flex justify-end items-center gap-2 px-3 pt-2">
+      <label class="text-xs text-muted flex items-center gap-1">Layout<select v-model="layout" :disabled="uploadInProgress" class="rounded-md border border-default bg-default text-default text-xs px-2 py-1" aria-label="Parameter layout" data-testid="workflow-layout-mode"><option value="header">Header</option><option value="column">Column</option><option value="start">Start</option></select></label>
+      <label class="text-xs text-muted flex items-center gap-1">Display
       <select v-model="mode" class="rounded-md border border-default bg-default text-default text-xs px-2 py-1 cursor-pointer" aria-label="Diagramm-Modus" data-testid="workflow-graph-mode">
         <option value="compact">Kompakt</option>
         <option value="details">Details</option>
-      </select>
+      </select></label>
     </div>
     <div class="overflow-x-auto min-w-0">
     <div class="flex items-center w-max">

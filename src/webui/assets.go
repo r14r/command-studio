@@ -19,3 +19,6 @@ func validateFrontend(static string) error {
  if _,err:=fs.Stat(embeddedFrontend,"index.html");err!=nil{return fmt.Errorf("invalid embedded frontend: %w",err)}
  return nil
 }
+
+func HasFrontend()bool{return embeddedFrontend!=nil}
+func Frontend()http.Handler{return frontendHandler("")}

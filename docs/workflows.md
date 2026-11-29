@@ -121,3 +121,7 @@ The live diagram now uses compact numbered circles and expands only running task
 Use the diagram's upper-right **Kompakt / Details** selector to switch between numbered circles and full task cards at any time, including during execution.
 
 The Profile menu supports Header, Column and Start parameter layouts. All values are collected before execution. The unified showcase includes `source-pipeline` with a file picker/drop zone and local file inspection; use `just demo` and select File input pipeline.
+
+## Administration editor
+
+Open `cs admin --root examples`, select Workflow / Overview or a workflow in the tree. Create, edit, reorder and delete workflow steps; select a Just recipe or a registered command, or enter a new executable with one argument per line. Use full-argument placeholders such as `${params.book}` and Add / map parameter to expose step inputs. Save and then choose Test saved workflow. This is a real execution, with live terminal output, not a dry run. Imported workflows are read-only; deleting a workflow keeps its command definitions. Reload the project UI to see saved changes.

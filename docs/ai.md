@@ -145,3 +145,5 @@ Installed web builds use a shared Nuxt UI frontend with a navigation tree: AI / 
 ## Model prompt playground
 
 AI / Models offers Prompt for installed GGUF models. Enter arbitrary text and run it using the saved embedded or managed llama.cpp provider. The selected model overrides the saved model only for this request. The modal reports five real stages, elapsed durations, overall completed-stage progress, and generated text. Embedded generation reports token count against its token budget; managed HTTP inference has no token-level progress. Cancellation requests stop inference; synchronous model loading may take longer. The classification JSON constraint remains active only for classification, not playground prompts. New embedded builds default to the embedded provider; existing settings are preserved. Installation creates only the application data directory; shared GGUF directories are created on download, and legacy files remain readable.
+
+The Configuration page displays a two-column Name / Value table, with provider-specific rows. Both installation recipes create only the application data directory. Existing provider settings are not overwritten.

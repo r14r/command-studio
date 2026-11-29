@@ -3,7 +3,7 @@ import("context";"crypto/sha256";"encoding/hex";"encoding/json";"fmt";"io";"net/
 type Model struct{ID string `json:"id"`; Repository string `json:"repository"`; File string `json:"file"`; Installed bool `json:"installed"`}
 func Models(dir string)[]Model{
  list:=[]Model{{ID:"qwen2.5-1.5b",Repository:"Qwen/Qwen2.5-1.5B-Instruct-GGUF",File:"qwen2.5-1.5b-instruct-q4_k_m.gguf"},{ID:"qwen2.5-0.5b",Repository:"Qwen/Qwen2.5-0.5B-Instruct-GGUF",File:"qwen2.5-0.5b-instruct-q4_k_m.gguf"}}
- for i:=range list{path,err:=ModelPath(dir,list[i].File);if err!=nil{continue};info,e:=os.Stat(path);list[i].Installed=e==nil&&info.Mode().IsRegular()&&info.Size()>4};return list
+ if c,e:=loadCatalog(dir);e==nil{for _,p:=range c.Models{if p.Repository!=""&&hfRepoPattern.MatchString(p.Repository)&&hfFilePattern.MatchString(p.Model){list=append(list,Model{ID:p.ID,Repository:p.Repository,File:p.Model})}}};for i:=range list{path,err:=ModelPath(dir,list[i].File);if err!=nil{continue};info,e:=os.Stat(path);list[i].Installed=e==nil&&info.Mode().IsRegular()&&info.Size()>4};return list
 }
 func Download(ctx context.Context,dir,id string,progress func(int64,int64))error{
  var m Model;for _,v:=range Models(dir){if v.ID==id{m=v;break}};if m.ID==""{return fmt.Errorf("unknown model")};if m.Installed{return nil} // reuse canonical or legacy GGUF without downloading

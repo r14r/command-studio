@@ -31,6 +31,7 @@ type ModelProfile struct {
  Name string `json:"name"`
  Provider string `json:"provider"`
  Model string `json:"model"`
+ Repository string `json:"repository,omitempty"`
 }
 type Catalog struct {
  Providers []ProviderProfile `json:"providers"`
@@ -64,7 +65,7 @@ func (c Catalog) validate()error{
  for _,m:=range c.Models{
   if !safeName(m.ID,120)||!safeName(m.Name,200)||ids[m.ID]{return fmt.Errorf("invalid or duplicate model ID/name")};ids[m.ID]=true
   p,ok:=c.provider(m.Provider);if !ok||p.Kind=="rules"{return fmt.Errorf("model %s requires an inference provider",m.Name)}
-  if strings.TrimSpace(m.Model)==""{return fmt.Errorf("model identifier required")}
+  if m.Repository!=""&&(!hfRepoPattern.MatchString(m.Repository)||!hfFilePattern.MatchString(m.Model)||p.Kind!="embedded"){return fmt.Errorf("invalid Hugging Face model reference")};if strings.TrimSpace(m.Model)==""{return fmt.Errorf("model identifier required")}
   if e:=p.settings(m.Model,false).Validate();e!=nil{return e}
  }
  for _,p:=range c.Providers{if p.DefaultModel!=""{m,ok:=c.model(p.DefaultModel);if !ok||m.Provider!=p.ID{return fmt.Errorf("default model must belong to provider %s",p.Name)}}}

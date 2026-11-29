@@ -128,3 +128,5 @@ mkdir -p "$HF_HUB_CACHE" "$HF_HOME/gguf"
 Standalone GGUF files are distinct from the Hugging Face Hub content-addressed cache; setting HF_HOME does not automatically import GGUF files into hub snapshots. Stable Diffusion through Diffusers can use the shared HF cache; standalone checkpoint files can live under $HOME/shared/models/stable-diffusion/checkpoints. Other applications must be configured independently. Settings and runtime executables remain under the existing Command Studio data directory.
 
 To reuse legacy models without copying them, use the built-in fallback. To migrate manually, first stop inference, then copy individual model files without overwriting existing shared weights, verify their checksums, and only then remove the originals if desired.
+
+Use `command-studio ai models --details` to inspect actual model paths, including legacy fallback. `command-studio ai doctor` distinguishes the compiled embedded engine from the saved active provider. Select Embedded Go LLM in admin and save if llama-server is no longer installed.

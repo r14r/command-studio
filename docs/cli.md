@@ -86,3 +86,7 @@ command-studio admin --no-browser
 ```
 
 Allow macOS Automation access when prompted. If window tracking is unavailable, the application prints a warning and continues running until Ctrl-C. Headless mode never tracks a window. Linux, Windows, Safari and Firefox retain manual shutdown in this version. No heartbeat timeout is used to infer closure.
+
+## Model details
+
+`command-studio ai models --details` prints each catalog model's resolved path, shared or legacy storage, repository and installed size. For absent models it prints the intended shared download path. The default listing stays compact. `command-studio ai doctor` also shows the configured provider and whether AI is enabled. A compiled embedded engine does not automatically change saved provider settings; select Embedded Go LLM in admin and save to avoid needing llama-server.

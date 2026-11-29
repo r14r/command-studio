@@ -11,10 +11,12 @@ export {}
 /* prettier-ignore */
 declare module 'vue' {
   export interface GlobalComponents {
+    AdminExecution: typeof import('./src/components/AdminExecution.vue')['default']
     AdminWorkflow: typeof import('./src/components/AdminWorkflow.vue')['default']
     AnsiOutput: typeof import('./src/components/AnsiOutput.vue')['default']
     CommandForm: typeof import('./src/components/CommandForm.vue')['default']
     ExecutionSteps: typeof import('./src/components/ExecutionSteps.vue')['default']
+    ModelPrompt: typeof import('./src/components/ModelPrompt.vue')['default']
     ParameterFields: typeof import('./src/components/ParameterFields.vue')['default']
     ProfileMenu: typeof import('./src/components/ProfileMenu.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']

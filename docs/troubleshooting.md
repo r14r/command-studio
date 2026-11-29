@@ -52,3 +52,7 @@ If `just build-ai` reports `cannot use tmpl (variable of type *chat.Template) as
 ## Showcase alias synchronization
 
 The Just alias `verify := test` inherits the `suite` parameter of `test`. The unified showcase now explicitly declares `verify.suite` with the same choices and default. If a new recipe or alias parameter is missing, `command-studio check --root examples` reports it; use `command-studio sync --root examples --no-ai --dry-run` to inspect proposed changes. Verify with `go test ./src/cmd/command-studio -run '^TestIntegrationExamples$' -count=1 -v` and `just test`.
+
+## Admin workflow without parameters
+
+Version 0.7.28 fixes `TypeError: i.value is not iterable` when opening a workflow without parameters. The admin execution parameter API returns an empty JSON array instead of null, and the frontend also normalizes missing or null parameter collections. No placeholder parameters are needed. Verify using `go test ./src/webui -run TestAdminWorkflowParametersEmpty -count=1` and open Parallel rendering and join in `cs admin --root examples`.

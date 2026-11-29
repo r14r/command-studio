@@ -69,3 +69,5 @@ Profile in the upper-right contains Commands, History, Explorer, Admin, Theme, L
 The `file` parameter type supports one file via picker or drag/drop (32 MiB maximum). Uploaded files are stored in private, unique `.studio-upload-*` directories within the project and passed as project-relative paths; files remain available for reruns and are not deleted automatically. Remove unneeded upload directories manually after execution. No external upload service is used. A `path` parameter remains a text field for existing paths.
 
 Design references: [Node-RED configuration nodes](https://nodered.org/docs/user-guide/editor/workspace/nodes), [n8n Form Trigger](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.formtrigger/), and [progressive disclosure](https://www.nngroup.com/articles/progressive-disclosure/). Header minimizes layout complexity, Column makes task association explicit, and Start makes initial inputs visible in the graph.
+
+The Execution diagram includes a Layout dropdown immediately left of Display. Both are synchronized with the Profile menu and share the same persisted preferences. Layout changes are disabled during file uploads.

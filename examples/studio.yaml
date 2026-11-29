@@ -289,6 +289,11 @@ parameters:
     provider: books
     default: "26"
     required: true
+  static-book:
+    name: book
+    type: select
+    provider: static-books
+    default: "26"
   validate:
     type: checkbox
     default: "true"
@@ -321,6 +326,9 @@ providers:
     application: just
     args: [options-books-by-nr]
     format: lines
+  static-books:
+    type: static
+    values: ["1", "2", "26", "42"]
   models:
     type: command
     application: python
@@ -378,7 +386,7 @@ workflows:
   complete-book:
     label: Build complete book (demo)
     description: Simulated book pipeline; no actual image or PDF generation.
-    parameters: [{ref: book}, {ref: engine}, {ref: model}]
+    parameters: [{ref: static-book}, {ref: engine}, {ref: model}]
     steps:
       - {id: prompts, command: prompts}
       - {id: images, command: images, retry: 1}

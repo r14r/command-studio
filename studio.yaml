@@ -266,3 +266,11 @@ recipes:
     group: Development
     label: Test embedded AI
     icon: flask-conical
+
+  demo:
+    group: Demos
+    icon: play
+    label: Unified showcase
+    parameters:
+      port:
+        type: number

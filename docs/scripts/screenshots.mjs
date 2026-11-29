@@ -13,7 +13,8 @@ const children=[]
 const shot=async name=>page.screenshot({path:resolve(out,name+'.png'),fullPage:true})
 async function open(example,port){
  const root=resolve(temp,example)
- await cp(resolve(repo,'examples'),root,{recursive:true})
+ await mkdir(root,{recursive:true})
+ for(const name of ['studio.yaml','justfile','tools.just','demo.py','formats.json']) await cp(resolve(repo,'examples',name),resolve(root,name))
  const child=spawn(resolve(repo,'dist/command-studio'),['serve','--no-browser','--root',root,'--port',String(port)],{stdio:'inherit'})
  children.push(child)
  let ready=false

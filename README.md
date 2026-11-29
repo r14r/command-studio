@@ -36,3 +36,7 @@ Run `command-studio admin` to configure the managed llama.cpp runtime, download 
 Go sources are under `src/` (entry point `src/cmd/command-studio`); `go.mod` and `go.sum` remain at root. Run `just demo-workflow-complex` to explore a twelve-step workflow with sequential and parallel tasks.
 
 Run `command-studio --list` to list commands and workflows and `command-studio --run <number-or-slug>` to execute them without a browser. Use `--root` to select a project and repeat `--param name=value` to pass parameters.
+
+## Unified showcase
+
+`just demo` launches all six example workflows, individual commands and parameter providers in the single `examples/` project. The older `demo-*` commands open the same showcase.

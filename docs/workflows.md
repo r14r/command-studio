@@ -43,7 +43,7 @@ Emit JSONL on stdout and flush. Resume requires identical configuration and re-e
 
 ## Advanced production pipeline
 
-Run `just demo-workflow-complex` to open a twelve-step simulated publishing workflow. No external publication, network calls or production files are involved.
+Run `just demo` to open a twelve-step simulated publishing workflow. No external publication, network calls or production files are involved.
 
 ![Advanced workflow dependency graph]({{ '/assets/images/workflow-complex.svg' | relative_url }})
 
@@ -68,12 +68,12 @@ The first three steps are sequential. Writing and illustration run concurrently,
   when: "${params.publish}"
 ```
 
-The scheduler uses layer barriers rather than launching a successor immediately when its own prerequisites finish. Illustration allows one retry. All tasks emit progress events. The entire example is in examples/workflow-complex/studio.yaml.
+The scheduler uses layer barriers rather than launching a successor immediately when its own prerequisites finish. Illustration allows one retry. All tasks emit progress events. The entire example is in examples/studio.yaml.
 
 ## Create workflows in administration
 
 ```bash
-command-studio admin --root examples/workflow-complex
+command-studio admin --root examples
 command-studio admin -r /path/to/project -f justfile
 ```
 
@@ -89,7 +89,7 @@ The initial editor creates workflows only; it does not edit/delete existing work
 
 ## Run from the CLI
 
-Use `command-studio --root examples/workflow-complex --list` and `command-studio --root examples/workflow-complex --run workflow:complete-production --param book=26 --param publish=false`. The same workflow engine is used without a browser.
+Use `command-studio --root examples --list` and `command-studio --root examples --run workflow:complete-production --param book=26 --param publish=false`. The same workflow engine is used without a browser.
 
 ## Live dependency diagram
 
@@ -98,5 +98,20 @@ Select a workflow to preview its horizontal dependency graph below Execution. St
 ![Horizontal workflow with parallel tasks]({{ '/assets/images/workflow-execution-horizontal.svg' | relative_url }})
 
 ```bash
-just demo-workflow-complex
+just demo
 ```
+
+## Unified showcase
+
+All six runnable pipelines now share one project (`examples/justfile` and `examples/studio.yaml`). Use `just demo` or `command-studio --root examples`. The older demo launch recipes are compatibility aliases to the same showcase; isolated example directories remain test fixtures.
+
+| Workflow | Tasks | Execution |
+|---|---:|---|
+| complete-book | 3 | Universal Python commands |
+| sequential-book | 4 | Sequential, conditional validation |
+| parallel-book | 5 | Parallel rendering and join |
+| sequential | 4 | Mixed Just and Python |
+| parallel | 5 | Mixed parallel rendering |
+| complete-production | 12 | Multi-stage parallel production |
+
+Run `command-studio --root examples --list --filter workflow` to inspect the available workflows. All stages simulate work locally; no paid services, deployment or publishing occurs.

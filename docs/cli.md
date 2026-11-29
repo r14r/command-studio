@@ -51,7 +51,7 @@ Headless and SSH sessions can use --no-browser. If a browser cannot be launched,
 
 ```bash
 command-studio admin -r /path/to/project
-command-studio admin -r examples/workflow-complex -f justfile
+command-studio admin -r examples -f justfile
 command-studio admin --no-browser
 ```
 
@@ -67,7 +67,7 @@ command-studio --list --filter workflow
 command-studio -r 3
 command-studio --run build
 command-studio --run just:build
-command-studio --run workflow:complete-production --root examples/workflow-complex -P book=26 -P publish=false
+command-studio --run workflow:complete-production --root examples -P book=26 -P publish=false
 ```
 
 The list includes deterministic one-based numbers, a TYPE column (command or workflow), qualified slugs and descriptions. Filtering requires --list and preserves the original numbers, so --run NUMBER selects the same target as in the unfiltered list. Unsupported filters return an error. Commands are sorted by group and ID, then workflows by ID. Numbers may change after configuration edits. Use qualified slugs for automation or when a bare name is ambiguous.
@@ -90,3 +90,5 @@ Allow macOS Automation access when prompted. If window tracking is unavailable, 
 ## Model details
 
 `command-studio ai models --details` prints each catalog model's resolved path, shared or legacy storage, repository and installed size. For absent models it prints the intended shared download path. The default listing stays compact. `command-studio ai doctor` also shows the configured provider and whether AI is enabled. A compiled embedded engine does not automatically change saved provider settings; select Embedded Go LLM in admin and save to avoid needing llama-server.
+
+Launch all runnable demos with `just demo` or `command-studio --root examples`. Use `--list --filter workflow` to select one of six workflows.

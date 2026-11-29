@@ -17,7 +17,7 @@ options-books-by-nr:
     @printf '%s\n' 1 2 26 42
 
 options-engines:
-    @printf '%s\n' local stable-diffusion huggingface
+    @printf '%s\n' local stable-diffusion huggingface ollama openai
 
 options-layouts:
     @printf '%s\n' advent modern classic

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 root="$(mktemp -d)"
-cp examples/universal/studio.yaml "$root/"
+cp examples/{studio.yaml,justfile,tools.just,demo.py,formats.json} "$root/"
 port=18083
 ./dist/command-studio serve --no-browser --root "$root" --port "$port" >"$root/server.log" 2>&1 &
 pid=$!

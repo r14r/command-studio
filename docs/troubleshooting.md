@@ -40,3 +40,7 @@ command-studio --debug --no-browser
 ```
 
 Selectors must finish promptly and print one choice per line. The timeout remains bounded; long-running selectors should be optimized rather than used as generation jobs. On Unix, command-provider cancellation terminates the local process group. The original CI log establishes a timeout, not its underlying cause.
+
+## Admin server compile error (0.7.11)
+
+If go vet reports `cannot use s (variable of struct type http.Server) as *http.Server value in argument to browser.ServeWindow`, update to 0.7.12. The admin server now passes its address (`&s`) to the browser lifecycle manager. Run `just ci` before reinstalling.

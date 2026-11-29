@@ -19,7 +19,7 @@ First evaluate goinfer with both existing Qwen2.5 Instruct Q4_K_M files. Verify 
 
 ![Embedded inference architecture]({{ '/assets/images/ai-embedded.svg' | relative_url }})
 
-The proposed embedded provider implements the existing Generate(context.Context, string) and Close() interface. No inference HTTP server, native GGML library, CGO or Python runtime should be required. Keep external providers optional. Existing models remain in $HOME/shared/models/huggingface/gguf (legacy installation models remain supported). The admin interface should hide irrelevant endpoint/runtime settings for embedded inference.
+The proposed embedded provider implements the existing Generate(context.Context, string) and Close() interface. No inference HTTP server, native GGML library, CGO or Python runtime should be required. Keep external providers optional. Existing models remain in $HOME/shared/models/gguf (the previous huggingface/gguf and legacy installation models remain supported). The admin interface should hide irrelevant endpoint/runtime settings for embedded inference.
 
 ## Implementation plan
 

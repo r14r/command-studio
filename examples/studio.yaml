@@ -161,6 +161,13 @@ recipes:
 
   verify:
     group: Development
+    label: Run tests (alias)
+    parameters:
+      suite:
+        type: select
+        options: ["all","unit","integration"]
+        default: "all"
+        label: "Test suite"
   tools::check:
     group: Tools
   generate:

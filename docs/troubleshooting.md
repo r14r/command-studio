@@ -48,3 +48,7 @@ If go vet reports `cannot use s (variable of struct type http.Server) as *http.S
 ## Embedded build: chat.Template pointer
 
 If `just build-ai` reports `cannot use tmpl (variable of type *chat.Template) as chat.Template value in struct literal`, update to 0.7.13. The embedded provider now stores `*chat.Template` as returned by the pinned goinfer API. Verify with `just test-ai` and `just install-ai`.
+
+## Showcase alias synchronization
+
+The Just alias `verify := test` inherits the `suite` parameter of `test`. The unified showcase now explicitly declares `verify.suite` with the same choices and default. If a new recipe or alias parameter is missing, `command-studio check --root examples` reports it; use `command-studio sync --root examples --no-ai --dry-run` to inspect proposed changes. Verify with `go test ./src/cmd/command-studio -run '^TestIntegrationExamples$' -count=1 -v` and `just test`.

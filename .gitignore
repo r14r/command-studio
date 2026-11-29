@@ -21,3 +21,5 @@ frontend/.output/
 
 /.embedded.mod
 /.embedded.sum
+
+.studio-upload-*/

@@ -1,5 +1,5 @@
 // Match the backend's layer-barrier scheduler. Number by declaration order.
-export function workflowLayout(steps, parallel = false, running = new Set(), mode = 'compact') {
+export function workflowLayout(steps, parallel = false, running = new Set(), mode = 'compact', parameterUsage = []) {
   const ids = new Set(steps.map(s => s.id))
   if (ids.size !== steps.length) throw new Error('Duplicate workflow step')
   const entries = steps.map((step, i) => ({
@@ -20,15 +20,16 @@ export function workflowLayout(steps, parallel = false, running = new Set(), mod
     ...s, width: detailed ? 154 : running.has(s.id) ? 160 : 34,
     height: detailed ? 78 : running.has(s.id) ? 68 : 34
   })))
-  const columns = sized.map(layer => ({
-    width: Math.max(...layer.map(n => n.width)),
+  const parameterColumns=new Set(parameterUsage.map(ids=>{const indexes=layers.map((layer,i)=>layer.some(n=>ids.includes(n.id))?i:-1).filter(i=>i>=0);return indexes.length?Math.min(...indexes):0}))
+  const columns = sized.map((layer,i) => ({
+    width: Math.max(parameterColumns.has(i)?192:0,...layer.map(n => n.width)),
     height: layer.reduce((sum,n) => sum+n.height,0)+gapY*(layer.length-1)
   }))
   const height = 2*pad+Math.max(34,...columns.map(c=>c.height))
   const width = 2*pad+columns.reduce((sum,c)=>sum+c.width,0)+gapX*Math.max(0,columns.length-1)
   let left=pad
   const nodes=sized.flatMap((layer,col)=>{
-    const column=columns[col];let top=(height-column.height)/2
+    const column=columns[col];column.x=left;let top=(height-column.height)/2
     const placed=layer.map(n=>{
       const node={...n,column:col,x:left+(column.width-n.width)/2,y:top}
       top+=n.height+gapY;return node
@@ -44,5 +45,5 @@ export function workflowLayout(steps, parallel = false, running = new Set(), mod
       `M${x} ${y} H${mid} V4 H${endX-gapX/2} V${endY} H${endX}`:
       `M${x} ${y} H${(x+endX)/2} V${endY} H${endX}`}
   }))
-  return {nodes,edges,width,height}
+  return {nodes,edges,width,height,columns,gapX,pad}
 }

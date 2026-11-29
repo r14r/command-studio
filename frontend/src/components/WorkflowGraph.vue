@@ -1,24 +1,36 @@
 <script setup lang="ts">
 import { computed, useId, ref, watch } from 'vue'
-import type { Target, Run } from '../types'
+import ParameterFields from './ParameterFields.vue'
+import type { Target, Run, Param } from '../types'
 import { workflowLayout } from '../utils/workflow-layout.mjs'
 
-const props = defineProps<{ selected: Target | null; run: Run | null }>()
+const props = defineProps<{ selected: Target | null; run: Run | null; layout:'header'|'column'|'start'; params:Param[]; busy:boolean; loading:boolean }>()
 const marker = 'workflow-arrow-' + useId().replace(/[^a-zA-Z0-9_-]/g, '-')
 const results = computed(() => new Map((props.run?.steps || []).map(s => [s.id, s])))
 const running = computed(() => new Set((props.run?.steps || []).filter(s=>s.status==='running').map(s=>s.id)))
-const mode = ref<'compact' | 'details'>('compact')
-try {
-  if (localStorage.getItem('studio.workflowGraphMode') === 'details') mode.value = 'details'
-} catch { /* storage may be unavailable */ }
-watch(mode, value => {
-  hovered.value = null
-  try { localStorage.setItem('studio.workflowGraphMode', value) } catch { /* optional preference */ }
+const mode=defineModel<'compact'|'details'>('mode',{required:true})
+const values=defineModel<Record<string,string>>('values',{required:true})
+const emit=defineEmits<{refresh:[];uploading:[active:boolean]}>()
+watch(mode,()=>{hovered.value=null})
+const parameterGroups=computed(()=>{
+ const steps=props.selected?.steps||[]
+ return props.params.map(p=>({param:p,ids:props.selected?.parameter_usage?.[p.name]||[]}))
 })
 const graph = computed(() => {
   if (!props.selected?.steps?.length) return null
-  try { return workflowLayout(props.selected.steps, props.selected.parallel, running.value, mode.value) }
+  try { return workflowLayout(props.selected.steps, props.selected.parallel, running.value, mode.value, props.layout==='column'?parameterGroups.value.map(group=>group.ids):[]) }
   catch { return null }
+})
+const columnGroups=computed(()=>{
+ if(props.layout!=='column'||!graph.value)return []
+ const groups=new Map<number,Param[]>()
+ for(const {param,ids} of parameterGroups.value){
+  const cols=graph.value.nodes.filter(n=>ids.includes(n.id)).map(n=>n.column)
+  const col=cols.length?Math.min(...cols):0
+  if(!groups.has(col))groups.set(col,[])
+  groups.get(col)!.push(param)
+ }
+ return Array.from(groups,([col,params])=>({col,params,x:graph.value.columns[col].x,width:graph.value.columns[col].width}))
 })
 const hovered=ref<string|null>(null)
 function status(id: string) { return results.value.get(id)?.status || 'pending' }
@@ -49,6 +61,20 @@ function duration(id: string) { const s=results.value.get(id); return s && s.dur
       </select>
     </div>
     <div class="overflow-x-auto min-w-0">
+    <div class="flex items-center w-max">
+      <template v-if="layout==='start'&&params.length">
+        <div class="w-56 shrink-0 rounded-md border border-default p-3 m-3">
+          <div class="font-medium text-sm mb-3"><UIcon name="i-lucide-log-in" class="size-4 mr-1"/>Input</div>
+          <ParameterFields v-model:values="values" :params="params" :busy="busy" :loading="loading" stacked @refresh="emit('refresh')" @uploading="emit('uploading',$event)"/>
+        </div>
+        <UIcon name="i-lucide-arrow-right" class="size-5 shrink-0 text-muted"/>
+      </template>
+      <div>
+        <div v-if="columnGroups.length" class="grid items-start gap-y-2 pb-2" :style="{width:graph.width+'px',gridTemplateColumns:graph.columns.map(c=>c.width+'px').join(' '),columnGap:graph.gapX+'px',paddingLeft:graph.pad+'px'}">
+          <div v-for="group in columnGroups" :key="group.col" :style="{gridColumn:group.col+1}" class="rounded-md border border-default p-2">
+            <ParameterFields v-model:values="values" :params="group.params" :busy="busy" :loading="loading" stacked @refresh="emit('refresh')" @uploading="emit('uploading',$event)"/>
+          </div>
+        </div>
     <div class="relative" :style="{width:graph.width+'px',height:graph.height+'px'}">
       <svg :width="graph.width" :height="graph.height" class="absolute inset-0 pointer-events-none text-muted" aria-hidden="true">
         <defs><marker :id="marker" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0 0 L6 3 L0 6 Z" fill="currentColor"/></marker></defs>
@@ -88,6 +114,8 @@ function duration(id: string) { const s=results.value.get(id); return s && s.dur
             </div>
           </template>
         </UPopover>
+      </div>
+    </div>
       </div>
     </div>
     </div>

@@ -1,15 +1,18 @@
 <script setup lang="ts">
-import {ref,computed,onBeforeUnmount} from 'vue'
+import {ref,computed,watch,onBeforeUnmount} from 'vue'
 import AdminExecution from './AdminExecution.vue'
 const executing=ref(false)
-const props=defineProps<{project:any;id:string}>()
-const emit=defineEmits<{saved:[id:string]}>()
+const props=defineProps<{project:any;id:string;stepId?:string}>()
+const emit=defineEmits<{saved:[id:string];activity:[active:boolean]}>()
 const existing=props.project.workflows[props.id]
 const id=ref(props.id),wf=ref<any>(existing?JSON.parse(JSON.stringify(existing.workflow)):{label:'',description:'',group:'',parallel:false,parameters:[]})
 wf.value.parameters??=[]
 const steps=ref<any[]>(existing?JSON.parse(JSON.stringify(existing.steps)):[])
 const editable=!existing||existing.editable
 const busy=ref(false),message=ref(''),testOpen=ref(false),values=ref<Record<string,string>>({}),log=ref(''),confirmDelete=ref(false)
+watch([busy,executing],()=>emit('activity',busy.value||executing.value))
+onBeforeUnmount(()=>emit('activity',false))
+const activeStep=computed(()=>props.stepId?steps.value.find(s=>s.id===props.stepId):null)
 const commands=computed(()=>props.project.commands.map((c:any)=>({label:c.label+' ('+c.id+')',value:c.id})))
 const types=['text','number','select','checkbox','path','file','password']
 const headers={'Content-Type':'application/json','X-Studio-Request':'1'}
@@ -27,18 +30,18 @@ async function runTest(){busy.value=true;log.value='';controller=new AbortContro
 onBeforeUnmount(()=>controller?.abort())
 </script>
 <template>
-<div class="space-y-4"><AdminExecution v-if="existing" :id="props.id" :revision="project.revision" :disabled="busy" @busy="executing=$event"/>
-<UCard><template #header><div class="flex flex-wrap justify-between gap-2"><h2 class="font-semibold">{{existing?'Edit workflow':'Create workflow'}}</h2><div class="flex gap-2"><UButton v-if="existing" variant="outline" :disabled="busy||executing" @click="prepareTest">Test saved workflow</UButton><UButton :disabled="busy||executing||!editable" @click="persist('save')">Save</UButton><UButton v-if="existing&&editable" color="error" variant="outline" :disabled="busy||executing" @click="confirmDelete=true">Delete</UButton></div></div></template>
+<div class="space-y-4"><AdminExecution v-if="existing" v-show="!stepId" :id="props.id" :revision="project.revision" :disabled="busy" @busy="executing=$event"/>
+<UCard><template #header><div class="flex flex-wrap justify-between gap-2"><h2 class="font-semibold">{{activeStep?'Edit step: '+(activeStep.label||activeStep.id):existing?'Edit workflow':'Create workflow'}}</h2><div class="flex gap-2"><UButton v-if="existing&&!stepId" variant="outline" :disabled="busy||executing" @click="prepareTest">Test saved workflow</UButton><UButton :disabled="busy||executing||!editable" @click="persist('save')">Save</UButton><UButton v-if="existing&&editable&&!stepId" color="error" variant="outline" :disabled="busy||executing" @click="confirmDelete=true">Delete</UButton></div></div></template>
 <UAlert v-if="message" :title="message" color="error"/><p v-if="!editable" class="text-muted">Imported workflow — read only.</p>
 <fieldset :disabled="busy||executing||!editable" class="space-y-4">
-<div class="grid sm:grid-cols-2 gap-3"><UFormField label="ID"><UInput v-model="id" :disabled="!!existing"/></UFormField><UFormField label="Title"><UInput v-model="wf.label"/></UFormField><UFormField label="Description"><UInput v-model="wf.description"/></UFormField><UFormField label="Group"><UInput v-model="wf.group"/></UFormField><UCheckbox v-model="wf.parallel" label="Parallel dependency graph"/></div>
-<div class="flex justify-between"><h3 class="font-medium">Workflow parameters</h3><UButton size="sm" variant="outline" @click="addParameter(wf.parameters)">Add parameter</UButton></div>
-<div v-for="(p,i) in wf.parameters" :key="i" class="border border-default rounded p-3 grid sm:grid-cols-3 gap-2">
+<div v-show="!stepId" class="grid sm:grid-cols-2 gap-3"><UFormField label="ID"><UInput v-model="id" :disabled="!!existing"/></UFormField><UFormField label="Title"><UInput v-model="wf.label"/></UFormField><UFormField label="Description"><UInput v-model="wf.description"/></UFormField><UFormField label="Group"><UInput v-model="wf.group"/></UFormField><UCheckbox v-model="wf.parallel" label="Parallel dependency graph"/></div>
+<div v-show="!stepId" class="flex justify-between"><h3 class="font-medium">Workflow parameters</h3><UButton size="sm" variant="outline" @click="addParameter(wf.parameters)">Add parameter</UButton></div>
+<div v-for="(p,i) in wf.parameters" v-show="!stepId" :key="i" class="border border-default rounded p-3 grid sm:grid-cols-3 gap-2">
 <UFormField label="Reuse definition"><select v-model="p.ref" class="w-full border border-default rounded p-2 bg-default"><option value="">New parameter</option><option v-for="(_,key) in project.parameters" :key="key" :value="key">{{key}}</option></select></UFormField>
 <UFormField label="Name"><UInput v-model="p.name"/></UFormField><UFormField label="Label"><UInput v-model="p.label"/></UFormField><UFormField label="Type"><USelect v-model="p.type" :items="types"/></UFormField><UFormField label="Default"><UInput v-model="p.default"/></UFormField><UCheckbox v-model="p.required" label="Required"/>
 <UFormField label="Options (comma separated)"><UInput :model-value="(p.options||[]).join(',')" @update:model-value="v=>p.options=String(v).split(',').map(x=>x.trim()).filter(Boolean)"/></UFormField><UFormField label="Provider"><select v-model="p.provider" class="border border-default rounded p-2 bg-default w-full"><option value="">None</option><option v-for="(_,key) in project.providers" :key="key" :value="key">{{key}}</option></select></UFormField><UButton color="error" variant="ghost" @click="wf.parameters.splice(i,1)">Remove</UButton></div>
-<div class="flex justify-between"><h3 class="font-medium">Steps</h3><UButton size="sm" variant="outline" @click="addStep">Add step</UButton></div>
-<UCard v-for="(s,i) in steps" :key="i"><template #header><div class="flex justify-between"><strong>{{i+1}}. {{s.label||s.id}}</strong><div><UButton icon="i-lucide-arrow-up" variant="ghost" @click="move(i,-1)"/><UButton icon="i-lucide-arrow-down" variant="ghost" @click="move(i,1)"/><UButton icon="i-lucide-trash-2" color="error" variant="ghost" @click="steps.splice(i,1)"/></div></div></template>
+<div v-show="!stepId" class="flex justify-between"><h3 class="font-medium">Steps</h3><UButton size="sm" variant="outline" @click="addStep">Add step</UButton></div>
+<UCard v-for="(s,i) in steps" v-show="!stepId||s===activeStep" :key="i"><template #header><div class="flex justify-between"><strong>{{i+1}}. {{s.label||s.id}}</strong><div><UButton icon="i-lucide-arrow-up" variant="ghost" @click="move(i,-1)"/><UButton icon="i-lucide-arrow-down" variant="ghost" @click="move(i,1)"/><UButton icon="i-lucide-trash-2" color="error" variant="ghost" @click="steps.splice(i,1)"/></div></div></template>
 <div class="grid sm:grid-cols-2 gap-3"><UFormField label="Step ID"><UInput v-model="s.id"/></UFormField><UFormField label="Label"><UInput v-model="s.label"/></UFormField><UFormField label="Justfile / registered command"><USelect :model-value="s.command" :items="commands" :disabled="!!s.executable" class="w-full" @update:model-value="v=>changeCommand(s,String(v))"/></UFormField><UFormField label="Or new CLI executable"><UInput v-model="s.executable" placeholder="python3, echo, /bin/ls"/></UFormField><UFormField label="Dependencies (step IDs)"><UInput :model-value="(s.depends_on||[]).join(',')" @update:model-value="v=>s.depends_on=String(v).split(',').map(x=>x.trim()).filter(Boolean)"/></UFormField><UFormField label="Retries"><UInput v-model.number="s.retry" type="number" min="0" max="5"/></UFormField><UFormField label="Condition"><UInput v-model="s.when" placeholder="${params.enabled}"/></UFormField></div>
 <template v-if="s.executable"><UFormField label="Arguments — one per line"><UTextarea :model-value="(s.args||[]).join('\n')" @update:model-value="v=>s.args=String(v).split('\n')" class="w-full"/></UFormField><UButton size="sm" variant="outline" @click="addParameter(s.parameters)">Add CLI parameter</UButton><div v-for="(p,j) in s.parameters" :key="j" class="grid sm:grid-cols-3 gap-2 py-2"><UInput v-model="p.name" placeholder="Name"/><USelect v-model="p.type" :items="types"/><UInput v-model="p.default" placeholder="Default"/><UCheckbox v-model="p.required" label="Required"/><UButton variant="ghost" color="error" @click="s.parameters.splice(j,1)">Remove</UButton></div></template>
 <div v-for="p in commandParams(s)" :key="p.name" class="flex gap-2 items-end mt-2"><UFormField :label="p.name" class="flex-1"><UInput :model-value="s.mappings?.[p.name]||''" placeholder="Literal or workflow parameter" @update:model-value="v=>{s.mappings??={};s.mappings[p.name]=String(v)}"/></UFormField><UButton variant="outline" size="sm" @click="map(s,p)">Add / map parameter</UButton></div>

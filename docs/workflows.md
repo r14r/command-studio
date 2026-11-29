@@ -129,3 +129,5 @@ Open `cs admin --root examples`, select Workflow / Overview or a workflow in the
 ## Run from the workflow editor
 
 Every saved workflow in Admin includes an Execution card above the editor, with the same graph, numbered step rows, typed parameter inputs, Layout (Header/Column/Start) and Display (Details/Kompakt) controls as the project UI. Run executes the saved definition and streams real run snapshots, including progress, status, duration and output. Cancellation is request-scoped. Save edits before running. Only one workflow operation can execute in the admin process at a time; the project UI is a separate process. Uploads use the same local project storage and limits as the project UI.
+
+In Admin, expand a workflow in the tree to select its Overview or individual step editor. The overview includes the collapsible Execution panel and full workflow editor. Step pages focus on the selected step. Changes are saved as the complete workflow definition.

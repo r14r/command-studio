@@ -73,3 +73,7 @@ Design references: [Node-RED configuration nodes](https://nodered.org/docs/user-
 The Execution diagram includes a Layout dropdown immediately left of Display. Both are synchronized with the Profile menu and share the same persisted preferences. Layout changes are disabled during file uploads.
 
 Admin AI Configuration uses a Name / Value table. Admin workflow pages show the Execution panel above the editor, including Layout and Display, with typed inputs and live results. AI Models provides a Prompt modal with stage progress and output.
+
+### Admin workflow navigation
+
+Workflows contains a global Overview and a nested tree for each saved workflow, with Overview and numbered step entries. Selecting a workflow parent opens its Overview. Selecting a step opens its editor, while the workflow draft remains mounted. The Execution header toggles the graph, inputs, steps and terminal output without stopping execution; Run and Cancel remain accessible in the header. During execution or upload, navigation to another workflow or admin section is blocked to protect the active request. Running automatically expands the panel.

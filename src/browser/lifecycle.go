@@ -28,7 +28,7 @@ func TrackWindow(ctx context.Context,address string)error{
    id,err:=script(ctx,trackedOpenScript(app),address)
    if err!=nil{fmt.Fprintln(os.Stderr,"Browser window tracking:",err);continue}
    if n,err:=strconv.ParseInt(id,10,64);err!=nil||n<1{return fmt.Errorf("browser opened but returned no usable window ID; stop manually")}
-   fmt.Println("Browser window:",id,"(closing it stops Command Studio)")
+
    return watchWindow(ctx,func(ctx context.Context)(bool,error){
     state,err:=script(ctx,trackedExistsScript(app),id)
     if err!=nil{return false,err};switch state{case "open":return true,nil;case "closed":return false,nil;default:return false,fmt.Errorf("unexpected browser state %q",state)}
@@ -85,7 +85,7 @@ func ServeWindow(server *http.Server,listener net.Listener,open bool,beforeStop 
   e:=TrackWindow(ctx,"http://"+listener.Addr().String())
   if ctx.Err()!=nil{return}
   if e!=nil{fmt.Println("Browser:",e);return}
-  fmt.Println("Browser window closed. Stopping Command Studio...")
+
   cancel()
   if beforeStop!=nil{beforeStop()}
   shutdown,stop:=context.WithTimeout(context.Background(),5*time.Second);defer stop()

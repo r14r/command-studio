@@ -45,3 +45,5 @@ Use `command-studio --list` and `command-studio --run <slug>` for headless execu
 On macOS Chrome, Chromium, Edge and Brave, closing the specific window launched by Command Studio cancels active owned runs and stops the server. Reloading the page does not stop it. Other browser windows are unaffected. If automation is unavailable or a different browser is used, stop with Ctrl-C. Use `--no-browser` for an independent server lifecycle.
 
 The shutdown path cancels in-flight HTTP request contexts before stopping owned tasks and closing the listener. Closing a window may take a few seconds while cancellation and history persistence complete.
+
+Normal browser-window opening and closing are silent. Browser launch and tracking errors remain visible; automatic shutdown behavior is unchanged.

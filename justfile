@@ -208,3 +208,11 @@ test-ai: build-ai
 # Launch all examples in one showcase project.
 demo port="8080":
     just web examples {{quote(port)}}
+
+# Show resolved shared model directories and their existence status.
+shared-models-show:
+    @go run ./src/cmd/shared-models show
+
+# Create all missing shared model directories without sudo.
+shared-models-init:
+    @go run ./src/cmd/shared-models init

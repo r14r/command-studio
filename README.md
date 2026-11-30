@@ -80,3 +80,5 @@ PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH="/Applications/Google Chrome.app/Contents/Ma
 ```
 
 A compatible browser must already be installed on Monterey. Playwright compatibility with older system browsers is not guaranteed. On supported platforms the bundled browser is installed if missing.
+
+If screenshot automation fails after the browser starts, inspect `dist/docs-screenshot-debug/` for the page screenshot, HTML, visible text and browser/API errors. To rerun against an existing build, use `node docs/scripts/screenshots.mjs`.

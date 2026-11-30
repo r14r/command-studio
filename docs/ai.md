@@ -11,26 +11,23 @@ Under Configuration / Models, add a model, select the provider, search Hugging F
 
 Ollama and OpenAI-compatible endpoints remain local-only. Rules mode requires no model. Existing managed-runtime profiles are migrated to HuggingFace LLM when loaded; weights are retained. Builds without the Go inference engine default to rules.
 
-## Shared model storage (0.7.13)
+## Shared model storage
 
-The default GGUF directory is $HOME/shared/models/gguf. Set DIR_MODELS_GGUF to an absolute path to override it (or DIR_MODELS_ROOT to override the shared root). The older COMMAND_STUDIO_MODELS_DIR remains supported when DIR_MODELS_GGUF is unset. The admin interface and ai doctor show this directory. New downloads create it automatically. HuggingFace LLM look there first, then at $HOME/shared/models/huggingface/gguf and in the legacy installation models directory. No existing model is moved or deleted automatically.
+All model directories default to `$HOME/shared/models`. An explicit absolute `DIR_MODELS_*` environment variable overrides its default. `DIR_MODELS_HF_HUB` defaults to the hub subdirectory of the resolved Hugging Face directory.
 
-For Python applications sharing Hugging Face's native cache, add these environment variables to the shell configuration or project .envrc:
+| Variable | Default relative to model root |
+| --- | --- |
+| DIR_MODELS_STABLE_DIFFUSION | stable-diffusion |
+| DIR_MODELS_HUGGINGFACE | huggingface |
+| DIR_MODELS_HF_HUB | huggingface/hub |
+| DIR_MODELS_OLLAMA | ollama |
+| DIR_MODELS_GGUF | gguf |
+| DIR_MODELS_FLUX | flux |
+| DIR_MODELS_Z_IMAGE | z-image |
+| DIR_MODELS_CACHE | cache |
 
-```bash
-export DIR_MODELS_ROOT="$HOME/shared/models"
-export DIR_MODELS_GGUF="$DIR_MODELS_ROOT/gguf"
-export DIR_MODELS_HUGGINGFACE="$DIR_MODELS_ROOT/huggingface"
-export HF_HOME="$DIR_MODELS_HUGGINGFACE"
-export HF_HUB_CACHE="$HF_HOME/hub"
-mkdir -p "$HF_HUB_CACHE" "$DIR_MODELS_GGUF"
-```
+Command Studio downloads, discovers and opens GGUF weights exclusively in the resolved GGUF directory. Legacy installation and huggingface/gguf paths are no longer searched, and COMMAND_STUDIO_MODELS_DIR is no longer used. Existing files are not moved or deleted. Copy needed weights to the canonical directory before running inference. Settings remain in the application data directory.
 
-Standalone GGUF files are distinct from the Hugging Face Hub content-addressed cache; setting HF_HOME does not automatically import GGUF files into hub snapshots. Stable Diffusion through Diffusers can use the shared HF cache; standalone checkpoint files can live under $HOME/shared/models/stable-diffusion/checkpoints. Other applications must be configured independently. Settings and runtime executables remain under the existing Command Studio data directory.
-
-To reuse legacy models without copying them, use the built-in fallback. To migrate manually, first stop inference, then copy individual model files without overwriting existing shared weights, verify their checksums, and only then remove the originals if desired.
-
-Use `command-studio ai models --details` to inspect actual model paths, including legacy fallback. `command-studio ai doctor` distinguishes the compiled embedded engine from the saved active provider. Select HuggingFace LLM in admin and save.
 
 ## Configuration test dialog
 

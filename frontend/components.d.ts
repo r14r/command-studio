@@ -13,6 +13,7 @@ declare module 'vue' {
   export interface GlobalComponents {
     AdminExecution: typeof import('./src/components/AdminExecution.vue')['default']
     AdminWorkflow: typeof import('./src/components/AdminWorkflow.vue')['default']
+    AICatalog: typeof import('./src/components/AICatalog.vue')['default']
     AnsiOutput: typeof import('./src/components/AnsiOutput.vue')['default']
     CommandForm: typeof import('./src/components/CommandForm.vue')['default']
     ExecutionSteps: typeof import('./src/components/ExecutionSteps.vue')['default']

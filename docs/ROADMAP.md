@@ -1,8 +1,31 @@
-# 0.4.4 architecture migration
+# Command Studio 1.0 roadmap
 
-- 0.4.1: embed frontend assets in the Go release executable; retain optional external static override.
-- 0.4.2: replace Nuxt framework and Nitro with standalone Vue 3, Vite and Nuxt UI.
-- 0.4.3: separate navigation, command form, execution steps, history and explorer from the root application; shared types and API service.
-- 0.4.4: event-driven SSE run snapshots, coalesced at 100 ms, reconnect recovery and final status.
+Baseline reviewed: a1f2835 (0.7.28). Do not publish 1.0 until the mandatory release gates pass.
 
-The released application requires no Node runtime. Project commands still require their own executables. The terminal-only build has no embedded frontend. SSE currently transfers cumulative bounded output (1 MiB), not incremental log deltas. Full build, dependency lockfile and browser verification remain release gates.
+| Phase | Target | Scope |
+| --- | --- | --- |
+| P0 | 0.7.29 | Repository hygiene, quality baseline, initial CI |
+| P1 | 0.8.0 | Execution service, normalized configuration, shared infrastructure |
+| P2 | 0.8.1 | Resume integrity, confirmation, ownership, validation, filesystem and session security |
+| P3 | 0.9.0 | Semantic ordering, AI catalog consistency, model integrity and admin UI |
+| P4 | 0.9.1 | Regression, API, E2E, performance and history scalability |
+| P5 | 1.0.0-rc.1 | Platform builds, release packages, licenses and upgrade tests |
+| P6 | 1.0.0 | Acceptance, migration/rollback and publication |
+
+## P0 quality baseline
+
+- Remove tracked runtime history and generated metadata; prevent reintroduction.
+- Use locked npm dependencies in builds.
+- Run `just quality-baseline` for coverage and formatting reports.
+- Run `just format-go` in a dedicated mechanical change; enforce `just format-go-check` once clean.
+- Run `just typecheck-frontend`, `just format-frontend-check`, `just check-duplicates` and `just test-security` to establish initial debt.
+- CI must pass core Go tests, vet, real Just integration, frontend tests and embedded frontend build.
+- Race detection requires a supported CGO host.
+
+## Release blockers
+
+Execution confirmation must be effective, workflow resume must fingerprint actual commands, concurrent execution must have project-level ownership, AI catalog references must remain consistent, model identity must be verified, file access and local API security must be hardened. Establish measured coverage and vulnerability baselines before setting enforced thresholds.
+
+## Status
+
+P0 is in progress. Do not equate adding quality commands with passing them. Runtime history was removed from the current tree, not rewritten out of Git history. Review historical data for secrets before publication.

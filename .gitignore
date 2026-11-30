@@ -23,3 +23,13 @@ frontend/.output/
 /.embedded.sum
 
 .studio-upload-*/
+
+# OS metadata, runtime databases and generated reports.
+.DS_Store
+*.sqlite-wal
+*.sqlite-shm
+**/.studio-upload-*/
+/coverage.out
+/coverage.html
+/frontend/auto-imports.d.ts
+/frontend/components.d.ts

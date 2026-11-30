@@ -91,7 +91,7 @@ func discoverModels(ctx context.Context,dir string,p ProviderProfile)([]string,e
  case "embedded":
   for _,m:=range Models(dir){if m.Installed{result[m.File]=true}}
   root,e:=ModelDir();if e!=nil{return nil,e}
-  for _,folder:=range []string{root,filepath.Join(dir,"models"),filepath.Join(filepath.Dir(root),"huggingface","gguf")}{
+  for _,folder:=range []string{root}{
    entries,e:=os.ReadDir(folder);if os.IsNotExist(e){continue};if e!=nil{return nil,e}
    for _,entry:=range entries{if !entry.IsDir()&&strings.HasSuffix(entry.Name(),".gguf"){result[entry.Name()]=true}}
   }

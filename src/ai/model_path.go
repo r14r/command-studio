@@ -6,45 +6,42 @@ import (
  "path/filepath"
 )
 
-// ModelDir is the canonical shared directory for standalone GGUF weights.
-// DIR_MODELS_GGUF takes priority over the Command Studio legacy override.
-// The shared root defaults to $HOME/shared/models.
-func ModelDir()(string,error){
- if value:=os.Getenv("DIR_MODELS_GGUF");value!=""{
-  if !filepath.IsAbs(value){return "",fmt.Errorf("DIR_MODELS_GGUF must be absolute")}
-  return filepath.Clean(value),nil
- }
- if value:=os.Getenv("COMMAND_STUDIO_MODELS_DIR");value!=""{
-  if !filepath.IsAbs(value){return "",fmt.Errorf("COMMAND_STUDIO_MODELS_DIR must be absolute")}
-  return filepath.Clean(value),nil
+// ModelDirectories resolves the shared model directory contract without modifying
+// the process environment or creating directories.
+func ModelDirectories() (map[string]string,error) {
+ dirs:=map[string]string{}
+ resolve:=func(key, fallback string) error {
+  value:=os.Getenv(key);if value==""{value=fallback}
+  if !filepath.IsAbs(value){return fmt.Errorf("%s must be absolute",key)}
+  dirs[key]=filepath.Clean(value);return nil
  }
  root:=os.Getenv("DIR_MODELS_ROOT")
- if root==""{
-  home,e:=os.UserHomeDir();if e!=nil{return "",e}
-  root=filepath.Join(home,"shared","models")
- }
- if !filepath.IsAbs(root){return "",fmt.Errorf("DIR_MODELS_ROOT must be absolute")}
- return filepath.Join(filepath.Clean(root),"gguf"),nil
+ if root==""{home,e:=os.UserHomeDir();if e!=nil{return nil,e};root=filepath.Join(home,"shared","models")}
+ if e:=resolve("DIR_MODELS_ROOT",root);e!=nil{return nil,e}
+ for _,entry:=range []struct{key,folder string}{
+  {"DIR_MODELS_STABLE_DIFFUSION","stable-diffusion"},
+  {"DIR_MODELS_HUGGINGFACE","huggingface"},
+  {"DIR_MODELS_OLLAMA","ollama"},
+  {"DIR_MODELS_GGUF","gguf"},
+  {"DIR_MODELS_FLUX","flux"},
+  {"DIR_MODELS_Z_IMAGE","z-image"},
+  {"DIR_MODELS_CACHE","cache"},
+ }{if e:=resolve(entry.key,filepath.Join(dirs["DIR_MODELS_ROOT"],entry.folder));e!=nil{return nil,e}}
+ if e:=resolve("DIR_MODELS_HF_HUB",filepath.Join(dirs["DIR_MODELS_HUGGINGFACE"],"hub"));e!=nil{return nil,e}
+ return dirs,nil
 }
 
-// ModelPath prefers canonical weights, then older shared weights, then old
-// installation-local downloads. It never relocates or deletes model files.
-func ModelPath(dataDir,name string)(string,error){
+// ModelDir returns the canonical shared directory for standalone GGUF files.
+func ModelDir()(string,error){
+ dirs,e:=ModelDirectories();if e!=nil{return "",e};return dirs["DIR_MODELS_GGUF"],nil
+}
+
+// ModelPath only resolves canonical shared weights. Old installations must
+// explicitly copy their weights to the shared directory; no file is moved or deleted.
+func ModelPath(_ string,name string)(string,error){
  if filepath.Base(name)!=name||name=="."||name==".."||name==""{return "",fmt.Errorf("invalid model filename")}
  dir,e:=ModelDir();if e!=nil{return "",e}
- shared:=filepath.Join(dir,name)
- if info,e:=os.Stat(shared);e==nil{if !info.Mode().IsRegular(){return "",fmt.Errorf("model is not a regular file: %s",shared)};return shared,nil}else if !os.IsNotExist(e){return "",e}
- // Before DIR_MODELS_GGUF, standalone GGUF files lived under huggingface/gguf.
- root:=filepath.Dir(dir)
- if value:=os.Getenv("DIR_MODELS_ROOT");value!=""{root=value}else if home,e:=os.UserHomeDir();e==nil{root=filepath.Join(home,"shared","models")}
- if filepath.IsAbs(root){
-  oldShared:=filepath.Join(root,"huggingface","gguf",name)
-  if info,e:=os.Stat(oldShared);e==nil{
-   if !info.Mode().IsRegular(){return "",fmt.Errorf("model is not a regular file: %s",oldShared)}
-   return oldShared,nil
-  }else if !os.IsNotExist(e){return "",e}
- }
- old:=filepath.Join(dataDir,"models",name)
- if info,e:=os.Stat(old);e==nil&&info.Mode().IsRegular(){return old,nil}
- return shared,nil
+ path:=filepath.Join(dir,name)
+ if info,e:=os.Stat(path);e==nil{if !info.Mode().IsRegular(){return "",fmt.Errorf("model is not a regular file: %s",path)}}else if !os.IsNotExist(e){return "",e}
+ return path,nil
 }

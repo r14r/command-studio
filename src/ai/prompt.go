@@ -16,7 +16,7 @@ func(a *Admin)streamPrompt(w http.ResponseWriter,r *http.Request){
  finish:=func(ok bool){status:="failed";if ok{status="success"};emit(promptEvent{Step:"Overall",Status:status,Duration:time.Since(start).Seconds()})}
  var s Settings
  if !step("Load configuration",func()(string,error){var e error;s,e=Load(a.Dir);return "Provider: "+s.Provider,e}){finish(false);return}
- if !step("Resolve selected model",func()(string,error){for _,m:=range Models(a.Dir){if m.ID==req.Model&&m.Installed{s.Model=m.File;if s.Provider!="embedded"&&s.Provider!="llamacpp"{return "",fmt.Errorf("select embedded or llama.cpp provider for local GGUF prompts")};path,e:=ModelPath(a.Dir,s.Model);return path,e}};return "",fmt.Errorf("model not installed")}){finish(false);return}
+ if !step("Resolve selected model",func()(string,error){for _,m:=range Models(a.Dir){if m.ID==req.Model&&m.Installed{s.Model=m.File;if s.Provider!="embedded"{return "",fmt.Errorf("select HuggingFace LLM for local GGUF prompts")};path,e:=ModelPath(a.Dir,s.Model);return path,e}};return "",fmt.Errorf("model not installed")}){finish(false);return}
  var p Provider
  if !step("Initialize provider",func()(string,error){var e error;p,e=Open(ctx,a.Dir,s);return "Model initialized",e}){if p!=nil{_ = p.Close()};finish(false);return}
  last:=time.Time{}

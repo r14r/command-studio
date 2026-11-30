@@ -37,7 +37,7 @@ func testConfiguration(ctx context.Context,dir string,open func(context.Context,
  if s.Provider=="rules"{ok:=step("Check rules provider",func()(string,error){return "Deterministic rules available; no model inference required.",nil});finish(ok);return}
  if !step("Check model and provider",func()(string,error){
   if s.Provider=="embedded"&&!EmbeddedAvailable(){return "",fmt.Errorf("embedded inference unavailable; run just install-ai")}
-  if s.Provider=="embedded"||s.Provider=="llamacpp"{path,e:=ModelPath(dir,s.Model);if e!=nil{return "",e};info,e:=os.Stat(path);if e!=nil{return "",e};if !info.Mode().IsRegular()||info.Size()<4{return "",fmt.Errorf("invalid model file: %s",path)};return fmt.Sprintf("Model path: %s\nSize: %d bytes",path,info.Size()),nil}
+  if s.Provider=="embedded"{path,e:=ModelPath(dir,s.Model);if e!=nil{return "",e};info,e:=os.Stat(path);if e!=nil{return "",e};if !info.Mode().IsRegular()||info.Size()<4{return "",fmt.Errorf("invalid model file: %s",path)};return fmt.Sprintf("Model path: %s\nSize: %d bytes",path,info.Size()),nil}
   return "Endpoint: "+s.Endpoint,nil
  }){finish(false);return}
  var p Provider

@@ -6,7 +6,7 @@ func Models(dir string)[]Model{
  if c,e:=loadCatalog(dir);e==nil{for _,p:=range c.Models{if p.Repository!=""&&hfRepoPattern.MatchString(p.Repository)&&hfFilePattern.MatchString(p.Model){list=append(list,Model{ID:p.ID,Repository:p.Repository,File:p.Model})}}};for i:=range list{path,err:=ModelPath(dir,list[i].File);if err!=nil{continue};info,e:=os.Stat(path);list[i].Installed=e==nil&&info.Mode().IsRegular()&&info.Size()>4};return list
 }
 func Download(ctx context.Context,dir,id string,progress func(int64,int64))error{
- var m Model;for _,v:=range Models(dir){if v.ID==id{m=v;break}};if m.ID==""{return fmt.Errorf("unknown model")};if m.Installed{return nil} // reuse canonical or legacy GGUF without downloading
+ var m Model;for _,v:=range Models(dir){if v.ID==id{m=v;break}};if m.ID==""{return fmt.Errorf("unknown model")};if m.Installed{return nil} // reuse canonical GGUF without downloading
  client:=&http.Client{Timeout:45*time.Minute}
  // Resolve a commit and its LFS SHA-256 before downloading immutable weights.
  req,e:=http.NewRequestWithContext(ctx,"GET","https://huggingface.co/api/models/"+m.Repository+"?blobs=true",nil);if e!=nil{return e};resp,e:=client.Do(req);if e!=nil{return e}

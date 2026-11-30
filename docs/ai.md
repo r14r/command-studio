@@ -29,6 +29,8 @@ All model directories default to `$HOME/shared/models`. An explicit absolute `DI
 Command Studio downloads, discovers and opens GGUF weights exclusively in the resolved GGUF directory. Legacy installation and huggingface/gguf paths are no longer searched, and COMMAND_STUDIO_MODELS_DIR is no longer used. Existing files are not moved or deleted. Copy needed weights to the canonical directory before running inference. Settings remain in the application data directory.
 
 
+Run `just shared-models-show` to print resolved directories and existence status. Run `just shared-models-init` to create missing directories without sudo. Both recipes use the same Go resolver as inference and do not download or move weights.
+
 ## Configuration test dialog
 
 In `command-studio admin`, save the settings and click Test saved configuration. A modal streams the actual stages: load saved settings, validate configuration, check model/provider, initialize provider, run inference, validate the empty assignments JSON, release provider, and overall result. Each completed stage shows duration and diagnostic details. Rules-only mode skips model inference. Cancel test aborts the HTTP request and requests cancellation of inference; synchronous embedded model loading may not stop immediately. Close is enabled when the client finishes. Only one configuration test per admin process is allowed. No settings are changed by testing.

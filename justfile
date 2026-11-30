@@ -159,10 +159,7 @@ demo-parameter port="8080":
 
 # Print a reusable ChatGPT prompt for generating project-specific Studio metadata.
 prompt-studio:
-    @cat prompts/studio-config.md
-    @printf '\n```json\n'
-    @cat schemas/studio.schema.json
-    @printf '\n```\n'
+    @go run ./src/cmd/command-studio --prompt
 
 # Reject tracked symbolic links with absolute targets before packaging.
 check-source-tree:

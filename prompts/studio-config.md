@@ -2,7 +2,7 @@
 
 Analyze the current project's repository, especially its justfile (including imported files, modules, recipe comments, parameters and defaults), README, existing CLI commands and configuration files.
 
-Create or update the file `studio.yaml` next to the project's default justfile. This is the only configuration file used by Command Studio 0.6.0. Preserve any existing universal command definitions and workflows.
+Create or update the file `studio.yaml` in the project root (next to the default justfile, if present). This is the unified configuration file used by Command Studio. Preserve any existing universal command definitions and workflows.
 
 ## Requirements
 

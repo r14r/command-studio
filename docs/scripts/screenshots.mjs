@@ -1,4 +1,4 @@
-import { chromium } from 'playwright'
+import { launchBrowser } from './browser.mjs'
 import { spawn } from 'node:child_process'
 import { mkdtemp, cp, mkdir, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -7,7 +7,7 @@ const repo=resolve(import.meta.dirname,'../..')
 const out=resolve(repo,'docs/assets/screenshots')
 await mkdir(out,{recursive:true})
 const temp=await mkdtemp(resolve(tmpdir(),'studio-docs-'))
-const browser=await chromium.launch()
+const browser=await launchBrowser()
 const page=await browser.newPage({viewport:{width:1440,height:1000},colorScheme:'light'})
 const children=[]
 const shot=async name=>page.screenshot({path:resolve(out,name+'.png'),fullPage:true})

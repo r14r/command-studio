@@ -70,3 +70,13 @@ Go sources live in src/; the main entry point is src/cmd/command-studio. The fro
 History lives in .studio/state/history.sqlite (existing legacy history remains readable). Logs may contain sensitive output. The server binds to loopback.
 
 Documentation: [docs](docs/), `just docs-build`, `just docs-serve`.
+
+## Documentation screenshots
+
+Run `just docs-screenshots`. On macOS Monterey or older, the script tries installed Chromium-based browsers instead of downloading unsupported Playwright Chromium. To select a specific browser on any platform:
+
+```sh
+PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" just docs-screenshots
+```
+
+A compatible browser must already be installed on Monterey. Playwright compatibility with older system browsers is not guaranteed. On supported platforms the bundled browser is installed if missing.

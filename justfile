@@ -120,7 +120,7 @@ docs-serve port="4000": docs-bootstrap
 
 # Generate real browser screenshots from isolated example projects.
 docs-screenshots: build-web
-    cd docs && npm install && npx playwright install chromium
+    cd docs && npm install
     node docs/scripts/screenshots.mjs
 
 # Generate terminal GIF recordings from VHS tapes.

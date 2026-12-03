@@ -274,3 +274,44 @@ recipes:
     parameters:
       port:
         type: number
+
+  shared-models-show:
+    group: Information
+    icon: list
+    label: Shared model directories
+  shared-models-init:
+    group: Setup
+    icon: settings
+    label: Initialize shared model directories
+  check-repository:
+    group: Development
+    icon: clipboard-check
+  format-go:
+    group: Development
+    icon: settings
+    confirm: true
+  format-go-check:
+    group: Development
+    icon: clipboard-check
+  quality-baseline:
+    group: Development
+    icon: clipboard-check
+  test-race:
+    group: Development
+    icon: flask-conical
+  typecheck-frontend:
+    group: Development
+    icon: clipboard-check
+  format-frontend-check:
+    group: Development
+    icon: clipboard-check
+  format-frontend:
+    group: Development
+    icon: settings
+    confirm: true
+  test-security:
+    group: Development
+    icon: flask-conical
+  check-duplicates:
+    group: Development
+    icon: clipboard-check

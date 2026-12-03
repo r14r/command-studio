@@ -236,7 +236,7 @@ test-race:
 
 # Frontend type-check baseline; does not modify package manifests.
 typecheck-frontend:
-    cd frontend && npm exec --yes --package=vue-tsc@3.2.1 -- vue-tsc --noEmit
+    cd frontend && npm exec --yes --package=typescript@5.9.3 --package=vue-tsc@3.2.1 -- vue-tsc --noEmit
 
 # Frontend formatting baseline; report only.
 format-frontend-check:
@@ -250,3 +250,7 @@ test-security:
 # Report duplicate code for subsequent consolidation.
 check-duplicates:
     npm exec --yes --package=jscpd@4.0.5 -- jscpd --min-lines 8 --min-tokens 80 --reporters console src frontend/src
+
+# Apply consistent formatting to frontend source files.
+format-frontend:
+    cd frontend && npm exec --yes --package=prettier@3.6.2 -- prettier --write 'src/**/*.{vue,ts,mjs}'

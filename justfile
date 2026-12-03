@@ -24,7 +24,7 @@ doctor:
     go env GOOS GOARCH CGO_ENABLED CC
 
 # Validate the justfile and run Go checks without graphics dependencies.
-ci: bootstrap check-source-tree
+ci: bootstrap check-source-tree check-repository
     just --dump --dump-format json > /dev/null
     go vet ./...
     go test ./...
@@ -95,7 +95,7 @@ test-integration: bootstrap
 # Build the web frontend and local Go server (no Fyne/CGO).
 build-web: bootstrap
     @if test -L frontend/dist; then echo 'Removing stale frontend/dist symlink'; unlink frontend/dist; fi
-    cd frontend && if test -f package-lock.json; then npm ci; else npm install; fi && npm test && npm run build
+    cd frontend && npm ci && npm test && npm run build
     rm -rf src/webui/public
     mkdir -p src/webui/public dist
     cp -R frontend/dist/. src/webui/public/
@@ -120,7 +120,7 @@ docs-serve port="4000": docs-bootstrap
 
 # Generate real browser screenshots from isolated example projects.
 docs-screenshots: build-web
-    cd docs && npm install
+    cd docs && npm ci
     node docs/scripts/screenshots.mjs
 
 # Generate terminal GIF recordings from VHS tapes.
@@ -213,3 +213,44 @@ shared-models-show:
 # Create all missing shared model directories without sudo.
 shared-models-init:
     @go run ./src/cmd/shared-models init
+
+# Reject tracked runtime state and generated files.
+check-repository:
+    @bash scripts/check-repository.sh
+
+# Format Go source files; run explicitly before reviewing the formatting diff.
+format-go:
+    @git ls-files -z '*.go' | xargs -0 gofmt -w
+
+# Strict Go formatting gate (enable in mandatory CI after the baseline is clean).
+format-go-check:
+    @files="$(git ls-files -z '*.go' | xargs -0 gofmt -l)"; if [[ -n "$files" ]]; then printf '%s\n' "$files"; exit 1; fi
+
+# Generate measurable baseline reports.
+quality-baseline:
+    @bash scripts/quality-baseline.sh
+
+# Run race detection on hosts with a supported CGO toolchain.
+test-race:
+    CGO_ENABLED=1 go test -race ./...
+
+# Frontend type-check baseline; does not modify package manifests.
+typecheck-frontend:
+    cd frontend && npm exec --yes --package=typescript@5.9.3 --package=vue-tsc@3.2.1 -- vue-tsc --noEmit
+
+# Frontend formatting baseline; report only.
+format-frontend-check:
+    cd frontend && npm exec --yes --package=prettier@3.6.2 -- prettier --check 'src/**/*.{vue,ts,mjs}'
+
+# Scan Go dependencies and source for reachable vulnerabilities.
+test-security:
+    go run golang.org/x/vuln/cmd/govulncheck@v1.1.4 ./...
+    cd frontend && npm audit --audit-level=high
+
+# Report duplicate code for subsequent consolidation.
+check-duplicates:
+    npm exec --yes --package=jscpd@4.0.5 -- jscpd --min-lines 8 --min-tokens 80 --reporters console src frontend/src
+
+# Apply consistent formatting to frontend source files.
+format-frontend:
+    cd frontend && npm exec --yes --package=prettier@3.6.2 -- prettier --write 'src/**/*.{vue,ts,mjs}'

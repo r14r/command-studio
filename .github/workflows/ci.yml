@@ -1,0 +1,58 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: extractions/setup-just@v2
+      - run: go mod download
+      - run: go mod verify
+      - run: just check-source-tree check-repository
+      - run: just --dump --dump-format json > /dev/null
+      - run: go vet ./...
+      - run: STUDIO_REQUIRE_JUST=1 go test -count=1 -coverprofile=coverage.out ./...
+      - run: go tool cover -func=coverage.out
+      - run: git diff --exit-code -- go.mod go.sum
+      - uses: actions/upload-artifact@v4
+        with:
+          name: go-coverage
+          path: coverage.out
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: npm ci
+        working-directory: frontend
+      - run: npm test
+        working-directory: frontend
+      - run: npm run build
+        working-directory: frontend
+      - run: mkdir -p src/webui/public && cp -R frontend/dist/. src/webui/public/
+      - run: CGO_ENABLED=0 go build -tags embedded_ui -o dist/command-studio ./src/cmd/command-studio
+      - run: go test -tags embedded_ui ./src/webui
+      - run: ./dist/command-studio --prompt > /dev/null
+  race:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: CGO_ENABLED=1 go test -race ./...

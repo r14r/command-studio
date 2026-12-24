@@ -1,5 +1,7 @@
 .venv
 
+.claude-code
+
 /dist/
 /.build/
 

@@ -14,6 +14,36 @@ docs:
         url: /quickstart/
       - title: Web interface
         url: /interface/
+  - title: Commands
+    children:
+      - title: Command overview
+        url: /cli/
+      - title: "serve"
+        url: /cli/serve/
+      - title: "--list"
+        url: /cli/list/
+      - title: "--run"
+        url: /cli/run/
+      - title: "terminal"
+        url: /cli/terminal/
+      - title: "migrate"
+        url: /cli/migrate/
+      - title: "sync"
+        url: /cli/sync/
+      - title: "check"
+        url: /cli/check/
+      - title: "--prompt"
+        url: /cli/prompt/
+      - title: "admin"
+        url: /cli/admin/
+      - title: "ai"
+        url: /cli/ai/
+      - title: "options"
+        url: /cli/options/
+      - title: "version"
+        url: /cli/version/
+      - title: "help"
+        url: /cli/help/
   - title: Configuration
     children:
       - title: Configuration files
@@ -40,8 +70,6 @@ docs:
         url: /terminal/
   - title: Reference
     children:
-      - title: CLI reference
-        url: /cli/
       - title: REST API
         url: /api/
       - title: Architecture

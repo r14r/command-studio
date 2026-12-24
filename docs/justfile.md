@@ -7,7 +7,7 @@ permalink: /justfile/
 ```makefile
 # Run a selected test suite.
 test suite="all":
-    @echo "Testing {{suite}}"
+    @echo "Testing {% raw %}{{suite}}{% endraw %}"
 ```
 ```yaml
 version: 3

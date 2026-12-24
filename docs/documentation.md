@@ -24,9 +24,12 @@ Install VHS, ttyd and FFmpeg. Run:
 ```bash
 just docs-vhs
 ```
-Tapes under docs/tapes/ produce GIFs in docs/assets/terminal/. Recordings use temporary example projects where mutation is necessary.
+Tapes under docs/tapes/ produce GIFs in docs/assets/terminal/. Each command page uses docs/tapes/cli-NAME.tape. These tapes load shared settings from docs/tapes/include/settings.tape and source docs/scripts/demo-env.sh, which creates a temporary project and home directory so that recordings contain no personal paths. To record a single tape:
+```bash
+vhs docs/tapes/cli-sync.tape
+```
 
 ## Publish
-Run just docs-build after captures. GitHub Pages must be configured for a Jekyll deployment; this branch does not change repository Pages settings. Capture placeholders are displayed until the actual assets exist. Never publish private logs, credentials or real project data.
+Run just docs-build after captures. Pushing documentation changes to main runs .github/workflows/pages.yml, which builds and deploys the site. Set the source to GitHub Actions once under Settings → Pages. Capture placeholders are displayed until the actual assets exist. Never publish private logs, credentials or real project data.
 
 To regenerate recordings after a successful application build without reinstalling npm packages or rebuilding Go, use `just docs-vhs-record`. The migration recording calls a shell script so shell quoting is interpreted by Bash rather than the VHS parser. It operates on a temporary copy and removes it afterward.

@@ -35,7 +35,6 @@ exclude:
   - README.md
   - Gemfile
   - Gemfile.lock
-  - justfile
   - SOURCE.md
   - VERSION
   - update-cli.yaml

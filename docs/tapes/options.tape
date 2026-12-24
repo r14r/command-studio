@@ -1,17 +1,22 @@
 Output docs/assets/terminal/options.gif
-Set Shell "bash"
-Set FontSize 18
-Set Width 1240
-Set Height 740
-Set Theme "Catppuccin Mocha"
-Set TypingSpeed 40ms
-Type "just -f examples/justfile options-books-by-nr"
+Source docs/tapes/include/settings.tape
+Set Height 320
+Hide
+Type "source docs/scripts/demo-env.sh examples && clear"
 Enter
 Sleep 2s
-Type "just -f examples/dynamic/justfile options-engines"
+Show
+Type `just options-books-by-nr`
 Enter
 Sleep 2s
-Type "./dist/command-studio check --root examples/basic"
+Type `just options-engines`
+Enter
+Sleep 2s
+Type `command-studio check`
 Enter
 Sleep 2s
 Sleep 3s
+Hide
+Type "exit"
+Enter
+Sleep 1s

@@ -5,7 +5,7 @@ permalink: /installation/
 
 ## Requirements
 
-Go (module declares 1.23), Just, Node.js and npm compatible with Vite 7, Python 3 for examples. Use versions supported by the host OS. Ruby, Bundler, VHS and Playwright are optional documentation tools.
+Go (module declares 1.27), Just, Node.js and npm compatible with Vite 7, Python 3 for examples. Use versions supported by the host OS. Ruby, Bundler, VHS and Playwright are optional documentation tools.
 
 ```bash
 git clone https://github.com/r14r/command-studio.git

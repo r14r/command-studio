@@ -132,7 +132,7 @@ docs-vhs: build-web
 docs-vhs-record:
     test -x dist/command-studio
     mkdir -p docs/assets/terminal
-    for tape in docs/tapes/*.tape; do vhs "$tape" || exit 1; done
+    printf '%s\n' docs/tapes/*.tape | xargs -n 1 -P 3 vhs --quiet
 
 # Generate all media, then build the documentation.
 docs-media: docs-screenshots docs-vhs docs-build

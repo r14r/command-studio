@@ -7,8 +7,10 @@ permalink: /documentation/
 The layout is copied from [github-pages-template](https://github.com/r14r/github-pages-template): Minimal Mistakes, left navigation, sticky table of contents and ScrollSpy.
 
 ```bash
-just docs-build
-just docs-serve
+just docs-build        # build into docs/_site and check it
+just docs-serve        # run locally with live reload
+just docs-serve 4001   # use another port
+just docs-clean        # remove the generated site and caches
 ```
 Open http://127.0.0.1:4000/command-studio/.
 

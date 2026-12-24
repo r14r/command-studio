@@ -219,24 +219,33 @@ shared-models-init:
     @go run ./src/cmd/shared-models init
 
 # ----------------------------------------------------------------------------
-# Documentation
+# Jekyll
 # ----------------------------------------------------------------------------
 
 # Install Jekyll documentation dependencies.
-[group('Documentation')]
+[group('Jekyll')]
 docs-bootstrap:
     cd docs && (bundle check || bundle install)
 
-# Build the GitHub Pages documentation.
-[group('Documentation')]
+# Build the Jekyll site into docs/_site and check it.
+[group('Jekyll')]
 docs-build: docs-bootstrap
     cd docs && bundle exec jekyll build --strict_front_matter --destination _site
     cd docs && bundle exec ruby scripts/check-tables.rb
 
-# Serve documentation locally.
-[group('Documentation')]
+# Run the Jekyll site locally with live reload.
+[group('Jekyll')]
 docs-serve port="4000": docs-bootstrap
     cd docs && bundle exec jekyll serve --host 127.0.0.1 --port {{port}} --livereload --destination _site
+
+# Remove the generated Jekyll site and caches.
+[group('Jekyll')]
+docs-clean: docs-bootstrap
+    cd docs && bundle exec jekyll clean
+
+# ----------------------------------------------------------------------------
+# Documentation
+# ----------------------------------------------------------------------------
 
 # Generate real browser screenshots from isolated example projects.
 [group('Documentation')]

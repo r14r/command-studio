@@ -2,6 +2,10 @@
 
 A local Go backend and embedded Vue 3 / Nuxt UI frontend for Just recipes, native CLI commands and workflows. Only run trusted project configurations.
 
+[![Parallel PDF and EPUB workflow running in the Command Studio web UI](docs/assets/demos/parallel-book.gif)](https://r14r.github.io/command-studio/demos/)
+
+See all [demos](https://r14r.github.io/command-studio/demos/) and the [documentation](https://r14r.github.io/command-studio/).
+
 ## Getting started
 
 ```sh

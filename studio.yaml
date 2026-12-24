@@ -14,6 +14,7 @@ groups:
   Application: {}
   Configuration: {}
   AI: {}
+  Jekyll: {}
   Documentation: {}
   Demos: {}
   Maintenance: {}
@@ -151,19 +152,31 @@ recipes:
         type: number
 
   docs-bootstrap:
-    group: Documentation
-    icon: terminal
+    group: Jekyll
+    icon: package
+    label: Install Jekyll
+    description: Install Jekyll and its dependencies with Bundler.
 
   docs-build:
-    group: Documentation
-    icon: terminal
+    group: Jekyll
+    icon: hammer
+    label: Build site
+    description: Build the Jekyll site into docs/_site and check it.
 
   docs-serve:
-    group: Documentation
-    icon: terminal
+    group: Jekyll
+    icon: play
+    label: Run site locally
+    description: Run the Jekyll site locally with live reload.
     parameters:
       port:
         type: number
+
+  docs-clean:
+    group: Jekyll
+    icon: trash-2
+    label: Clean site
+    description: Remove the generated Jekyll site and caches.
 
   docs-screenshots:
     group: Documentation

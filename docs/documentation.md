@@ -19,6 +19,12 @@ just docs-screenshots
 ```
 Generated PNGs are written to docs/assets/screenshots/. Inspect them before committing.
 
+## Web UI demo recordings
+```bash
+just docs-demos
+```
+The script runs the showcase demos in a browser and writes animated GIFs to docs/assets/demos/. It needs FFmpeg and an existing build. Pass names to record only some of them: `just docs-demos parallel-book`.
+
 ## Terminal recordings
 Install VHS, ttyd and FFmpeg. Run:
 ```bash

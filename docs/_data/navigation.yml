@@ -62,6 +62,8 @@ docs:
         url: /workflows/
   - title: Examples
     children:
+      - title: Demos
+        url: /demos/
       - title: Book production pipeline
         url: /book-pipeline/
       - title: Discovery and OpenAPI

@@ -8,72 +8,74 @@ studio:
     show_duration: true
 groups:
   Information: {}
-  Development: {}
   Setup: {}
+  Development: {}
   Build: {}
   Application: {}
-  Maintenance: {}
+  Configuration: {}
+  AI: {}
   Documentation: {}
   Demos: {}
+  Maintenance: {}
 patterns:
   "options-*":
     hidden: true
 recipes:
   default:
-    group: "Information"
+    group: Information
     icon: "list"
     label: "Default"
     description: "Run the default recipe."
   next:
-    group: "Development"
+    group: Development
     icon: "refresh-cw"
   version:
-    group: "Information"
+    group: Information
     icon: "tag"
     label: "Version"
     description: "Print the project version."
   bootstrap:
-    group: "Setup"
+    group: Setup
     icon: "package"
     label: "Bootstrap"
     description: "Resolve Go module dependencies and create missing go.sum checksums."
   doctor:
-    group: "Development"
+    group: Setup
     icon: "activity"
     label: "Doctor"
     description: "Check the Go and Just toolchain."
   ci:
-    group: "Development"
+    group: Development
     icon: "clipboard-check"
     label: "Ci"
     description: "Validate the justfile and run Go checks without graphics dependencies."
   build:
-    group: "Build"
+    group: Build
     icon: "hammer"
     label: "Build"
     description: "Build the standalone executable with embedded UI."
   build-terminal:
-    group: "Build"
+    group: Build
     icon: "hammer"
     label: "Build terminal"
     description: "Compile the terminal-only application."
   test:
-    group: "Development"
+    group: Development
     icon: "flask-conical"
     label: "Test"
     description: "Run core tests without graphics dependencies."
   test-desktop:
-    group: "Development"
+    group: Development
     icon: "flask-conical"
     label: "Test desktop"
     description: "Compile and test with native graphics dependencies."
   ci-desktop:
-    group: "Development"
+    group: Development
     icon: "clipboard-check"
     label: "Ci desktop"
     description: "Validate the native desktop variant."
   studio:
-    group: "Application"
+    group: Application
     icon: "monitor"
     label: "Studio"
     description: "Launch the embedded web Studio for a project."
@@ -82,7 +84,7 @@ recipes:
         type: "path"
         label: "root"
   terminal:
-    group: "Application"
+    group: Application
     icon: "terminal"
     label: "Terminal"
     description: "Launch the original terminal interface."
@@ -91,7 +93,7 @@ recipes:
         type: "path"
         label: "root"
   studio-terminal:
-    group: "Application"
+    group: Application
     icon: "terminal"
     label: "Studio terminal"
     description: "Compatibility command matching the Adventskalender project."
@@ -100,23 +102,23 @@ recipes:
         type: "path"
         label: "root"
   install:
-    group: "Setup"
+    group: Setup
     icon: "download"
     label: "Install"
     description: "Install the native executable into /usr/local/bin."
   install-terminal:
-    group: "Setup"
+    group: Setup
     icon: "download"
     label: "Install terminal"
     description: "Install the terminal-only executable alongside the desktop application."
   clean:
-    group: "Maintenance"
+    group: Maintenance
     icon: "trash-2"
     label: "Clean"
     description: "Remove generated local binaries only."
     confirm: true
   migrate:
-    group: "Maintenance"
+    group: Configuration
     icon: "refresh-cw"
     label: "Migrate"
     description: "Create external Studio configuration for a project."
@@ -126,10 +128,10 @@ recipes:
         type: "path"
         label: "root"
   studio-sync:
-    group: "Development"
+    group: Configuration
     icon: "clipboard-check"
   studio-check:
-    group: "Development"
+    group: Configuration
     icon: "clipboard-check"
 
   test-integration:
@@ -170,6 +172,16 @@ recipes:
   docs-vhs:
     group: Documentation
     icon: terminal
+
+  docs-demos:
+    group: Documentation
+    icon: terminal
+    label: Record web UI demos (existing build)
+    description: Record the showcase demos in the web UI as animated GIFs.
+    parameters:
+      names:
+        type: text
+        label: Demo names (all if empty)
 
   docs-media:
     group: Documentation
@@ -218,7 +230,7 @@ recipes:
     description: Generate terminal recordings without rebuilding the standalone executable.
 
   prompt-studio:
-    group: Documentation
+    group: Configuration
     icon: clipboard-check
     label: ChatGPT configuration prompt
     description: Print a reusable prompt and the current JSON schema for generating studio.yaml in another project.
@@ -230,14 +242,14 @@ recipes:
     description: Reject tracked symbolic links with absolute targets before packaging.
 
   admin:
-    group: Application
+    group: AI
     label: AI administration
     icon: settings
   ai-doctor:
-    group: Development
+    group: AI
     icon: activity
   ai-models:
-    group: Information
+    group: AI
     icon: list
   demo-workflow-mixed:
     group: Demos
@@ -255,15 +267,15 @@ recipes:
         type: number
 
   build-ai:
-    group: Build
+    group: AI
     label: Build embedded AI
     icon: hammer
   install-ai:
-    group: Setup
+    group: AI
     label: Install embedded AI
     icon: download
   test-ai:
-    group: Development
+    group: AI
     label: Test embedded AI
     icon: flask-conical
 
@@ -274,3 +286,14 @@ recipes:
     parameters:
       port:
         type: number
+
+  shared-models-show:
+    group: AI
+    icon: list
+    label: Show shared model directories
+    description: Show resolved shared model directories and their existence status.
+  shared-models-init:
+    group: AI
+    icon: package
+    label: Create shared model directories
+    description: Create all missing shared model directories without sudo.

@@ -46,4 +46,6 @@ Start with [Installation]({{ '/installation/' | relative_url }}) or [Quickstart]
 
 ## Showcase
 
-Launch the unified showcase with `just demo` to explore all example workflows and shared command examples.
+{% include capture.html file="/assets/demos/complete-production.gif" alt="Twelve-step workflow running in the web UI" %}
+
+Launch the unified showcase with `just demo`, or watch every example in the web UI and terminal under [Demos]({{ '/demos/' | relative_url }}).

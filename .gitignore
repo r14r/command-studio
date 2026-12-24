@@ -1,4 +1,9 @@
 .venv
+.release-commit
+.release-project
+.release-source
+.set_env.sh
+.envrc
 
 .claude-code
 
